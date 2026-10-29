@@ -1,0 +1,58 @@
+---
+title: "Forward a Proton Mail address"
+sidebarTitle: "Proton Mail"
+description: "Forward a Proton Mail address to a DeskHoot inbox."
+---
+
+<Warning>Forwarding needs a paid Proton plan. Forwarding to an address outside Proton turns off end-to-end encryption for the address you forward from, so Proton suggests using a dedicated support address.</Warning>
+
+## Before you start
+
+<Steps>
+  <Step title="Copy your inbox's forwarding address">
+    Open **Settings → Email** in DeskHoot. Under **Receiving**, each inbox has its own address, like `acme-support-k3nc7@reply.deskhoot.com`. Choose **Copy** next to the inbox that should receive this mail.
+  </Step>
+  <Step title="Tell DeskHoot which address you're forwarding">
+    In the same row, enter the address you're forwarding from, like `support@yourcompany.com`, and choose **Save**. DeskHoot only shows a provider's confirmation code or link when it names this address and the inbox's address.
+  </Step>
+</Steps>
+
+## Set up forwarding
+
+<Steps>
+  <Step title="Open forwarding settings">
+    Choose the settings icon, then **All settings**, and open **Forward and auto-reply**.
+  </Step>
+  <Step title="Add a rule">
+    Choose **Add forwarding rule**. Enter your DeskHoot address in **Forward to**, and pick your support address in **Forward from**.
+  </Step>
+  <Step title="Send the confirmation">
+    Choose **Next** (you don't need conditions), then **Save** and **Send confirmation email**.
+  </Step>
+</Steps>
+
+Forwarding stays inactive until the invitation is accepted. Only new mail is forwarded.
+
+## Confirm forwarding
+
+Proton emails an invitation with an **Accept forwarding** button to your DeskHoot address. Open **Settings → Email** in DeskHoot: the inbox row shows **Proton Mail sent a confirmation link**. Choose **Show link**, then **Open confirmation link** and accept. Only project admins can see it, and every reveal is recorded in the activity log.
+
+DeskHoot only shows a code or link when the email is signed by the provider, matches its confirmation format, names both your forwarding address and the inbox's address, and the link goes to the provider's own website. Anything else is held, and the row says it couldn't be verified.
+
+## Check that it works
+
+Send an email to your support address from a different account, like a personal email address. Sending from the support address itself doesn't test forwarding. Within a minute, the inbox in **Settings → Email** changes from **Waiting for first email** to **Receiving**, and the email appears in your inbox as a new conversation.
+
+If nothing arrives, open **Settings → Email → Recent emails → View log** to see whether DeskHoot received it and what happened to it.
+
+## Not yet confirmed
+
+We couldn't confirm these details on the provider's own pages. If your screens look different, follow what your provider shows.
+
+- The exact wording of Proton's invitation email.
+
+## Sources
+
+Last checked against the provider's official help pages on October 25, 2026.
+
+- [Email forwarding](https://proton.me/support/email-forwarding)

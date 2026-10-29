@@ -1,0 +1,26 @@
+---
+title: "Install on Wix"
+sidebarTitle: "Wix"
+description: "Add the DeskHoot script through dashboard Custom Code."
+icon: "code"
+---
+
+Your Wix site must be published and have a connected domain to use dashboard Custom Code. Check Wix’s [custom code guide](https://support.wix.com/en/article/wix-editor-embedding-custom-code-on-your-site) if that option is unavailable.
+
+<Steps>
+  <Step title="Copy your script">
+    Copy **Website script** from DeskHoot setup or **Widget → Install**.
+  </Step>
+  <Step title="Add custom code">
+    In your Wix dashboard, open **Settings → Custom Code → Add Custom Code**. Paste the complete script and name it **DeskHoot**.
+
+    Select **All pages**, load it **once per visit**, and choose **Body – end**. Click **Apply**. Use dashboard Custom Code so the loader can run on the page and display the chat launcher.
+  </Step>
+  <Step title="Test on your domain">
+    Open your published site and send a message through the widget. Find the message in DeskHoot **Support View**.
+  </Step>
+</Steps>
+
+Allow the site’s exact origin in **Widget → Access** and publish your widget configuration. If the Wix domain changes, check its Custom Code settings again; Wix associates these snippets with the domain.
+
+If the widget does not appear, follow [troubleshooting](/guides/troubleshooting).

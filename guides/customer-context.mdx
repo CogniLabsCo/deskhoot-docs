@@ -1,0 +1,90 @@
+---
+title: "Add customer context"
+sidebarTitle: "Customer metadata"
+description: "Give your team the page, preferences, and issue details that make a reply more useful."
+icon: "address-card"
+---
+
+Use customer metadata for context that follows a person across issues, and session metadata for the issue they are discussing now. Browser updates are **reported context**; backend updates use a separate **trusted** namespace.
+
+<Tabs>
+  <Tab title="A simple browser update">
+    Wait for the loader, then send a JSON patch. The SDK resolves omitted context IDs and versions from one snapshot when the command starts.
+
+    ```javascript
+    await window.DeskHoot.ready();
+    await window.DeskHoot.setMetadata({
+      customer: {
+        set: { language: 'en', interests: ['team-settings'] },
+      },
+      session: {
+        set: { page: '/settings/team', app_version: '1.4.0' },
+        remove: ['previous_page'],
+      },
+    });
+    ```
+  </Tab>
+  <Tab title="An explicit versioned update">
+    Capture the current context when your application needs to tie an update to that exact customer and issue.
+
+    ```javascript
+    const context = await window.DeskHoot.getContext();
+
+    await window.DeskHoot.setMetadata({
+      context_id: context.context_id,
+      session_id: context.session_id,
+      customer: {
+        expected_version: context.customer_version,
+        set: { language: 'en' },
+      },
+      session: {
+        expected_version: context.session_id === null
+          ? context.staged_session_version
+          : context.session_version,
+        set: { page: '/help' },
+      },
+    });
+    ```
+  </Tab>
+</Tabs>
+
+## Before the first message
+
+There may be no support session yet: `session_id` is `null`. Session context is staged for the next issue, with its own `staged_session_version`. Once a session exists, updates use its specific ID and `session_version`. Closed sessions cannot receive new context.
+
+`getContext()` returns the current customer’s IDs and reported versions. It does not return transcripts, trusted metadata values or versions, or another customer’s context. These IDs grant no access by themselves.
+
+## Keep backend facts on your backend
+
+Page paths and UI preferences can come from the browser. Account entitlements, purchases, and order ownership should come from your authenticated backend through a project-scoped integration key. Use only the `customer_metadata:write` and `session_metadata:write` scopes you need; see the [API overview](/api-reference/overview).
+
+Trusted and reported versions advance independently. Store the trusted versions returned by your backend’s own updates; a browser’s `customer_version` or `session_version` cannot version a trusted update.
+
+<Warning>
+  A stale identity, replaced issue, closed session, or metadata version can reject an update. Do not automatically refresh and replay it onto the new context. Inspect the current context, then decide whether a new update is still appropriate.
+</Warning>
+
+## Patch rules
+
+| Rule | What to send |
+| --- | --- |
+| Add or replace a value | `set: { key: value }` |
+| Delete a value | `remove: ['key']` |
+| Store an explicit empty value | `set: { key: null }` |
+| Guard each scope | Its own `expected_version`, including version `0` |
+
+A key cannot appear in both `set` and `remove`. Metadata is limited to 16 KB per scope, five levels of nesting, and 100 object keys; arrays hold at most 100 values, keys at most 64 characters, and strings at most 4,096 characters. Reserved keys such as `project_id`, `role`, `external_id`, `billing`, and `email_verified` are rejected.
+
+The legacy `options.version` argument supports exactly one scope and must agree with an explicit `expected_version`. Use the per-scope fields for new integrations.
+
+<Tip>
+  Send only context your support team needs. Avoid passwords, payment credentials, and full URLs that may include private query parameters.
+</Tip>
+
+## Verify the update
+
+Send reported page context before the first message, then start a conversation and inspect the customer and issue context in DeskHoot. Capture a version, make another update, and confirm that an update using the old version rejects instead of overwriting newer data. Switch accounts after [resetting identity](/guides/verified-users) and confirm that the previous customer’s pending update is not reapplied.
+
+<Card title="Metadata reference" icon="brackets-curly" href="/sdk/metadata">
+  Read the input, result, staged-session, and conflict contracts.
+</Card>

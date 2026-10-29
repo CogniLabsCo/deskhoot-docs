@@ -1,0 +1,43 @@
+---
+title: "Authenticate backend requests"
+sidebarTitle: "Authentication"
+description: "Use a secret integration key and the public ID of the same project."
+icon: "key"
+---
+
+Every backend metadata request needs both headers:
+
+```http
+Authorization: Bearer YOUR_BACKEND_INTEGRATION_KEY
+X-DeskHoot-Project: YOUR_PUBLIC_PROJECT_ID
+Content-Type: application/json
+```
+
+The key and public ID must belong to the same project. A key from one project cannot write another project’s metadata, even if the external customer ID is identical.
+
+## Choose the right credential
+
+| Credential | Purpose | Where it belongs |
+| --- | --- | --- |
+| Public project ID | Select the widget/project | Browser installation and backend requests |
+| Widget identity signing key | Sign challenge-bound customer proofs | Your authenticated backend only |
+| Backend integration key | Write trusted customer/session metadata | Your backend only |
+
+An identity signing key is not an API bearer token. A public project ID grants no access on its own.
+
+## Supported scopes
+
+| Scope | Permission |
+| --- | --- |
+| `customer_metadata:write` | Patch trusted customer metadata |
+| `session_metadata:write` | Patch trusted metadata on that customer’s active support session |
+
+**Settings → Data & activity** creates a key with both write scopes. The underlying staff key-creation API supports a narrower scope selection; the dashboard currently has no scope selector.
+
+<Warning>Keep keys out of client-side code, widget configuration, logs, support messages, and URLs. Store them in your backend’s secret store. The full key is shown only when it is created.</Warning>
+
+## Revoke a key
+
+Revoke a key in **Settings → Data & activity** when an integration is retired or its credential is exposed. Create a replacement, update your backend’s secret, and confirm the old key returns `integration_key_invalid`.
+
+The API rate limit is **120 requests per minute per integration key**. A `429` response includes `Retry-After`; use that header before sending another request.

@@ -1,0 +1,374 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DeskHoot backend integrations",
+    "version": "1.0.0",
+    "description": "The supported server-to-server metadata integration. Use the Browser SDK for widget identity and lifecycle. The request schema is synchronized from FastAPI; explicit authentication, response and error annotations are verified against the implementation."
+  },
+  "paths": {
+    "/integrations/v1/customers/{external_id}/metadata": {
+      "patch": {
+        "tags": [
+          "Customer context"
+        ],
+        "summary": "Update trusted customer context",
+        "operationId": "backend_metadata_integrations_v1_customers__external_id__metadata_patch",
+        "parameters": [
+          {
+            "name": "external_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "External Id"
+            },
+            "description": "Your server-owned external customer ID, matching the verified proof subject. Use a stable ID without slashes; percent-encoding a slash cannot make it match this route.",
+            "example": "customer_1042"
+          },
+          {
+            "name": "X-DeskHoot-Project",
+            "in": "header",
+            "required": true,
+            "description": "The public widget project ID. It must belong to the same project as the integration key.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContextInput"
+              },
+              "examples": {
+                "customer": {
+                  "summary": "Customer context",
+                  "value": {
+                    "customer": {
+                      "set": {
+                        "plan": "pro",
+                        "locale": "en"
+                      },
+                      "expected_version": 0
+                    }
+                  }
+                },
+                "session": {
+                  "summary": "Active issue context",
+                  "value": {
+                    "session_id": "00000000-0000-4000-8000-000000000001",
+                    "session": {
+                      "set": {
+                        "order_reference": "ORD-1042"
+                      },
+                      "expected_version": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trusted metadata updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataResult"
+                },
+                "examples": {
+                  "customer": {
+                    "summary": "First trusted customer write",
+                    "value": {
+                      "customer": {
+                        "version": 1,
+                        "data": {
+                          "plan": "pro",
+                          "locale": "en"
+                        },
+                        "provenance": {
+                          "plan": {
+                            "source": "backend",
+                            "updated_at": "2026-10-06T12:00:00Z"
+                          },
+                          "locale": {
+                            "source": "backend",
+                            "updated_at": "2026-10-06T12:00:00Z"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid integration credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A usable project subscription is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The integration key lacks the requested metadata scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Customer or active session not found in this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Metadata version conflict or resolved session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid patch fields or exceeded metadata limits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded: 120 requests per minute per integration key.",
+            "headers": {
+              "Retry-After": {
+                "description": "Delay in seconds; the current API returns 300.",
+                "schema": {
+                  "type": "integer",
+                  "example": 300
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required service is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update trusted customer and/or active support-session metadata from your backend. The customer must already exist in this project after verified identification. Each supplied scope requires its matching write permission. Patches use independent trusted-namespace versions; browser-reported versions do not apply. Both scopes are committed atomically. This endpoint does not create customers, read metadata, or send messages.",
+        "security": [
+          {
+            "integrationKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "integrationKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A project-scoped backend integration key. Never use a signing key here."
+      }
+    },
+    "schemas": {
+      "ContextInput": {
+        "properties": {
+          "customer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetadataPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetadataPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "description": "The customer’s current active support-session UUID; required when writing session context."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ContextInput",
+        "description": "Supply customer and/or session patches. session_id is required for a session patch and must be the current active session of this customer. Unknown fields are rejected."
+      },
+      "MetadataPatch": {
+        "properties": {
+          "set": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Set",
+            "description": "Top-level keys to add or replace. Nested objects replace the value of that key rather than deep-merging."
+          },
+          "remove": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Remove",
+            "description": "Top-level keys to delete."
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Expected Version",
+            "default": 0,
+            "description": "The current trusted version for this scope; 0 before its first trusted write. Successful writes increment it by one. A stale version returns metadata_version_conflict. Defaults to 0; provide it explicitly for subsequent writes."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MetadataPatch",
+        "description": "A top-level patch. Null is a value; remove deletes a key. A key cannot appear in both set and remove. The merged document is limited to 16 KB, 100 keys, nesting depth 5, arrays of 100 items, strings of 4096 characters, and keys of 1–64 characters. Reserved ownership/security keys are rejected."
+      },
+      "MetadataScopeResult": {
+        "type": "object",
+        "required": [
+          "version",
+          "data",
+          "provenance"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The new trusted version. Save it for your next write."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The resulting trusted metadata document."
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "const": "backend"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "description": "Source and update time for each remaining metadata key."
+          }
+        }
+      },
+      "MetadataResult": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/MetadataScopeResult"
+          },
+          "session": {
+            "$ref": "#/components/schemas/MetadataScopeResult"
+          }
+        },
+        "description": "Only patched scopes are returned. Customer and session versions are independent."
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "field_errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

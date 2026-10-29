@@ -1,0 +1,47 @@
+---
+title: "Send email from your own address"
+sidebarTitle: "Sending email"
+icon: "paper-plane"
+description: "Connect your email provider so customers get verification codes and reply emails from you."
+---
+
+DeskHoot sends customer email through your own email provider, so it comes from your address and your provider bills you directly. Until you connect one, DeskHoot sends no email to customers: the widget hides **Add your email**, and reply emails stay off.
+
+## Connect a provider
+
+<Steps>
+  <Step title="Open Settings → Email">
+    Only project admins can see this page.
+  </Step>
+  <Step title="Choose Resend or SMTP">
+    **Resend** needs only an API key. Create one at [resend.com/api-keys](https://resend.com/api-keys) with sending access, and verify your domain in Resend first.
+
+    **SMTP** works with almost any provider, including Postmark, SendGrid, Mailgun, Amazon SES, Google and Microsoft 365. Enter the server, port, security, username and password from your provider. Port 465 uses TLS; ports 587 and 2525 use STARTTLS.
+  </Step>
+  <Step title="Set the From address">
+    Enter the name and address customers see, like **Acme Support** and `support@yourcompany.com`. Your provider must allow sending from it.
+  </Step>
+  <Step title="Connect and send a test">
+    Choose **Connect and send test**. DeskHoot sends a test email to you. If it fails, the page shows your provider's exact error.
+  </Step>
+</Steps>
+
+Your API key or password is stored encrypted and is never shown again. Choose **Replace** to change it. Every change, test and disconnect is recorded in the activity log.
+
+## What DeskHoot sends
+
+- **Verification codes** when a customer adds their email in the widget.
+- **Reply emails** when your team replies and the customer hasn't seen it within five minutes. Turn these on in **Widget → Access** with **Email verified customers when a reply remains unseen**. Replies sent close together arrive as one email, and all emails for a conversation stay in one thread in the customer's mail app.
+- **Answers to email conversations** straight away, when a customer started the conversation by email. See [Receiving email](/guides/email/receiving).
+
+Reply emails include a one-click unsubscribe link. Customers who unsubscribe still see replies in the chat, and adding their email again in the widget turns reply emails back on.
+
+## Status
+
+The **Status** row shows **Connected** with the time of the last email, **Not tested yet** after a change, or **Failing** with your provider's last error. Agents see **Emailed** or **Email failed** under each reply in the inbox.
+
+## Security
+
+- Only real public mail servers on ports 25, 465, 587 or 2525 are allowed, with TLS or STARTTLS.
+- DeskHoot checks the server's address before every connection and refuses private or internal addresses.
+- Up to 10 test emails per hour per project.

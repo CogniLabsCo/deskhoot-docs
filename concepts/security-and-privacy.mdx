@@ -1,0 +1,58 @@
+---
+title: "Security & privacy"
+description: "Understand the boundaries around customer identity, team access, private notes, and files."
+icon: "shield-halved"
+---
+
+Your support workspace contains private customer information. DeskHoot separates it by project, checks current access when it is used, and keeps internal conversation material out of the customer's view.
+
+## Project and team boundaries
+
+Every support record belongs to a project. Application permissions and project-scoped database policies both enforce that boundary. Shared staff accounts or matching customer details do not combine different projects' histories.
+
+Within a project, agents can access conversations in their current support teams. Admins can see the project. Membership and team access are checked again when reading history, receiving realtime updates, or downloading an attachment.
+
+<Info>
+  A conversation link is a shortcut, not an access grant. A teammate who no longer has project or team access cannot use an old link to recover the conversation.
+</Info>
+
+## Customer identity
+
+The public widget ID selects your project's configuration. To identify a website account, your authenticated backend signs a short-lived proof for a fresh widget challenge. DeskHoot verifies its project, subject, signing key, audience, expiry, and challenge.
+
+Keep the signing key on your backend. Clear the widget identity when the website user logs out, their session expires, or the account changes. A typed contact email and browser-reported metadata cannot establish verified identity.
+
+Widget sessions use HttpOnly cookies on the isolated widget origin. When embedded cookie restrictions prevent a secure session, DeskHoot offers a hosted chat flow. [Configure signed-in customers](/guides/verified-users) to handle a fresh identity exchange when required.
+
+## What the customer can see
+
+| Material | Customer visibility |
+| --- | --- |
+| Public replies and their clean attachments | Included in their conversation. |
+| Private notes and note attachments | Excluded from customer history. |
+| Backend-trusted metadata | Excluded from customer-facing history. |
+| Internal routing and staff timeline details | Restricted to authorized staff. |
+
+Customer message ordering uses a separate public sequence, so internal notes do not expose gaps in the visible timeline. Widget host events carry lifecycle and context information rather than transcripts.
+
+## Files are checked before use
+
+Uploads enter quarantine and become available only after validation and a malware scan. Supported conversation files are PNG, JPEG, WebP, PDF, and UTF-8 text, up to **10 MB** per file. An unavailable scanner leaves the file unavailable.
+
+Storage is private. Downloads recheck ownership and team access; private-note attachments do not become public when someone knows the asset ID. Uploaded widget logos are sanitized before publication and accept PNG, JPEG, or WebP up to **2 MB**.
+
+## Keep secrets and unnecessary data out
+
+<Warning>
+  Never put signing secrets, backend API keys, passwords, payment details, or identity proofs in browser metadata, frontend environment variables, URLs, analytics events, or public debugging tools.
+</Warning>
+
+Use the [scoped backend metadata API](/workspace/api-keys) for trusted business context. Send only the information your support team needs. Slack and Discord notifications contain minimal event context and a secure conversation link; private notes and arbitrary customer metadata stay inside DeskHoot.
+
+## Export and delete with care
+
+The project owner can request exports in **Settings → Data & activity** after recent authentication. Exports include private notes and attachment references; they do not include attachment binaries. Download access is checked and expires.
+
+Deleting a customer immediately hides their conversation and revokes their widget sessions. The owner can restore the customer within the configured recovery period, before permanent erasure starts. Erasure removes customer content and files; non-content billing records may remain. The default recovery period is 30 days, and deployment settings can change it.
+
+For self-hosted deployments, configure your retention, backup, transport, and provider policies for your own organization. [Review deployment and recovery](/operations/deployment) before serving real customers.

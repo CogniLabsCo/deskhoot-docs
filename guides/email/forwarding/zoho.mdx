@@ -1,0 +1,68 @@
+---
+title: "Forward a Zoho Mail address"
+sidebarTitle: "Zoho Mail"
+description: "Forward a Zoho Mail address to a DeskHoot inbox."
+---
+
+<Warning>Zoho only includes forwarding on paid plans (Mail Lite, Mail Premium and Workplace). New accounts on the Free plan can't forward.</Warning>
+
+## Before you start
+
+<Steps>
+  <Step title="Copy your inbox's forwarding address">
+    Open **Settings → Email** in DeskHoot. Under **Receiving**, each inbox has its own address, like `acme-support-k3nc7@reply.deskhoot.com`. Choose **Copy** next to the inbox that should receive this mail.
+  </Step>
+  <Step title="Tell DeskHoot which address you're forwarding">
+    In the same row, enter the address you're forwarding from, like `support@yourcompany.com`, and choose **Save**. DeskHoot only shows a provider's confirmation code or link when it names this address and the inbox's address.
+  </Step>
+</Steps>
+
+## Set up forwarding
+
+<Steps>
+  <Step title="Open forwarding settings">
+    Signed in as the support address, go to **Settings → Mail Accounts**, select the address, and find **Forwards**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Enter your DeskHoot address and add it. Leave **Delete original email copy after forwarding** unchecked to keep a copy in Zoho.
+  </Step>
+  <Step title="Verify it">
+    Zoho emails a verification code to your DeskHoot address. See **Confirm forwarding** below. In Zoho, choose the **Verify** icon next to the address, enter the code, choose **Confirm**, and save. Use **Resend** if no code arrives.
+  </Step>
+  <Step title="Turn it on">
+    Make sure the switch next to the address is on.
+  </Step>
+</Steps>
+
+Only mail that arrives after verification is forwarded. Zoho turns forwarding off after 10 failed deliveries in a row.
+
+## If forwarding is missing
+
+An admin may have turned it off. In the Zoho Mail Admin Console, the **Email Policy** setting **Allow or restrict users from setting up Email Forwarding** must allow it. Admins can also forward a user's mail from **Users → (user) → Mailbox settings → Email Forwarding**.
+
+## Confirm forwarding
+
+Zoho Mail emails a confirmation code to your DeskHoot address. Open **Settings → Email** in DeskHoot: the inbox row shows **Zoho Mail sent a confirmation code**. Choose **Show code**, copy it, and enter it in Zoho Mail. Only project admins can see it, and every reveal is recorded in the activity log.
+
+DeskHoot only shows a code or link when the email is signed by the provider, matches its confirmation format, names both your forwarding address and the inbox's address, and the link goes to the provider's own website. Anything else is held, and the row says it couldn't be verified.
+
+## Check that it works
+
+Send an email to your support address from a different account, like a personal email address. Sending from the support address itself doesn't test forwarding. Within a minute, the inbox in **Settings → Email** changes from **Waiting for first email** to **Receiving**, and the email appears in your inbox as a new conversation.
+
+If nothing arrives, open **Settings → Email → Recent emails → View log** to see whether DeskHoot received it and what happened to it.
+
+## Not yet confirmed
+
+We couldn't confirm these details on the provider's own pages. If your screens look different, follow what your provider shows.
+
+- Whether accounts that joined the Free plan before the change can still forward.
+- Whether admin-console forwarding to an outside address also needs the verification code.
+
+## Sources
+
+Last checked against the provider's official help pages on October 25, 2026.
+
+- [Email forwarding](https://www.zoho.com/mail/help/email-forwarding.html)
+- [Subscription plans](https://www.zoho.com/mail/help/adminconsole/subscription.html)
+- [Email policy](https://www.zoho.com/mail/help/adminconsole/email-policy.html)

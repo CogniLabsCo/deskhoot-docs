@@ -1,0 +1,216 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "DeskHoot",
+  "description": "A little widget. A warmer welcome. Set up DeskHoot, bring customer context into every conversation, and help your team reply with confidence.",
+  "colors": {
+    "primary": "#2563EB",
+    "light": "#60A5FA",
+    "dark": "#1D4ED8"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "/"
+  },
+  "favicon": "/favicon.svg",
+  "appearance": {
+    "default": "system",
+    "strict": false
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "index",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Installation",
+            "pages": [
+              "guides/install-widget",
+              "guides/react-nextjs",
+              "guides/web-frameworks",
+              "guides/wordpress",
+              "guides/shopify",
+              "guides/webflow",
+              "guides/wix",
+              "guides/server-templates"
+            ]
+          },
+          {
+            "group": "Customer identity & context",
+            "pages": [
+              "guides/verified-users",
+              "guides/customer-context"
+            ]
+          },
+          {
+            "group": "Workspace",
+            "pages": [
+              "workspace/inbox",
+              "workspace/teams-and-routing",
+              "workspace/notifications",
+              "workspace/widget-customization",
+              "workspace/api-keys",
+              "guides/multiple-projects"
+            ]
+          },
+          {
+            "group": "Email",
+            "pages": [
+              "guides/email/sending",
+              "guides/email/receiving",
+              "guides/email/subdomain",
+              {
+                "group": "Forwarding guides",
+                "pages": [
+                  "guides/email/forwarding/google-workspace",
+                  "guides/email/forwarding/gmail",
+                  "guides/email/forwarding/microsoft-365",
+                  "guides/email/forwarding/godaddy",
+                  "guides/email/forwarding/zoho",
+                  "guides/email/forwarding/fastmail",
+                  "guides/email/forwarding/proton",
+                  "guides/email/forwarding/icloud",
+                  "guides/email/forwarding/namecheap",
+                  "guides/email/forwarding/hostinger",
+                  "guides/email/forwarding/cloudflare"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/projects-and-customers",
+              "concepts/conversations",
+              "concepts/security-and-privacy"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "guides/troubleshooting",
+              "guides/hosted-chat"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Widget SDK",
+        "groups": [
+          {
+            "group": "Browser SDK",
+            "pages": [
+              "sdk/overview",
+              "sdk/methods",
+              "sdk/events"
+            ]
+          },
+          {
+            "group": "Identity & context",
+            "pages": [
+              "sdk/identity",
+              "sdk/metadata",
+              "sdk/errors"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "groups": [
+          {
+            "group": "Backend integrations",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication",
+              "api-reference/update-metadata",
+              "api-reference/errors"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Operations",
+        "groups": [
+          {
+            "group": "Build & run",
+            "pages": [
+              "operations/local-development",
+              "operations/deployment",
+              "operations/backups-and-recovery"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Website",
+        "href": "http://localhost:5080"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Open workspace",
+      "href": "http://localhost:5090"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view"
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "simple"
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python"
+      ]
+    }
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Build with DeskHoot",
+        "items": [
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "Widget SDK",
+            "href": "/sdk/overview"
+          }
+        ]
+      },
+      {
+        "header": "Go further",
+        "items": [
+          {
+            "label": "API reference",
+            "href": "/api-reference/overview"
+          },
+          {
+            "label": "Operations",
+            "href": "/operations/local-development"
+          }
+        ]
+      }
+    ]
+  }
+}

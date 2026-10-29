@@ -1,0 +1,163 @@
+---
+title: "Metadata and context"
+description: "Add useful reported context without mixing customers, support sessions, or concurrent updates."
+icon: "brackets-curly"
+---
+
+Use customer metadata for context that follows the customer between issues. Use session metadata for context about the current support issue, such as the page where it began.
+
+Browser metadata belongs to the **reported** namespace. Send trusted plan, payment, order, or access facts through the [backend integration API](/api-reference/overview).
+
+## getContext()
+
+Returns `Promise<DeskHootContext>` containing the current customer's identifiers and reported metadata versions.
+
+```javascript
+const context = await window.DeskHoot.getContext();
+```
+
+<ResponseField name="context_id" type="string" required>
+  The current widget session identifier, used to guard against an account change.
+</ResponseField>
+
+<ResponseField name="customer_id" type="string" required>
+  The current project's customer identifier.
+</ResponseField>
+
+<ResponseField name="session_id" type="string | null" required>
+  The active support session ID, or `null` when there is no active support session.
+</ResponseField>
+
+<ResponseField name="customer_version" type="number" required>
+  The current customer reported-metadata version.
+</ResponseField>
+
+<ResponseField name="session_version" type="number" required>
+  The active support session's reported-metadata version.
+</ResponseField>
+
+<ResponseField name="staged_session_version" type="number" required>
+  The version of session metadata staged before a support session exists.
+</ResponseField>
+
+Versions are nonnegative integers; `0` is a valid initial version. These IDs do not grant access. The snapshot does not return a transcript, metadata values, trusted versions, or another customer's context.
+
+## setMetadata()
+
+Accepts a `DeskHootMetadataInput` and an optional legacy version option. Returns `Promise<DeskHootMetadataResult>`.
+
+<CodeGroup>
+```javascript title="Simple patch"
+await window.DeskHoot.setMetadata({
+  customer: {
+    set: { language: 'en', workspace: 'Acme' },
+  },
+  session: {
+    set: { page: '/settings/team', optional: null },
+    remove: ['previous_page'],
+  },
+});
+```
+
+```javascript title="Explicit snapshot"
+const client = window.DeskHoot;
+const context = await client.getContext();
+
+await client.setMetadata({
+  context_id: context.context_id,
+  session_id: context.session_id,
+  customer: {
+    set: { language: 'en' },
+    expected_version: context.customer_version,
+  },
+  session: {
+    set: { page: '/settings/team' },
+    expected_version: context.session_id === null
+      ? context.staged_session_version
+      : context.session_version,
+  },
+});
+```
+</CodeGroup>
+
+### Input fields
+
+<ParamField body="customer" type="DeskHootMetadataPatch">
+  A customer patch. Supply `customer`, `session`, or both.
+</ParamField>
+
+<ParamField body="session" type="DeskHootMetadataPatch">
+  A patch for the active support session, or staged context when no session exists.
+</ParamField>
+
+<ParamField body="context_id" type="string">
+  Pin the update to a particular widget context. If omitted, the SDK resolves it when the command starts.
+</ParamField>
+
+<ParamField body="session_id" type="string | null">
+  Pin the session patch to an active support session. Use `null` for staged context. If omitted, the SDK resolves it from the same snapshot as the versions.
+</ParamField>
+
+### Patch fields
+
+| Field | Type | Behavior |
+| --- | --- | --- |
+| `set` | JSON object | Assigns the supplied keys. `null` remains a value. |
+| `remove` | `string[]` | Deletes keys explicitly. |
+| `expected_version` | nonnegative integer | Rejects a write if the selected scope's version changed. |
+
+`set` and `remove` operate on top-level keys; setting an object replaces that key's value. Do not set and remove the same key in one patch. Omitted versions are selected once when the command starts, rather than refreshed after a conflict.
+
+### Result
+
+The result contains only the scopes you updated. A customer record or active session record includes `version`, `data`, and per-key `provenance`. A staged session result contains `staged: true` and its new `version`.
+
+```javascript title="Read the update result"
+const result = await window.DeskHoot.setMetadata({
+  session: { set: { page: '/help' } },
+});
+
+if (result.session) {
+  console.log('Reported version:', result.session.version);
+  if ('staged' in result.session) {
+    console.log('Context is staged for the next support session.');
+  } else {
+    console.log('Context was attached to the active support session.');
+  }
+}
+```
+
+Before the first message, session context is staged. Once a support session exists, subsequent patches target that specific session. See [conversations](/concepts/conversations) for how support sessions relate to the customer's conversation.
+
+## Conflict handling
+
+An update can fail when the customer context changes, the active support session is replaced or resolved, or another write advances a metadata version.
+
+| Code | What changed |
+| --- | --- |
+| `context_changed` | The selected widget identity or context. |
+| `session_changed` | The active support session no longer matches the selected ID. |
+| `session_closed` | The selected support session is no longer active. |
+| `metadata_version_conflict` | The selected scope's reported version. |
+
+<Warning>
+  Do not automatically refresh and replay a failed patch. Read the new context, decide whether the update still belongs to that customer and issue, then start a new intentional update.
+</Warning>
+
+An explicit version of `0` is preserved. The legacy `{version}` option is supported only for one scope and must agree with that scope's explicit `expected_version`; otherwise the SDK rejects with `invalid_metadata`.
+
+```javascript title="Legacy single-scope option"
+const context = await window.DeskHoot.getContext();
+await window.DeskHoot.setMetadata(
+  { customer: { set: { language: 'de' } } },
+  { version: context.customer_version },
+);
+```
+
+## JSON limits
+
+Each scope's resulting document allows up to 16 KB of JSON, 100 object keys in total, five levels of nesting, 100 values per array, and 4,096 characters per string. Keys must contain 1–64 characters. Numbers must be finite.
+
+Reserved keys include `__proto__`, `prototype`, `constructor`, `project_id`, `role`, `roles`, `assignee_id`, `customer_id`, `external_id`, `billing`, `subscription`, `status`, and `email_verified`.
+
+Send only the context your team needs. The [customer context guide](/guides/customer-context) shows practical reported and trusted examples.

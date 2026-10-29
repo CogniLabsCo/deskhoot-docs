@@ -1,0 +1,81 @@
+---
+title: "Run DeskHoot locally"
+sidebarTitle: "Local development"
+description: "Start the complete support stack without losing your saved projects or conversations."
+icon: "laptop-code"
+---
+
+The local stack runs the app, widget, API, worker, database, Redis stores, email capture, private storage, and attachment scanner. Keep the full stack running when testing onboarding, identity, uploads, and notifications.
+
+## Local addresses
+
+| Service | Address |
+| --- | --- |
+| Support workspace | `http://localhost:5090` |
+| Public website | `http://localhost:5080` |
+| Widget origin | `http://localhost:5092` |
+| Captured development email | `http://localhost:5093` |
+| Mintlify documentation | `http://localhost:5100` |
+
+The public website and documentation are separate projects. The Platform Compose stack starts the support application and its dependencies.
+
+## Resume an existing stack
+
+Run from the repository root:
+
+```bash
+cd Platform
+docker compose up -d --wait --wait-timeout 600
+curl --fail http://localhost:5090/readyz
+```
+
+Readiness should return `{"status":"ready"}`. Open the workspace and use your existing account, or sign up and retrieve the verification code from local email capture.
+
+## Start a fresh checkout
+
+Install Docker Compose, Python 3.13 or newer, and Node 22 or 24. On Apple Silicon, the ClamAV service uses the amd64 image under emulation; its first signature update can take several minutes.
+
+```bash
+cd Platform
+python3 scripts/configure-local.py
+docker compose up -d --wait --wait-timeout 600 postgres redis-security redis-cache mailpit storage scanner
+docker compose build api worker migrate frontend proxy
+docker compose run --rm migrate
+docker compose run --rm api python -m app.storage_setup
+docker compose up -d api worker frontend proxy
+curl --fail http://localhost:5090/readyz
+```
+
+The setup script creates local secrets once and preserves an existing `.env`. Keep that file private. The migration job uses the owner connection; API and worker use separate restricted runtime roles.
+
+<Warning>`docker compose stop` preserves data. `docker compose down -v` deletes volumes and can erase your database, stored files, and saved projects.</Warning>
+
+## Preview these docs
+
+From the repository root:
+
+```bash
+cd Documentation
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5100`. Mintlify watches MDX and theme changes. If the port is already used, read the CLI’s actual preview URL.
+
+## Check a change
+
+```bash
+# From Documentation/
+npm run check
+npm run check:api
+```
+
+`check` validates Mintlify and internal links. `check:api` compares the public integration request schema with the running API at `/api/openapi.json`. Regenerate it with `npm run sync:api` after reviewing an intentional API change.
+
+For application behavior checks, use the commands in `Platform/README.md`. Database tests need real local dependencies; HTTP/browser suites only run when explicitly enabled.
+
+## Local provider behavior
+
+Email is captured in Mailpit. Google login and paid checkout need their provider configuration. Local billing enforcement is deliberately disabled for this isolated evaluation stack; production rejects that setting. Local tests and captured messages do not establish live provider delivery.
+
+After replacing API or frontend containers, restart the proxy so it resolves their current addresses.

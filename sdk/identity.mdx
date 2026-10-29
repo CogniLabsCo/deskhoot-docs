@@ -1,0 +1,137 @@
+---
+title: "Identity"
+description: "Verify the current customer with a fresh challenge and a proof signed by your own backend."
+icon: "fingerprint"
+---
+
+DeskHoot verifies customers through a challenge exchange. Your backend authenticates the website account and signs its stable user ID; the browser passes the resulting proof to the widget.
+
+<Steps>
+  <Step title="Request a challenge">
+    Call `getIdentityChallenge()` on the installation you want to identify.
+  </Step>
+  <Step title="Sign on your server">
+    Send the challenge to your own authenticated endpoint. Derive the customer subject from the server session and sign with that project's identity key.
+  </Step>
+  <Step title="Connect the widget">
+    Pass `{proof}` to `setUser()`. Its resolved result is `{identified: true}`.
+  </Step>
+</Steps>
+
+The [verified users guide](/guides/verified-users) covers key creation, backend signing, and a reusable browser connection helper.
+
+## getIdentityChallenge()
+
+Returns `Promise<DeskHootIdentityChallenge>`.
+
+```javascript
+const challenge = await window.DeskHoot.getIdentityChallenge();
+```
+
+<ResponseField name="challenge" type="string" required>
+  A fresh token tied to the current widget session. Include it in the signed proof.
+</ResponseField>
+
+<ResponseField name="project_id" type="string" required>
+  The project's UUID. Your signing endpoint must match it against its configured installation.
+</ResponseField>
+
+<ResponseField name="expires_in" type="number" required>
+  The challenge's lifetime in seconds. The current value is `300`.
+</ResponseField>
+
+<ResponseField name="expires_at" type="string" required>
+  The challenge's expiry as an ISO 8601 datetime string.
+</ResponseField>
+
+<ResponseField name="issuer" type="string" required>
+  Expected JWT issuer: `deskhoot-client:PROJECT_UUID`.
+</ResponseField>
+
+<ResponseField name="audience" type="string" required>
+  Expected JWT audience: `deskhoot:PROJECT_UUID`.
+</ResponseField>
+
+### Proof contract
+
+Sign an HS256 JWT with the project's server-side identity key. Its protected header must include `kid` for that key and `typ: "deskhoot-widget-identity"`.
+
+| Claim | Value |
+| --- | --- |
+| `iss` | The challenge's exact `issuer`. |
+| `aud` | The challenge's exact `audience`. |
+| `sub` | Your stable, server-authenticated user ID; 1–256 characters. |
+| `iat` | Issued-at Unix timestamp from your server clock. |
+| `exp` | Expiry Unix timestamp, later than `iat` and no more than 300 seconds after it. |
+| `jti` | A fresh, unique proof ID; 8–128 characters. |
+| `challenge` | The token returned for this session. |
+
+Names and emails are optional profile data. A browser-supplied user ID or email must never choose the proof's subject. The same external ID in another project identifies a separate customer.
+
+<Warning>
+  Keep the signing key on your backend. Do not place a key or proof in a URL, browser storage, rendered configuration, or analytics event.
+</Warning>
+
+## setUser()
+
+Accepts `{proof: string}` and returns `Promise<{identified: true}>` after a successful exchange.
+
+```javascript title="One intentional exchange"
+// Run after the loader has loaded.
+// csrfToken must come from your website's existing CSRF protection.
+const client = window.DeskHoot;
+await client.ready();
+
+const challenge = await client.getIdentityChallenge();
+const response = await fetch('/api/support-identity', {
+  method: 'POST',
+  credentials: 'same-origin',
+  cache: 'no-store',
+  redirect: 'error',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRF-Token': csrfToken,
+  },
+  body: JSON.stringify({ challenge }),
+});
+
+if (!response.ok) throw new Error('Support identity verification failed.');
+const { proof } = await response.json();
+const result = await client.setUser({ proof });
+// result: { identified: true }
+```
+
+`/api/support-identity` above is an endpoint you implement on your website. It authenticates its own session, validates CSRF and the configured project, and returns `{proof}` directly with a `no-store` response. It is not a DeskHoot API route.
+
+This example shows one exchange. For a persistent integration, use the [connection helper](/guides/verified-users) to handle readiness events, account changes, and cancellation. Keep only one attempt in flight and obtain a fresh challenge after an intentional retry.
+
+## reset()
+
+Returns `Promise<{reset: true}>`. Reset clears the previous customer's UI state, invalidates pending context operations, and resets the widget session. A controlled hosted chat is revoked and closed as part of its reset.
+
+```javascript title="Before a website account change"
+// First stop automatic identity retries in your connection helper.
+const result = await window.DeskHoot.reset();
+// result: { reset: true }
+
+// Complete website logout, or connect the next authenticated account.
+```
+
+Await reset before completing logout or identifying another account. If reset fails, report the failure and retry after connectivity returns; closing a window alone does not confirm server-side revocation.
+
+The SDK serializes `reset()` and `setUser()` calls. Pending context or metadata calls invalidated by an account change reject with `context_changed` instead of being applied to the new customer.
+
+## When embedded cookies are blocked
+
+The widget can offer **Open chat** to establish a first-party hosted session. Before the visitor opens that chat, identity and context commands may reject with `hosted_chat_required`.
+
+Register `identityRequired` before calling `ready()`. When the hosted window is connected, repeat the same challenge and proof flow with a fresh challenge. The SDK carries proofs in memory through the validated channel.
+
+<CardGroup cols={2}>
+  <Card title="Hosted chat" icon="arrow-up-right-from-square" href="/guides/hosted-chat">
+    Handle browser storage and popup restrictions.
+  </Card>
+  <Card title="Identity errors" icon="circle-exclamation" href="/sdk/errors">
+    Recover from expired proofs, replay, and account changes.
+  </Card>
+</CardGroup>

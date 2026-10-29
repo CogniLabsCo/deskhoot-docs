@@ -1,0 +1,24 @@
+---
+title: "Install on Shopify"
+sidebarTitle: "Shopify"
+description: "Add DeskHoot to your storefront’s shared theme layout."
+icon: "shopify"
+---
+
+<Steps>
+  <Step title="Copy your script">
+    Copy **Website script** from DeskHoot setup or **Widget → Install**. Keep the project ID and widget host exactly as shown.
+  </Step>
+  <Step title="Add it to your theme">
+    In Shopify, open **Online Store → Themes**, open the theme’s menu, and choose **Edit code**. Open `layout/theme.liquid` and paste the script immediately before `</body>`.
+
+    Add it once in the shared layout. Keep the existing Liquid tags and theme code. See Shopify’s [theme code editor](https://help.shopify.com/en/manual/online-store/themes/customizing-themes/edit-code/edit-theme-code) and [layout reference](https://shopify.dev/docs/storefronts/themes/architecture/layouts).
+  </Step>
+  <Step title="Save and test">
+    Save the theme, then open the storefront on its published domain. Open the widget and send a test message. Check **Support View** in DeskHoot for the message.
+  </Step>
+</Steps>
+
+Allow the storefront’s exact origin in **Widget → Access** and publish your widget configuration. Your custom domain and `myshopify.com` address are different origins. Theme installation covers the storefront; checkout is a separate Shopify surface.
+
+If the widget does not appear, follow [troubleshooting](/guides/troubleshooting).

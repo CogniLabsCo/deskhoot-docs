@@ -1,0 +1,71 @@
+---
+title: "Conversations & sessions"
+description: "One continuous customer history. A fresh support session for each new issue."
+icon: "comments"
+---
+
+DeskHoot keeps one permanent conversation for each canonical customer in a project. Your team can understand the relationship without searching across a stack of disconnected tickets.
+
+Within that conversation, a **support session** represents an active issue. A customer message after staff resolution opens another session in the same history. Only one support session can be active at a time.
+
+```mermaid
+flowchart LR
+  A[Customer sends a message] --> B[Active support session]
+  B --> C[Team replies and resolves]
+  C --> D[Customer returns with a new issue]
+  D --> E[New session in the same conversation]
+```
+
+## A reply and a read are different
+
+**Unread** describes messages you have not viewed. **Needs reply** describes customer messages that still need a public human response. Reading a thread or adding a private note does not answer the customer.
+
+The response clock starts with the earliest pending customer message. Additional messages in that burst do not restart it. DeskHoot also keeps new incoming work visible when a teammate replies to an older part of the conversation.
+
+<Tip>
+  Begin your shift in **Needs reply**, then use **Mine** to focus on conversations assigned to you. [Explore the inbox](/workspace/inbox).
+</Tip>
+
+## Choose the right composer
+
+<CardGroup cols={2}>
+  <Card title="Reply" icon="paper-plane">
+    A public message for the customer. Use it to answer their question, ask for details, or confirm the next step.
+  </Card>
+  <Card title="Private note" icon="lock">
+    An internal message for authorized teammates. Add handoff context or mention someone without showing the note to the customer.
+  </Card>
+</CardGroup>
+
+Private notes and their attachments are excluded from customer history. When you transfer a conversation to another team, its full internal history moves with it. Teammates in the previous team may lose access after the transfer.
+
+## Close the issue when your team is finished
+
+Select **Resolve** after reviewing the latest customer messages. Resolution closes the active support session and preserves the conversation's history. Select **Reopen** when your team needs to resume work.
+
+When a customer marks an issue as solved, DeskHoot records their acknowledgement. Your team still needs to resolve the session. Another customer message clears that acknowledgement and brings the conversation back to **Needs reply**.
+
+<Info>
+  If new activity arrives while you resolve or change ownership, DeskHoot can ask you to reload and review the current state. This prevents an outdated action from hiding new customer work.
+</Info>
+
+## Keep ownership clear
+
+Use **Actions** to claim, assign, transfer, escalate, or snooze a conversation. Escalating calls attention to the issue while retaining its current owner. Snoozing defers the conversation until the selected time; a new customer message brings it back earlier.
+
+For a useful handoff, add a private note with the customer's goal, what you checked, and the next action. Then transfer the conversation with a handoff note.
+
+## Keep context at the right level
+
+**Customer context** persists across issues, such as a workspace name or subscription plan. **Session context** describes the current issue, such as the page a customer was using or the version involved.
+
+Browser-reported context and backend-trusted context stay separate. Context sent before the first message is staged for the next active session. Closed sessions cannot receive new metadata.
+
+<CardGroup cols={2}>
+  <Card title="Add customer context" icon="address-card" href="/sdk/metadata">
+    Send versioned customer and session metadata from your integration.
+  </Card>
+  <Card title="Route a conversation" icon="shuffle" href="/workspace/teams-and-routing">
+    Match new work to a team and assign it to an eligible teammate.
+  </Card>
+</CardGroup>

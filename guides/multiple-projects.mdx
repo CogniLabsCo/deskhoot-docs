@@ -1,0 +1,87 @@
+---
+title: "Use multiple projects"
+sidebarTitle: "Multiple projects"
+description: "Give each product, store, or agency client its own support boundary."
+icon: "layer-group"
+---
+
+Create separate projects for businesses or products whose customers, staff access, and conversation histories should stay separate. Shared staff accounts and matching customer emails or external IDs do not combine project histories.
+
+## Choose your installation pattern
+
+<Tabs>
+  <Tab title="Create a named client">
+    After the default loader has loaded, create an additional client bound to its own project and widget origin.
+
+    ```javascript
+    const store = window.DeskHoot.createClient({
+      name: 'store',
+      projectId: 'YOUR_STORE_PUBLIC_PROJECT_ID',
+      widgetOrigin: 'https://YOUR-WIDGET-HOST',
+    });
+
+    await store.ready();
+    window.DeskHoot.hide();
+    store.open();
+    ```
+  </Tab>
+  <Tab title="Use a named script tag">
+    Set `data-client` on the installation script, then retrieve that client after the script’s load event.
+
+    ```html
+    <script
+      async
+      src="https://YOUR-WIDGET-HOST/widget/v1.js"
+      data-project="YOUR_STORE_PUBLIC_PROJECT_ID"
+      data-client="store"
+    ></script>
+    ```
+
+    ```javascript
+    // Run after the named script has loaded.
+    const store = window.DeskHootClients.get('store');
+    await store.ready();
+    store.open();
+    ```
+
+    A named-only installation creates `window.DeskHootClients`, but does not create a default `window.DeskHoot` client.
+  </Tab>
+</Tabs>
+
+Replace the public project and widget origin placeholders for each installation. Allow the website’s exact origin in every project you intentionally install.
+
+## Keep names stable
+
+Client names contain 1–64 letters, digits, underscores, or hyphens, and begin with a letter. Each name is bound to one project and exact widget origin for its lifetime.
+
+Recreating the same name, project, and origin returns the existing client. Reusing a name for another project or origin throws an error. Use `show()` and `hide()` to choose the visible launcher when multiple clients occupy the same corner.
+
+## Separate lifecycle and identity
+
+Each client owns its own cookies, context, iframe, event handlers, pending requests, and teardown. Named clients retain guest continuity through separate project/client cookie aliases. Destroying one client leaves the others available in the registry:
+
+```javascript
+store.destroy();
+
+// Another named client remains available.
+window.DeskHootClients.get('billing')?.show();
+```
+
+For verified users, connect each client with that project’s own signing key and expected internal UUID. Reset the relevant clients before logout or account switching. A valid proof from one project cannot identify a customer in another.
+
+<Warning>
+  Do not merge customer records because their email or external ID matches across projects. Public project IDs identify installations; they do not authorize customer history or metadata access.
+</Warning>
+
+## Verify isolation
+
+Send distinct test messages through two named clients. Confirm that each appears only in its selected project. Reload and check guest continuity separately, then destroy one client and verify that the other remains usable. Repeat with the same signed-in external user ID in both projects and fresh, project-specific proofs.
+
+<CardGroup cols={2}>
+  <Card title="Projects & customers" icon="building" href="/concepts/projects-and-customers">
+    Understand project ownership and customer boundaries.
+  </Card>
+  <Card title="SDK methods" icon="code" href="/sdk/methods">
+    Review client creation, visibility, reset, and destruction.
+  </Card>
+</CardGroup>

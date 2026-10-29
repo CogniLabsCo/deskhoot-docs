@@ -1,0 +1,61 @@
+---
+title: "From your first project to your first reply"
+sidebarTitle: "Quickstart"
+description: "Set up your workspace, install the widget, and have your first conversation."
+icon: "bolt"
+---
+
+You’ll need a DeskHoot account and a website you can edit. Start with guest chat for a public website; use [verified identity](/guides/verified-users) when support belongs to a signed-in customer account.
+
+<Steps>
+  <Step title="Create your project">
+    Open your DeskHoot workspace and create a project. Add your website, name, and logo, then choose your use case and platform. A project is the home for one product or business’s customers, team, and conversations.
+
+    Your website can help prefill your branding. Review it before continuing. You can update your widget later in **Admin View → Widget**.
+  </Step>
+  <Step title="Allow your website">
+    Open **Widget → Access** and check your website’s exact origin. Add any additional origins where you’ll install the widget.
+
+    | Where you install | Origin to allow |
+    | --- | --- |
+    | Main website | `https://www.example.com` |
+    | Customer portal | `https://app.example.com` |
+    | Local development | `http://localhost:3000` |
+
+    Scheme, hostname, and port matter. A subdomain is a separate origin. Add the origin, without a page path.
+  </Step>
+  <Step title="Copy your installation script">
+    Open **[Widget → Install](http://localhost:5090/app/widget?tab=install)** and copy the project-specific script. Add it once, before your closing `</body>` tag.
+
+    ```html title="index.html"
+    <script
+      async
+      src="https://YOUR-WIDGET-HOST/widget/v1.js"
+      data-project="YOUR_PUBLIC_PROJECT_ID"
+    ></script>
+    ```
+
+    Replace both placeholders with the values from your installation screen. The public project ID is safe to include in HTML.
+
+    <Tip>For the local DeskHoot stack, the script URL is `http://localhost:5092/widget/v1.js`. Your website’s local origin still needs to be allowed.</Tip>
+  </Step>
+  <Step title="Say hello">
+    Open your website, open the launcher, and send a test message. Switch to **Support View** in DeskHoot, open the conversation, and send a public reply.
+
+    Confirm the customer sees your reply. Refresh the website and check that the conversation returns. If you see **Open chat**, follow that action to continue in a first-party chat window.
+  </Step>
+  <Step title="Bring your team in">
+    Use **People & teams** to invite an admin or agent and assign support teams. Agents see the conversations their team permissions allow; admins manage the project.
+
+    Send another message and check that the teammate can find and reply to it.
+  </Step>
+</Steps>
+
+## Make it yours
+
+<CardGroup cols={2}>
+  <Card title="Match your brand" icon="palette" href="/workspace/widget-customization">Set your accent, greeting, logo, theme, and launcher position.</Card>
+  <Card title="Connect signed-in users" icon="fingerprint" href="/guides/verified-users">Use your own backend to prove the customer’s identity.</Card>
+  <Card title="Install in React" icon="react" href="/guides/react-nextjs">Use one installation across your application.</Card>
+  <Card title="Something didn’t appear?" icon="life-ring" href="/guides/troubleshooting">Check allowed origins, loading, cookies, and identity.</Card>
+</CardGroup>

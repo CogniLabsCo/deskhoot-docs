@@ -1,0 +1,11 @@
+node_modules/
+.mint*/
+.env*
+.DS_Store
+*.log
+
+# Local dev server state and build output
+.local/
+dist/
+build/
+.next/

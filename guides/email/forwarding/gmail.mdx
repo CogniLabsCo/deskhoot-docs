@@ -1,0 +1,61 @@
+---
+title: "Forward a Gmail address"
+sidebarTitle: "Gmail"
+description: "Forward a Gmail or Google Workspace mailbox to a DeskHoot inbox."
+---
+
+Sign in to Gmail as your support address. These steps also work for a Google Workspace mailbox; a Workspace admin can use [admin routing](/guides/email/forwarding/google-workspace) instead.
+
+## Before you start
+
+<Steps>
+  <Step title="Copy your inbox's forwarding address">
+    Open **Settings → Email** in DeskHoot. Under **Receiving**, each inbox has its own address, like `acme-support-k3nc7@reply.deskhoot.com`. Choose **Copy** next to the inbox that should receive this mail.
+  </Step>
+  <Step title="Tell DeskHoot which address you're forwarding">
+    In the same row, enter the address you're forwarding from, like `support@yourcompany.com`, and choose **Save**. DeskHoot only shows a provider's confirmation code or link when it names this address and the inbox's address.
+  </Step>
+</Steps>
+
+## Set up forwarding
+
+<Steps>
+  <Step title="Open forwarding settings">
+    In Gmail on a computer, choose **Settings → See all settings**, then open **Forwarding and POP/IMAP**. Gmail's mobile apps can't set up forwarding.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Choose **Add a forwarding address**, paste your DeskHoot address, then **Next → Proceed → OK**.
+  </Step>
+  <Step title="Confirm it">
+    Gmail sends a confirmation email to your DeskHoot address. See **Confirm forwarding** below.
+  </Step>
+  <Step title="Turn forwarding on">
+    Refresh Gmail and open **Forwarding and POP/IMAP** again. Select **Forward a copy of incoming mail to**, choose your DeskHoot address, and choose **keep Gmail's copy in the Inbox**. Choose **Save Changes**.
+  </Step>
+</Steps>
+
+Only new mail is forwarded, and mail Gmail marks as spam isn't. Gmail shows a forwarding reminder for the first week.
+
+## Confirm forwarding
+
+Gmail emails a confirmation to your DeskHoot address. Open **Settings → Email** in DeskHoot: the inbox row shows **Gmail sent a confirmation code** or **link**. For a code, choose **Show code**, copy it, and enter it in Gmail's **Forwarding and POP/IMAP** settings, then choose **Verify**. For a link, choose **Show link**, then **Open confirmation link**. Only project admins can see it, and every reveal is recorded in the activity log.
+
+DeskHoot only shows a code or link when the email is signed by the provider, matches its confirmation format, names both your forwarding address and the inbox's address, and the link goes to the provider's own website. Anything else is held, and the row says it couldn't be verified.
+
+## Check that it works
+
+Send an email to your support address from a different account, like a personal email address. Sending from the support address itself doesn't test forwarding. Within a minute, the inbox in **Settings → Email** changes from **Waiting for first email** to **Receiving**, and the email appears in your inbox as a new conversation.
+
+If nothing arrives, open **Settings → Email → Recent emails → View log** to see whether DeskHoot received it and what happened to it.
+
+## Not yet confirmed
+
+We couldn't confirm these details on the provider's own pages. If your screens look different, follow what your provider shows.
+
+- The exact format of Gmail's confirmation email. Google's page describes a link; Gmail has also used a numeric code. DeskHoot shows whichever it receives.
+
+## Sources
+
+Last checked against the provider's official help pages on October 25, 2026.
+
+- [Automatically forward Gmail messages to another account](https://support.google.com/mail/answer/10957)

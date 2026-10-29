@@ -1,0 +1,86 @@
+---
+title: "Prepare a production deployment"
+sidebarTitle: "Deployment"
+description: "Set up the service boundaries, providers, and operational checks for a real launch."
+icon: "cloud-arrow-up"
+---
+
+The included Compose configuration is for local implementation and evaluation. A production release needs actual domains, provider validation, monitored services, remote backups, and a private pilot.
+
+## Keep the boundaries clear
+
+| Surface | Responsibility |
+| --- | --- |
+| Public website | Marketing pages and customer website |
+| Staff origin | Accounts, project administration, and support inbox |
+| Widget origin | Embedded and hosted customer chat; a different host from the staff app |
+| Private API and dependencies | PostgreSQL, Redis, jobs, private files, scanner, and provider credentials |
+| Mintlify docs | This documentation project, deployed with Mintlify |
+
+Use HTTPS on all public production surfaces. Keep databases, Redis, storage administration, and the scanner on private networks. Only the trusted edge should reach the API.
+
+The edge must preserve WebSocket upgrades, overwrite forwarded headers, and route the app’s API paths correctly. In particular, route `/integrations/v1/` to the API for backend metadata writes; the development proxy does not currently forward that path. Preserve `/widget/v1/`, `/auth/`, `/api/`, `/webhooks/`, health paths, and realtime routes as appropriate for each host.
+
+## Configure secrets and services
+
+Use `Platform/.env.example` as the variable inventory. Supply production values through your deployment’s secret store.
+
+| Configuration | Requirement |
+| --- | --- |
+| `ENVIRONMENT`, `APP_URL`, `WIDGET_URL`, `WEBSITE_URL`, `COOKIE_SECURE` | Production mode, actual HTTPS domains, distinct staff/widget hosts, secure cookies |
+| `DOCS_URL` | The deployed Mintlify documentation URL; required for production documentation links |
+| `DATABASE_URL`, `WORKER_DATABASE_URL` | Separate non-owner runtime connections; private/TLS connections as appropriate |
+| Migration and backup owner credentials | Available only to those jobs, absent from API/worker runtime |
+| `REDIS_URL`, `REDIS_CACHE_URL` | Separate private security and evictable cache stores |
+| `SECRET_KEY`, `ENCRYPTION_KEY` | Strong secrets with a planned rotation process |
+| SMTP | DeskHoot's own account mail (sign-in, invites): verified sender, authenticated transport, sender-domain records, bounce handling. Customer email goes through each project's own provider |
+| `EMAIL_INBOUND_DOMAIN` | The domain customers' email replies arrive at, like `reply.deskhoot.com`. Its MX record must point at the `mail-in` service |
+| `EMAIL_ALLOW_PRIVATE_HOSTS` | Must be `false` (the default). The API refuses to start in production otherwise |
+| Storage and ClamAV | Private objects, encryption/versioning, current scanner signatures |
+| Dodo and optional providers | Correct test/live catalogs and provider-specific configuration |
+| Retention, deletion, export expiry | Explicit policy appropriate for the actual service |
+| Backup key and remote archive | Separate escrow and a practiced recovery procedure |
+
+## Receive customer email
+
+The `mail-in` service receives customers' email replies and forwarded support mail for `EMAIL_INBOUND_DOMAIN`. It refuses mail for unknown addresses before accepting any content.
+
+1. Publish an A record for `EMAIL_MX_HOST` (default `mx.reply.deskhoot.com`) with the server's IP, not proxied, and an MX record for `EMAIL_INBOUND_DOMAIN` pointing at it. Send port 25 to the container's port 2525. Many cloud providers block or throttle port 25; check yours. Customers point their own subdomains' MX records at the same host.
+2. Give it a certificate for opportunistic TLS by mounting it and setting `MAILIN_TLS_CERT` and `MAILIN_TLS_KEY`. Without them it accepts mail unencrypted.
+3. Run it with the worker's database role (`WORKER_DATABASE_URL`), with access to the security Redis and to storage for attachments.
+
+The inbound domain only receives mail. Don't publish SPF or DKIM records that allow sending from it.
+
+## Release sequence
+
+<Steps>
+  <Step title="Choose the deployment and policies">
+    Set the region, domains, privacy/retention commitments, and billing configuration. Review legal pages against the actual processors and service commitments.
+  </Step>
+  <Step title="Provision and monitor dependencies">
+    Create private database, Redis, storage, scanner, and worker services. Pin reviewed images and establish alerts for failures and job backlog.
+  </Step>
+  <Step title="Check configuration and migrate">
+    Run the configuration check from `Platform/`:
+
+    ```bash
+    python3 scripts/release_check.py --env /secure/path/production.env
+    ```
+
+    This checks configuration shape; it does not authenticate provider credentials. Back up existing data, run the migration job, then start compatible API, worker, frontend, and edge images.
+  </Step>
+  <Step title="Validate the complete journeys">
+    Check HTTPS, exact widget origins, cookies and hosted fallback, CSRF, account revocation, private attachments, and readiness. Exercise actual test-mode provider flows, including duplicate and out-of-order billing webhooks.
+
+    A checkout return cannot grant paid access. Provider state and verified reconciliation own that decision.
+  </Step>
+  <Step title="Run a private pilot">
+    Have real teammates complete signup, invitation, installation, customer identity, reply, transfer, resolve, and reopen journeys. Fix confusion, verify monitoring and recovery, then approve broader access.
+  </Step>
+</Steps>
+
+## Monitor what customers depend on
+
+Track edge/API errors and latency, readiness, worker heartbeat, oldest pending job, failed delivery, database capacity, Redis rejected writes, scanner signature age, storage errors, and billing reconciliation age. Use an operational alert destination that works when the application does not.
+
+See the maintained implementation runbook at `Platform/docs/deployment-and-recovery.md` for the complete variable list and operator recovery procedure.

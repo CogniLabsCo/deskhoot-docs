@@ -1,0 +1,59 @@
+---
+title: "Forward an iCloud+ custom domain address"
+sidebarTitle: "iCloud+"
+description: "Forward an iCloud+ custom email domain address to a DeskHoot inbox."
+---
+
+iCloud's forwarding setting forwards your whole iCloud Mail account, including your @icloud.com address. To forward only your support address, use a rule instead.
+
+## Before you start
+
+<Steps>
+  <Step title="Copy your inbox's forwarding address">
+    Open **Settings → Email** in DeskHoot. Under **Receiving**, each inbox has its own address, like `acme-support-k3nc7@reply.deskhoot.com`. Choose **Copy** next to the inbox that should receive this mail.
+  </Step>
+  <Step title="Tell DeskHoot which address you're forwarding">
+    In the same row, enter the address you're forwarding from, like `support@yourcompany.com`, and choose **Save**. DeskHoot only shows a provider's confirmation code or link when it names this address and the inbox's address.
+  </Step>
+</Steps>
+
+## Forward only the support address
+
+<Steps>
+  <Step title="Open rules">
+    On [iCloud.com/mail](https://www.icloud.com/mail), choose the settings button at the top of the mailbox list, then **Settings → Rules**, and choose **Add**.
+  </Step>
+  <Step title="Match the support address">
+    Under the condition, choose that the message is addressed to your support address.
+  </Step>
+  <Step title="Forward it">
+    Under the action, choose to forward it, enter your DeskHoot address, and choose **Add**.
+  </Step>
+</Steps>
+
+Each rule can forward to one address. Changes can take up to 15 minutes.
+
+## Or forward everything
+
+In **Settings → Mail Forwarding**, select **Forward my email to** and enter your DeskHoot address. This forwards all your iCloud Mail.
+
+## Check that it works
+
+Send an email to your support address from a different account, like a personal email address. Sending from the support address itself doesn't test forwarding. Within a minute, the inbox in **Settings → Email** changes from **Waiting for first email** to **Receiving**, and the email appears in your inbox as a new conversation.
+
+If nothing arrives, open **Settings → Email → Recent emails → View log** to see whether DeskHoot received it and what happened to it.
+
+## Not yet confirmed
+
+We couldn't confirm these details on the provider's own pages. If your screens look different, follow what your provider shows.
+
+- The exact menu names for the rule's condition and forwarding action.
+- Whether iCloud sends a confirmation email. Apple doesn't describe one.
+
+## Sources
+
+Last checked against the provider's official help pages on October 25, 2026.
+
+- [Automatically forward email in iCloud Mail](https://support.apple.com/guide/icloud/automatically-forward-email-mm6b1a3960/icloud)
+- [Set up rules in iCloud Mail](https://support.apple.com/guide/icloud/set-up-filtering-rules-mm6b1a3f8a/icloud)
+- [Set up a custom email domain](https://support.apple.com/guide/icloud/set-up-a-custom-email-domain-mm0e4339d289/icloud)

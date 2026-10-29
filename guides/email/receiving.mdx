@@ -1,0 +1,84 @@
+---
+title: "Receive customer email"
+sidebarTitle: "Receiving email"
+icon: "inbox"
+description: "Customers reply to your emails, or write to your support address, and it lands in your inbox."
+---
+
+Customer email reaches DeskHoot in three ways. All of them appear in your inbox like chat messages, marked **via email**.
+
+## Which method?
+
+| Your setup | Use |
+| --- | --- |
+| Your email provider allows forwarding (Google Workspace, Microsoft 365, paid Zoho, most others) | [Forward your support address](#forward-your-support-address) and keep `support@yourcompany.com` |
+| Your plan can't forward (Zoho Mail Free, Proton Free) | [Use a subdomain](/guides/email/subdomain) like `support@help.yourcompany.com` |
+| A domain with no mailbox anywhere | Either. Cloudflare Email Routing also works, but only for a domain with no other email provider |
+
+Replies to your reply emails work in every case.
+
+## Replies to your reply emails
+
+This works as soon as you've [connected a provider](/guides/email/sending). Each conversation has its own private reply address, so when a customer answers a reply email, their answer goes straight into that conversation. DeskHoot removes the quoted earlier messages and the signature.
+
+A reply is only added when it comes from that conversation's customer. Replies from anyone else are rejected and logged.
+
+## Forward your support address
+
+Give each inbox its own forwarding address, then forward your support address to it. New emails start new conversations, routed to the inbox's team like chats, and your team's answers go back by email straight away.
+
+<Steps>
+  <Step title="Copy the inbox's address">
+    In **Settings → Email → Receiving**, choose **Copy** next to the inbox.
+  </Step>
+  <Step title="Enter the address you're forwarding from">
+    Enter your support address, like `support@yourcompany.com`, and choose **Save**.
+  </Step>
+  <Step title="Set up forwarding with your provider">
+    Follow the guide for your provider below. If your provider sends a confirmation code or link, DeskHoot shows it on the same page.
+  </Step>
+  <Step title="Send a test">
+    Email your support address from a different account. The inbox changes to **Receiving** when it arrives.
+  </Step>
+</Steps>
+
+<CardGroup cols={3}>
+  <Card title="Google Workspace" href="/guides/email/forwarding/google-workspace" />
+  <Card title="Gmail" href="/guides/email/forwarding/gmail" />
+  <Card title="Microsoft 365" href="/guides/email/forwarding/microsoft-365" />
+  <Card title="GoDaddy" href="/guides/email/forwarding/godaddy" />
+  <Card title="Zoho Mail" href="/guides/email/forwarding/zoho" />
+  <Card title="Fastmail" href="/guides/email/forwarding/fastmail" />
+  <Card title="Proton Mail" href="/guides/email/forwarding/proton" />
+  <Card title="iCloud+" href="/guides/email/forwarding/icloud" />
+  <Card title="Namecheap" href="/guides/email/forwarding/namecheap" />
+  <Card title="Hostinger" href="/guides/email/forwarding/hostinger" />
+  <Card title="Cloudflare" href="/guides/email/forwarding/cloudflare" />
+</CardGroup>
+
+## Confirmation codes and links
+
+Some providers email a code or link to confirm forwarding. DeskHoot shows it in **Settings → Email** only when every check passes:
+
+- the email is signed by the provider's own domain;
+- it matches that provider's confirmation format;
+- it names both the address you're forwarding from and the inbox's address;
+- any link goes to the provider's own website;
+- the inbox is still waiting for its first email.
+
+Only project admins can reveal it, each reveal is recorded in the activity log, and it's deleted after 24 hours. Confirmation emails never become conversations. If one fails a check, the page says so without showing it.
+
+## Verified and unverified senders
+
+DeskHoot checks that each email really comes from the address it claims, using the sender's email signatures (DKIM, SPF and DMARC), or the seal a trusted provider like Google or Microsoft adds when it forwards mail (ARC).
+
+- **Verified senders** are matched to the customer with that verified email, so their chats and emails share one history.
+- **Unverified senders** are kept as a separate contact and never matched to anyone's history. Agents see **sender not verified** on their messages: check before sharing account details.
+
+## Attachments
+
+PNG, JPEG, WebP, PDF and text attachments up to 10 MB are added after a virus scan, up to five per email. Other files aren't added, and the message notes how many were left out.
+
+## What's ignored
+
+Out-of-office and other automatic replies, bounces, and your own emails coming back are ignored. **Settings → Email → Recent emails → View log** lists every email received or sent in the last 30 days and what happened to it.

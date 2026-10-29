@@ -1,0 +1,69 @@
+---
+title: "Forward a Namecheap email address"
+sidebarTitle: "Namecheap"
+description: "Forward Namecheap Private Email or free Email Forwarding to a DeskHoot inbox."
+---
+
+Namecheap offers a full mailbox (Private Email) and free forwarding without a mailbox. Use the one your domain is set up with: they can't be used together.
+
+## Before you start
+
+<Steps>
+  <Step title="Copy your inbox's forwarding address">
+    Open **Settings → Email** in DeskHoot. Under **Receiving**, each inbox has its own address, like `acme-support-k3nc7@reply.deskhoot.com`. Choose **Copy** next to the inbox that should receive this mail.
+  </Step>
+  <Step title="Tell DeskHoot which address you're forwarding">
+    In the same row, enter the address you're forwarding from, like `support@yourcompany.com`, and choose **Save**. DeskHoot only shows a provider's confirmation code or link when it names this address and the inbox's address.
+  </Step>
+</Steps>
+
+## Private Email
+
+<Steps>
+  <Step title="Open forwarding">
+    Sign in to webmail, choose the gear icon, then **Forwarding**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Choose **Add a forwarding address**, enter your DeskHoot address, and choose **Save**.
+  </Step>
+  <Step title="Turn it on">
+    Turn on **Email forwarding**. Optionally keep a copy of forwarded messages on the server.
+  </Step>
+</Steps>
+
+Mail that lands in spam isn't forwarded.
+
+## Free Email Forwarding
+
+Your domain must use Namecheap's BasicDNS, PremiumDNS or FreeDNS.
+
+<Steps>
+  <Step title="Turn on Email Forwarding">
+    Go to **Domain List**, choose **Manage** next to your domain, open **Advanced DNS**, and under **Mail Settings** choose **Email Forwarding**. Choose **Save all changes**.
+  </Step>
+  <Step title="Add a forwarder">
+    Open the **Domain** tab, scroll to **Redirect Email**, and choose **Add Forwarder**. Enter `support` as the **Alias** and your DeskHoot address in **Forward to**, then choose the checkmark.
+  </Step>
+</Steps>
+
+It can take about an hour to start working. There's no mailbox, so DeskHoot keeps the only copy.
+
+## Check that it works
+
+Send an email to your support address from a different account, like a personal email address. Sending from the support address itself doesn't test forwarding. Within a minute, the inbox in **Settings → Email** changes from **Waiting for first email** to **Receiving**, and the email appears in your inbox as a new conversation.
+
+If nothing arrives, open **Settings → Email → Recent emails → View log** to see whether DeskHoot received it and what happened to it.
+
+## Not yet confirmed
+
+We couldn't confirm these details on the provider's own pages. If your screens look different, follow what your provider shows.
+
+- Whether Namecheap sends a confirmation email. Its pages don't describe one.
+- Private Email subscriptions bought before June 2026 may still show the older webmail, where forwarding is under **Settings → Mail → Auto forward**.
+
+## Sources
+
+Last checked against the provider's official help pages on October 25, 2026.
+
+- [How to set up forwarding in Namecheap Private Email](https://www.namecheap.com/support/knowledgebase/article.aspx/10784/2306/new-how-to-set-up-forwarding-in-namecheap-private-email/)
+- [How to set up free email forwarding](https://www.namecheap.com/support/knowledgebase/article.aspx/308/2214/how-to-set-up-free-email-forwarding/)

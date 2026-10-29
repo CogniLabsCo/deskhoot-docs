@@ -1,0 +1,48 @@
+---
+title: "Receive email on your own subdomain"
+sidebarTitle: "Use a subdomain"
+description: "Point a subdomain's email straight at DeskHoot. Works on any email plan."
+icon: "globe"
+---
+
+If your email provider can't forward (for example Zoho Mail's free plan), point a subdomain like `help.yourcompany.com` at DeskHoot instead. Customers write to `support@help.yourcompany.com`, and it arrives straight in your inbox.
+
+Your main domain's email isn't affected. A subdomain has its own mail records, so `you@yourcompany.com` stays with Zoho, Google, Microsoft or whoever handles it today.
+
+<Warning>Use a subdomain that doesn't already receive email. If `help.yourcompany.com` has a mailbox somewhere, its mail moves to DeskHoot.</Warning>
+
+## Set it up
+
+<Steps>
+  <Step title="Add the domain in DeskHoot">
+    Open **Settings → Email**. Under **Your domains**, enter the subdomain, like `help.yourcompany.com`, and choose **Add domain**. DeskHoot shows two DNS records.
+  </Step>
+  <Step title="Add the two records">
+    Where you manage your domain's DNS (Cloudflare, GoDaddy, Namecheap, your website host), add:
+
+    | Type | Name | Value |
+    | --- | --- | --- |
+    | MX | `help.yourcompany.com` | `mx.reply.deskhoot.com`, priority `10` |
+    | TXT | `_deskhoot.help.yourcompany.com` | `deskhoot-verify=…` (copy yours from DeskHoot) |
+
+    Many DNS providers add your domain automatically, so the name is just `help` for the MX record and `_deskhoot.help` for the TXT record. Use the **Copy** buttons in DeskHoot to avoid typos.
+  </Step>
+  <Step title="Wait for the check">
+    DeskHoot checks every few minutes, or choose **Check DNS**. DNS changes usually take a few minutes, sometimes up to a few hours. The TXT record proves the domain is yours; the MX record sends its email to DeskHoot.
+  </Step>
+  <Step title="Choose addresses">
+    In each inbox row, under **On your domain**, add an address like `support` or `billing`. Each address delivers to one inbox. Email to any other address on the domain is refused.
+  </Step>
+</Steps>
+
+## On Cloudflare
+
+Add the records under **DNS → Records**, not **Email Routing**. Email Routing takes over a whole domain's email, so it can't be used alongside Zoho or another mailbox provider. MX and TXT records can't be proxied, so there's no orange cloud to turn off.
+
+## Replies and sender checks
+
+Your team's answers are sent from your [email provider](/guides/email/sending) and ask customers to reply to the address they wrote to, so the conversation stays on your domain. Mail arrives directly from the customer's provider, so DeskHoot can check the sender's email signatures reliably.
+
+## Keep the TXT record
+
+DeskHoot re-checks the TXT record every day. If it goes missing, **Settings → Email** shows a warning, and after three days the domain stops receiving email until the record is back. A domain can only receive email for one DeskHoot project.

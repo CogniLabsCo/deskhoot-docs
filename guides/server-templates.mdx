@@ -1,0 +1,32 @@
+---
+title: "Python, PHP & Ruby"
+description: "Add DeskHoot to the shared HTML layout rendered by your backend."
+icon: "code"
+---
+
+The same browser script works with server-rendered websites. Copy **Website script** from DeskHoot setup or **Widget → Install** and paste it into the shared HTML layout before `</body>`.
+
+<Tabs>
+  <Tab title="Python">
+    For Django or Flask/Jinja, use the base template your pages extend, commonly `templates/base.html`. Keep the template blocks intact and add the script before the closing body tag. See [Django template inheritance](https://docs.djangoproject.com/en/6.0/ref/templates/language/#template-inheritance) or [Flask template inheritance](https://flask.palletsprojects.com/en/stable/patterns/templateinheritance/).
+  </Tab>
+  <Tab title="PHP">
+    For Laravel, add the script to the shared Blade layout under `resources/views`, commonly `layouts/app.blade.php`. Keep the existing sections, slots and asset tags. For plain PHP, use the shared footer included by your pages. See [Blade layouts](https://laravel.com/docs/12.x/blade#layouts).
+  </Tab>
+  <Tab title="Ruby">
+    For Rails, add the script before `</body>` in `app/views/layouts/application.html.erb`. Keep the existing `yield` and Rails asset tags. See [Rails layouts](https://guides.rubyonrails.org/layouts_and_rendering.html).
+  </Tab>
+</Tabs>
+
+```html
+<script async
+  src="https://YOUR-WIDGET-HOST/widget/v1.js"
+  data-project="YOUR_PUBLIC_PROJECT_ID">
+</script>
+```
+
+Use the widget host and project ID from your own script. These values identify the public browser installation. Add the script once in the HTML your server sends to visitors.
+
+Allow the exact website origin in **Widget → Access**, publish your widget configuration, and deploy the template change. Open the site, send a message through the widget, and confirm it arrives in **Support View**.
+
+For signed-in customer accounts, implement [verified identity](/guides/verified-users) in the authenticated backend. Keep identity signing keys on the server. For a missing launcher, use [troubleshooting](/guides/troubleshooting).

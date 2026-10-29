@@ -1,0 +1,24 @@
+---
+title: "Install on Webflow"
+sidebarTitle: "Webflow"
+description: "Paste the DeskHoot script into your site’s footer code."
+icon: "code"
+---
+
+<Steps>
+  <Step title="Copy your script">
+    Copy **Website script** from DeskHoot setup or **Widget → Install**.
+  </Step>
+  <Step title="Add site-wide footer code">
+    Open **Site settings → Custom code** in Webflow. Paste the complete script into **Footer code** and save your changes. This places the script before `</body>` across the site.
+
+    Use site settings for a widget on every page. Webflow’s [custom code guide](https://help.webflow.com/hc/en-us/articles/33961357265299-Custom-code-in-head-and-body-tags) explains plan availability and page-specific placement.
+  </Step>
+  <Step title="Publish and test">
+    Publish the site, open its published URL, and send a message through the widget. Find the message in DeskHoot **Support View**. Test the published site rather than relying on Designer previews.
+  </Step>
+</Steps>
+
+Allow the published site’s exact origin in **Widget → Access** and publish your widget configuration. A `webflow.io` staging address and your custom domain need separate entries if you use both.
+
+If the widget does not appear, follow [troubleshooting](/guides/troubleshooting).

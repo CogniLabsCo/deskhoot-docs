@@ -1,0 +1,69 @@
+---
+title: "Projects & customers"
+description: "Give each business its own home, and each customer a history that belongs to them."
+icon: "building"
+---
+
+A project is the home for your support: its customers, conversations, teams, widget, settings, and integrations. Choose the project in the dashboard before you work with its inbox or configuration.
+
+<CardGroup cols={2}>
+  <Card title="One business, several projects" icon="layer-group">
+    Separate products or support operations when they need their own customer history and configuration.
+  </Card>
+  <Card title="An agency, several clients" icon="building-user">
+    Create a separate project for every client. Staff can belong to multiple projects without combining their data.
+  </Card>
+</CardGroup>
+
+## What belongs to a project
+
+The project is DeskHoot's tenant boundary. A customer ID, message, attachment, team, and backend integration key belong to a specific project. A shared staff account, matching customer email, or identical external user ID does not join histories across projects.
+
+For example, `customer-42` in your Store project and `customer-42` in your Booking project are separate customer records. Your integration must select the correct project when identifying a customer or sending trusted context.
+
+<Info>
+  The **public project ID** in your installation script identifies the widget configuration. It is safe to include in your frontend and cannot authenticate a customer or retrieve their transcript by itself.
+</Info>
+
+## Choose how customers enter
+
+Set **Admin View → Widget → Access → Customer access** to suit your website.
+
+| Access option | Customer experience | What it proves |
+| --- | --- | --- |
+| **Anyone, no details required** | Visitors can chat as guests immediately. | Access to their current guest session. |
+| **Ask for contact details first** | Visitors complete the configured name or email fields before chatting. | Contact information supplied by the visitor. |
+| **Verified signed-in customers only** | Your authenticated backend supplies a signed identity proof. | The stable website account covered by that proof. |
+
+A typed email is contact data. It does not verify a website account, unlock another customer's conversation, or merge customers with matching addresses.
+
+Guests receive a generated name and avatar. Guest continuity depends on the browser's available scoped cookies; clearing those cookies can create a new guest. Optional email verification supports guest recovery where the project's policy permits it. Verified-only projects require the customer's website login.
+
+## Connect your website accounts
+
+Use a stable external user ID from your server-side account system. DeskHoot verifies a fresh, challenge-bound proof before restoring that customer's history. Your browser should never choose another user's ID or receive your signing secret.
+
+A guest's current conversation can merge into the account they subsequently prove they own. This preserves the history and reconciles the active support session. Matching names or email addresses alone never trigger that merge.
+
+<Card title="Connect signed-in customers" icon="user-shield" href="/guides/verified-users">
+  Create an identity signing key and connect your authenticated backend.
+</Card>
+
+## Give teammates the right access
+
+| Project permission | Day-to-day access |
+| --- | --- |
+| **Support agent** | Works in Support View and accesses conversations in their current support teams. |
+| **Admin** | Sees support across the project and manages people, teams, widget, routing, and project settings. |
+| **Owner** | An admin with ownership controls, including billing changes, project exports, customer deletion and recovery, and ownership transfer. |
+
+The first project member is its owner. Invitations specify the project role and support teams. Removing membership or changing a team takes effect on subsequent access checks, including when someone follows an old conversation link.
+
+<CardGroup cols={2}>
+  <Card title="Set up teams" icon="users" href="/workspace/teams-and-routing">
+    Organize support access and decide how new work reaches your team.
+  </Card>
+  <Card title="Understand conversations" icon="comments" href="/concepts/conversations">
+    Keep customer history while treating each new issue as a separate support session.
+  </Card>
+</CardGroup>

@@ -1,0 +1,53 @@
+---
+title: "Hosted chat fallback"
+description: "Keep support available when a browser blocks embedded session cookies."
+icon: "arrow-up-right-from-square"
+---
+
+Some browsers cannot establish DeskHoot’s embedded cookie session. The widget offers an **Open chat** action so the visitor can continue on a first-party DeskHoot page.
+
+<Steps>
+  <Step title="Let the visitor open chat">
+    Keep the standard installation in place. If an identity challenge rejects with `hosted_chat_required`, leave the widget’s **Open chat** action available. Opening the window must follow the visitor’s action.
+  </Step>
+  <Step title="Use a fresh identity challenge">
+    A hosted window has its own session. Subscribe to `identityRequired` before awaiting readiness and run the same authenticated signing flow again when that event arrives.
+
+    The [verified-user helper](/guides/verified-users) already handles this flow, deduplicates attempts, and fences stale results. A proof issued for the embedded session cannot identify the hosted one.
+  </Step>
+  <Step title="Test the full conversation">
+    In a browser that blocks embedded cookies, open the widget and press **Open chat**. For verified-only access, confirm that the composer stays gated until fresh verification succeeds. Send a message, reload and verify again, then confirm that the message remains available.
+  </Step>
+</Steps>
+
+## What stays private
+
+The hosted handoff URL contains public routing information: the project, allowed parent origin, client name, and a random instance. Challenges and proofs travel in memory through a validated iframe and popup channel. Credentials, proofs, and signing keys never belong in URLs or browser storage.
+
+Guest and contact policies still apply. A verified-only project requires successful identity proof in the hosted window too.
+
+<Warning>
+  Do not replace the controlled handoff with a redirect containing a proof, open a popup automatically after an asynchronous failure, or fall back to a guest identity to bypass verified access.
+</Warning>
+
+## Popup and opener policies
+
+Test your website’s Content Security Policy, popup restrictions, and opener-isolation settings with this journey. The channel relies on the controlled window retaining its exact iframe opener. A policy that prevents that connection should produce a recoverable **Open chat** action and connection error.
+
+For the installation, allow the asset origin in `script-src` and `style-src`, and the widget origin in `frame-src`. Preserve your policy’s narrow origin allowances; use the [troubleshooting guide](/guides/troubleshooting) to diagnose blocked resources.
+
+## Reset on logout
+
+Stop the old account’s authentication retries and await `reset()` before completing website logout or account switching. A successful reset revokes the hosted identity and closes its window. If revocation fails, the local chat clears and stays gated; retry the reset after connectivity returns before identifying a replacement account.
+
+```javascript
+// identity is the controller from the verified-user guide.
+await identity.reset();
+// Now complete your application's logout.
+```
+
+Repeat your test with a hosted chat still open: logout should clear the old customer state and close the handoff. Intentional installation teardown through `destroy()` also requests revocation and closes the controlled window within a bounded time.
+
+<Card title="Identity and session lifecycle" icon="fingerprint" href="/sdk/identity">
+  Review fresh proof, reset, and account-switch behavior.
+</Card>

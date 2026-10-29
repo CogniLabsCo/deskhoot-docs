@@ -1,0 +1,21 @@
+---
+title: "Update trusted metadata"
+description: "Patch a customer or their active support session with facts from your backend."
+openapi: "api-reference/openapi.json PATCH /integrations/v1/customers/{external_id}/metadata"
+---
+
+Use your customer’s server-owned external ID in the path. For this integration, choose a stable ID without slashes; percent-encoding `/` cannot make it match the route. The customer must already exist after [verified identification](/guides/verified-users).
+
+## Customer and issue context
+
+A `customer` patch updates lasting customer context. A `session` patch requires `session_id` and targets the active issue for that same customer. If either supplied patch fails, the transaction rolls back both scopes.
+
+`set` replaces top-level values. A nested object is a replacement value, not a recursive merge. `null` stays in the document; use `remove` to delete a field.
+
+## Versions belong to a namespace
+
+Use `expected_version: 0` before the first trusted write to a scope. Save the returned version and supply it on the next patch. Customer and session versions advance independently; browser-reported versions are unrelated.
+
+On `metadata_version_conflict`, reconcile your integration’s known state before issuing a new intentional patch. This API has no public metadata-read endpoint. Do not blindly increment a version and overwrite changes made by another writer.
+
+<Tip>Use one coordinated writer per trusted scope and store returned versions durably. Start a new session version ledger when the active issue changes.</Tip>
