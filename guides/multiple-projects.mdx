@@ -67,7 +67,7 @@ store.destroy();
 window.DeskHootClients.get('billing')?.show();
 ```
 
-For verified users, connect each client with that project’s own signing key and expected internal UUID. Reset the relevant clients before logout or account switching. A valid proof from one project cannot identify a customer in another.
+For verified users, sign separately for each client with that project’s own signing key. Reset the relevant clients before logout or account switching. A value signed for one project cannot identify a customer in another.
 
 <Warning>
   Do not merge customer records because their email or external ID matches across projects. Public project IDs identify installations; they do not authorize customer history or metadata access.

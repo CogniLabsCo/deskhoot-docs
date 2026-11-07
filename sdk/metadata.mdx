@@ -6,7 +6,9 @@ icon: "brackets-curly"
 
 Use customer metadata for context that follows the customer between issues. Use session metadata for context about the current support issue, such as the page where it began.
 
-Browser metadata belongs to the **reported** namespace. Send trusted plan, payment, order, or access facts through the [backend integration API](/api-reference/overview).
+Browser metadata belongs to the **reported** namespace. Agents see reported session metadata under **This visit**. Reported customer metadata is stored and included in your data export, but it is not shown to agents, because a customer can edit it in their own browser.
+
+To show agents something about the customer, put it in the [signed user](/guides/verified-users) or send it through the [backend integration API](/api-reference/overview).
 
 ## getContext()
 

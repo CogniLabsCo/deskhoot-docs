@@ -22,7 +22,7 @@ npm run check:api
 
 `check` runs Mintlify strict validation and internal links/anchors. `check:api` requires the local Platform API and confirms the public request schema is current. `npm run sync:api` regenerates that schema. Set `DESKHOOT_OPENAPI_URL` to use another development API’s schema URL.
 
-The public API snapshot deliberately contains only the supported backend metadata operation. Request models are extracted from the actual FastAPI schema. Explicit headers, authentication, response models, and custom errors are annotated in `scripts/sync-openapi.mjs` from source because FastAPI does not infer them. Review those annotations when the implementation changes.
+The public API snapshot deliberately contains only the supported backend operations: create or update a customer, delete a customer, and update metadata. Request models are extracted from the actual FastAPI schema. Explicit headers, authentication, response models, and custom errors are annotated in `scripts/sync-openapi.mjs` from source because FastAPI does not infer them. Review those annotations when the implementation changes.
 
 The downloadable `downloads/deskhoot-widget.d.ts` is a copy of `../Platform/widget-loader/index.d.ts`. Refresh it when the SDK contract changes. Local Mintlify search activation requires `mint login`; reading and navigating the preview works without a Mintlify account.
 

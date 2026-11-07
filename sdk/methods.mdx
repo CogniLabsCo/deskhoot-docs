@@ -52,24 +52,32 @@ Destroying the default client removes `window.DeskHoot`. Named clients remain ac
 | Method | Returns | Reference |
 | --- | --- | --- |
 | `getIdentityChallenge()` | `Promise<DeskHootIdentityChallenge>` | [Challenge fields](/sdk/identity#getidentitychallenge) |
-| `setUser({proof})` | `Promise<{identified: true}>` | [Verify an account](/sdk/identity#setuser) |
+| `setUser({user, hash})` or `setUser({proof})` | `Promise<{identified: true, ignored?}>` | [Verify an account](/sdk/identity#setuser) |
 | `reset()` | `Promise<{reset: true}>` | [Reset account context](/sdk/identity#reset) |
 | `getContext()` | `Promise<DeskHootContext>` | [Context snapshot](/sdk/metadata#getcontext) |
 | `setMetadata(metadata, options?)` | `Promise<DeskHootMetadataResult>` | [Metadata patches](/sdk/metadata#setmetadata) |
 
 ### setUser(identity)
 
-<ParamField body="identity.proof" type="string" required>
-  A short-lived proof signed by your authenticated backend using this project's identity key. The loader accepts strings between 20 and 16,000 characters; DeskHoot then validates the signature and claims.
+<ParamField body="identity.user" type="string">
+  One JSON string about the customer, built by your backend. Up to 16,384 characters.
 </ParamField>
 
-```javascript title="Exchange a server-issued proof"
-// proof comes from your own authenticated backend.
-const result = await window.DeskHoot.setUser({ proof });
-console.log(result.identified); // true
+<ParamField body="identity.hash" type="string">
+  The HMAC-SHA256 of `user` in hex, signed with this project's signing key.
+</ParamField>
+
+<ParamField body="identity.proof" type="string">
+  Instead of `user` and `hash`: a short-lived [one-time proof](/sdk/identity#one-time-proofs).
+</ParamField>
+
+```javascript title="Pass the value your backend signed"
+const me = await fetch('/api/me').then((res) => res.json());
+const result = await window.DeskHoot.setUser(me.deskhoot);
+// result: { identified: true }
 ```
 
-An email, name, or browser-supplied external ID cannot replace the proof. See the [verified users guide](/guides/verified-users) for the complete challenge and signing flow.
+An email, name, or browser-supplied user ID cannot replace the signature. See the [verified customers guide](/guides/verified-users) for signing code and the supported fields.
 
 ### setMetadata(metadata, options?)
 

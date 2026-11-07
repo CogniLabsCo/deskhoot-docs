@@ -1,7 +1,7 @@
 ---
 title: "Understand API errors"
 sidebarTitle: "Errors & limits"
-description: "Use the error code and request ID to handle failed backend metadata writes."
+description: "Use the error code and request ID to handle failed backend requests."
 icon: "circle-exclamation"
 ---
 
@@ -24,14 +24,18 @@ Validation errors may also include `field_errors`. The `X-Request-ID` response h
 | 401 | `integration_key_required` | Include `Authorization: Bearer …`. |
 | 401 | `integration_key_invalid` | Use a valid, unrevoked key and the public ID of its project. |
 | 402 | `billing_required` | Check the project’s subscription and billing access. |
-| 403 | `integration_scope_missing` | The key needs the write scope for each supplied patch. |
-| 404 | `customer_not_found` | Identify this customer in this project before writing. |
+| 403 | `integration_scope_missing` | The key needs the [scope](/api-reference/authentication#supported-scopes) for this request. Create a new key if it doesn't have it. |
+| 404 | `customer_not_found` | No customer has this ID. For metadata, create them first. For a delete, treat it as already done. |
 | 404 | `session_not_found` | Use this customer’s active support-session ID. |
 | 404 | `metadata_subject_missing` | The context is no longer available. |
+| 409 | `customer_deleted` | This customer is deleted. Restore them in **Settings → Data & activity** to update them. |
 | 409 | `metadata_version_conflict` | Reconcile the trusted version before a new write. |
 | 409 | `session_closed` | A resolved issue cannot receive more metadata. |
+| 422 | `customer_id_mismatch` | The `id` in the body must match the one in the URL. You can leave it out of the body. |
+| 422 | `invalid_user_id` | Use an ID of 1 to 256 characters. |
+| 422 | `invalid_user` | Customer details must be at most 16 KB. |
 | 422 | `validation_error`, `metadata_limit` | Correct field shapes, reserved keys, or document limits. |
-| 429 | `rate_limited` | Wait for `Retry-After`; the key limit is 120 requests per minute. |
+| 429 | `rate_limited` | Wait for `Retry-After`. See the [limits per endpoint](/api-reference/authentication#rate-limits). |
 
 ## Patch limits
 

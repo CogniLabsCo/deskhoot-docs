@@ -5,7 +5,7 @@ description: "Use a secret integration key and the public ID of the same project
 icon: "key"
 ---
 
-Every backend metadata request needs both headers:
+Every backend request needs both headers:
 
 ```http
 Authorization: Bearer YOUR_BACKEND_INTEGRATION_KEY
@@ -13,15 +13,15 @@ X-DeskHoot-Project: YOUR_PUBLIC_PROJECT_ID
 Content-Type: application/json
 ```
 
-The key and public ID must belong to the same project. A key from one project cannot write another project’s metadata, even if the external customer ID is identical.
+The key and public ID must belong to the same project. A key from one project cannot touch another project’s customers, even if the external customer ID is identical.
 
 ## Choose the right credential
 
 | Credential | Purpose | Where it belongs |
 | --- | --- | --- |
 | Public project ID | Select the widget/project | Browser installation and backend requests |
-| Widget identity signing key | Sign challenge-bound customer proofs | Your authenticated backend only |
-| Backend integration key | Write trusted customer/session metadata | Your backend only |
+| Widget identity signing key | Sign customer details for the widget | Your authenticated backend only |
+| Backend integration key | Update customers and their metadata | Your backend only |
 
 An identity signing key is not an API bearer token. A public project ID grants no access on its own.
 
@@ -29,10 +29,14 @@ An identity signing key is not an API bearer token. A public project ID grants n
 
 | Scope | Permission |
 | --- | --- |
+| `customers:write` | Create and update customers |
 | `customer_metadata:write` | Patch trusted customer metadata |
 | `session_metadata:write` | Patch trusted metadata on that customer’s active support session |
+| `customers:delete` | Delete customers |
 
-**Settings → Data & activity** creates a key with both write scopes. The underlying staff key-creation API supports a narrower scope selection; the dashboard currently has no scope selector.
+**Settings → Data & activity** creates a key with the three write scopes. Turn on **Can also delete customers** to add `customers:delete`.
+
+A key's scopes can't change after it's created. A key made before `customers:write` existed returns `integration_scope_missing` on the customer endpoints, so create a new key to use them.
 
 <Warning>Keep keys out of client-side code, widget configuration, logs, support messages, and URLs. Store them in your backend’s secret store. The full key is shown only when it is created.</Warning>
 
@@ -40,4 +44,12 @@ An identity signing key is not an API bearer token. A public project ID grants n
 
 Revoke a key in **Settings → Data & activity** when an integration is retired or its credential is exposed. Create a replacement, update your backend’s secret, and confirm the old key returns `integration_key_invalid`.
 
-The API rate limit is **120 requests per minute per integration key**. A `429` response includes `Retry-After`; use that header before sending another request.
+## Rate limits
+
+Limits are per key. A `429` response includes `Retry-After`; wait that long before sending another request.
+
+| Endpoint | Requests per minute |
+| --- | --- |
+| Create or update a customer | 600 |
+| Update trusted metadata | 120 |
+| Delete a customer | 60 |

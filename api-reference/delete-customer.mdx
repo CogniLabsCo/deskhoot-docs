@@ -1,0 +1,36 @@
+---
+title: "Delete a customer"
+description: "Delete a customer and their conversations using your own user ID."
+openapi: "api-reference/openapi.json DELETE /integrations/v1/customers/{external_id}"
+---
+
+Use this to act on a deletion request, or when someone closes their account with you. It does the same thing as deleting a customer in DeskHoot.
+
+```bash
+curl --request DELETE \
+  'https://YOUR-API-HOST/integrations/v1/customers/customer_1042' \
+  --header "Authorization: Bearer $DESKHOOT_API_KEY" \
+  --header "X-DeskHoot-Project: $DESKHOOT_PUBLIC_PROJECT_ID"
+```
+
+The key needs the `customers:delete` scope. To add it, create a new key with **Can also delete customers** turned on.
+
+## What happens
+
+<Steps>
+  <Step title="Straight away">
+    The customer's conversations close and disappear from the inbox, and their widget sessions end. They can't sign in again with the same ID. The deletion appears in the activity log in **Settings → Data & activity**, showing which key made it.
+  </Step>
+  <Step title="During the recovery period">
+    The project owner can restore the customer in **Settings → Data & activity**. The period is 30 days unless your deployment changes it, and the response tells you the number of days in `recovery_days`.
+  </Step>
+  <Step title="When the period ends">
+    Their messages, files, and metadata are permanently erased, and the ID is removed from DeskHoot. If that person signs up with you again using the same ID, they start as a new customer.
+  </Step>
+</Steps>
+
+## Retries
+
+Repeating the call is safe: while the customer is deleted you get the same response, and the recovery period doesn't restart. Once they're erased, or if the ID was never used, you get `customer_not_found`, so treat that as already done.
+
+This call still works if the project's subscription has lapsed, so you can always act on a deletion request.

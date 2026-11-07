@@ -33,7 +33,7 @@ Set **Admin View → Widget → Access → Customer access** to suit your websit
 | --- | --- | --- |
 | **Anyone, no details required** | Visitors can chat as guests immediately. | Access to their current guest session. |
 | **Ask for contact details first** | Visitors complete the configured name or email fields before chatting. | Contact information supplied by the visitor. |
-| **Verified signed-in customers only** | Your authenticated backend supplies a signed identity proof. | The stable website account covered by that proof. |
+| **Verified signed-in customers only** | Your authenticated backend signs who the customer is. | The stable website account it signed. |
 
 A typed email is contact data. It does not verify a website account, unlock another customer's conversation, or merge customers with matching addresses.
 
@@ -41,7 +41,7 @@ Guests receive a generated name and avatar. Guest continuity depends on the brow
 
 ## Connect your website accounts
 
-Use a stable external user ID from your server-side account system. DeskHoot verifies a fresh, challenge-bound proof before restoring that customer's history. Your browser should never choose another user's ID or receive your signing secret.
+Use a stable external user ID from your server-side account system. DeskHoot verifies your server's signature before restoring that customer's history. Your browser should never choose another user's ID or receive your signing secret.
 
 A guest's current conversation can merge into the account they subsequently prove they own. This preserves the history and reconciles the active support session. Matching names or email addresses alone never trigger that merge.
 

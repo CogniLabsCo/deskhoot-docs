@@ -1,10 +1,10 @@
 ---
 title: "Backend API keys"
-description: "Send trusted customer context from your server with project-scoped write access."
+description: "Update and delete customers from your server with a project's API key."
 icon: "key"
 ---
 
-Backend API keys let your server write **trusted** customer and active-session metadata. Use them for business context your support team should be able to rely on, such as a plan name or account workspace.
+Backend API keys let your server create and update customers, and write **trusted** metadata about them. Use them for details your support team should be able to rely on, such as a plan name, and to delete a customer by your own user ID.
 
 Each key belongs to one project. It does not grant conversation reads, role changes, or general administration access.
 
@@ -13,11 +13,11 @@ Each key belongs to one project. It does not grant conversation reads, role chan
 | Credential | Purpose | Where it belongs |
 | --- | --- | --- |
 | **Public project ID** | Selects a widget configuration. | Your installation script and frontend. |
-| **Identity signing secret** | Signs challenge-bound proof of a website account. | Your authenticated backend. |
-| **Backend API key** | Writes scoped trusted metadata. | Your backend or secret manager. |
+| **Identity signing secret** | Signs who a website customer is. | Your authenticated backend. |
+| **Backend API key** | Updates customers and their metadata. | Your backend or secret manager. |
 
 <Info>
-  Identity signing keys live in **Widget → User identity**. Metadata API keys live in **Settings → Data & activity**. They serve different purposes and cannot replace each other.
+  Identity signing keys live in **Widget → User identity**. Backend API keys live in **Settings → Data & activity**. They serve different purposes and cannot replace each other.
 </Info>
 
 ## Create a key
@@ -27,27 +27,44 @@ Each key belongs to one project. It does not grant conversation reads, role chan
     As an admin or owner, open **Admin View → Settings → Data & activity**.
   </Step>
   <Step title="Create a named key">
-    Under **Backend metadata access**, choose **Create API key**, complete the requested identity confirmation, and give the key a useful name such as `Production backend`.
+    Under **API keys**, choose **Create key**, complete the requested identity confirmation, and give the key a useful name such as `Production backend`.
+  </Step>
+  <Step title="Choose whether it can delete">
+    Turn on **Can also delete customers** only if this key will handle deletion requests. It's off by default.
   </Step>
   <Step title="Store it securely">
     Copy the value from **Save your API key**. It is shown only once. Store it in your backend's secret manager or private environment configuration.
   </Step>
 </Steps>
 
-The dashboard creates a key with both supported scopes:
+The dashboard gives every key these scopes:
 
-| Scope | Allowed update |
+| Scope | What it allows |
 | --- | --- |
+| `customers:write` | Create and update customers. |
 | `customer_metadata:write` | Trusted customer context that persists across issues. |
 | `session_metadata:write` | Trusted context for that customer's current active support session. |
 
-The authenticated staff key-creation API also accepts a narrower selection of these scopes. The dashboard currently does not expose a scope selector.
+**Can also delete customers** adds `customers:delete`. Keys created before these options existed keep the scopes they had, so create a new key to update or delete customers.
 
-## Send trusted customer context
+## Update a customer
 
-First [identify the customer](/guides/verified-users) in the widget. The metadata API updates an existing identified customer; it does not create or authenticate a website account.
+Send the project's **public ID** in `X-DeskHoot-Project`, the key as a Bearer credential, and the customer's user ID in the path. Choose an ID without slashes, because the URL can't carry them. Replace the API origin and placeholders with your deployment's values.
 
-Send the project's **public ID** in `X-DeskHoot-Project`, the key as a Bearer credential, and the customer's stable external ID in the path. Choose an external ID without slashes for this integration; percent-encoding a slash cannot make it match the route. Replace the API origin and placeholders with your deployment's values.
+```bash
+curl --request PUT \
+  'https://YOUR_API_ORIGIN/integrations/v1/customers/YOUR_EXTERNAL_USER_ID' \
+  --header 'Authorization: Bearer YOUR_BACKEND_API_KEY' \
+  --header 'X-DeskHoot-Project: YOUR_PUBLIC_PROJECT_ID' \
+  --header 'Content-Type: application/json' \
+  --data '{ "plan": "growth", "workspace": "Acme" }'
+```
+
+This creates the customer if they don't exist yet. See [Create or update a customer](/api-reference/save-customer) for the fields and rules, and [Delete a customer](/api-reference/delete-customer) for deleting one.
+
+## Send versioned metadata
+
+The metadata endpoint gives you version checks, and it's the only way to add context to a customer's current issue. The customer must already exist.
 
 ```bash
 curl --request PATCH \
@@ -69,12 +86,12 @@ Use `expected_version: 0` only for a document that has not been updated. Keep th
 For a session update, include that customer's current `session_id` and a `session` patch with its trusted version. Closed or unrelated sessions are rejected. Both scopes permit explicit `set` and `remove`; `null` is a value rather than deletion.
 
 <Warning>
-  Keep the API key out of your widget script, browser bundle, public environment variables, URLs, and logs. The browser SDK is for reported context; trusted metadata should come from your server.
+  Keep the API key out of your widget script, browser bundle, public environment variables, URLs, and logs. The browser SDK is for reported context; trusted metadata should come from your server, in the [signed user](/guides/verified-users) or through this API.
 </Warning>
 
 ## Rotate or revoke
 
-Create a replacement key, update your backend, and confirm a successful metadata write. Then revoke the old key from **Data & activity** after identity confirmation. Revocation removes its metadata write access on subsequent requests.
+Create a replacement key, update your backend, and confirm a successful write. Then revoke the old key from **Data & activity** after identity confirmation. It stops working on the next request.
 
 If a key is exposed, revoke it and replace it. Key values cannot be recovered from the dashboard after creation.
 

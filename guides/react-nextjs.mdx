@@ -104,7 +104,13 @@ Here, `widgetLoaded` is your application’s state set by the loader’s load or
 
 ## Connect a signed-in account
 
-After the script loads, register the [verified-user connection helper](/guides/verified-users) once for the authenticated account. Keep its controller in your application’s authentication lifecycle, and await its `reset()` before logout, session expiry, or account switching. Then connect a new controller for the next account.
+Have your backend [sign the customer](/guides/verified-users) and return the value with your current user. After the script loads, pass it to the widget when the account is known, and await `reset()` before logout or session expiry:
+
+```tsx
+useEffect(() => {
+  if (me?.deskhoot) window.DeskHoot.setUser(me.deskhoot).catch(reportSupportError);
+}, [me?.deskhoot?.hash]);
+```
 
 Keep signing keys in backend-only configuration. In Next.js, they must never be `NEXT_PUBLIC_` variables, rendered props, or values returned to a client component.
 

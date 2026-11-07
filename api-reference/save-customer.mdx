@@ -1,0 +1,41 @@
+---
+title: "Create or update a customer"
+description: "Send a customer's details from your server, even when they aren't on your site."
+openapi: "api-reference/openapi.json PUT /integrations/v1/customers/{external_id}"
+---
+
+Use this when something changes between visits, such as a plan upgrade from your billing webhook. It takes the same fields as the [signed user](/guides/verified-users#what-you-can-send), and the customer's ID goes in the URL.
+
+If the customer doesn't exist yet, this creates them. When they next sign in with the same ID, the widget connects them to this customer.
+
+```bash
+curl --request PUT \
+  'https://YOUR-API-HOST/integrations/v1/customers/customer_1042' \
+  --header "Authorization: Bearer $DESKHOOT_API_KEY" \
+  --header "X-DeskHoot-Project: $DESKHOOT_PUBLIC_PROJECT_ID" \
+  --header 'Content-Type: application/json' \
+  --data '{"plan":"Enterprise","billing_id":"cus_123","seats":40}'
+```
+
+## How updates work
+
+- **A field you leave out keeps its value.** Send only what changed.
+- **`null` clears a field.** A cleared name shows as "Customer".
+- **Anything that isn't a standard field becomes customer metadata**, with the same limits and reserved names as the signed user.
+- **A field that can't be used is dropped, and the rest are saved.** The response lists each one under `ignored` with the reason, so check it while you're building.
+
+The response doesn't include the customer's details, because API keys can't read customer data.
+
+<Note>
+  Updating a customer doesn't change when they were last seen. A new customer's last seen time starts when you create them.
+</Note>
+
+## Rules for emails
+
+An address is only verified if you say so with `email_verified: true`. Changing the address without that marks it unverified, and sending the same address again keeps its current state.
+
+## Blocked and deleted customers
+
+You can still update a blocked customer, and they stay blocked. A deleted customer returns `customer_deleted` until you restore them in **Settings → Data & activity**.
+
+<Tip>You can write the same customer metadata here, in the signed user, and with [Update trusted metadata](/api-reference/update-metadata). All three share one version number, so a write from one makes a saved version from another out of date. It's simplest to use this endpoint and leave versions out of it.</Tip>

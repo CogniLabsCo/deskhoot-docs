@@ -5,7 +5,9 @@ description: "Give your team the page, preferences, and issue details that make 
 icon: "address-card"
 ---
 
-Use customer metadata for context that follows a person across issues, and session metadata for the issue they are discussing now. Browser updates are **reported context**; backend updates use a separate **trusted** namespace.
+Use customer details for context that follows a person across issues, and session metadata for the issue they are discussing now.
+
+Agents only see customer details your server vouched for. Send them in the [signed user](/guides/verified-users), where any extra field becomes metadata, or through the backend API. Session metadata from the browser, like the current page, appears under **This visit**. Customer metadata from the browser is stored and included in your data export, but **is not shown to agents**.
 
 <Tabs>
   <Tab title="A simple browser update">
@@ -14,9 +16,6 @@ Use customer metadata for context that follows a person across issues, and sessi
     ```javascript
     await window.DeskHoot.ready();
     await window.DeskHoot.setMetadata({
-      customer: {
-        set: { language: 'en', interests: ['team-settings'] },
-      },
       session: {
         set: { page: '/settings/team', app_version: '1.4.0' },
         remove: ['previous_page'],
@@ -56,7 +55,7 @@ There may be no support session yet: `session_id` is `null`. Session context is 
 
 ## Keep backend facts on your backend
 
-Page paths and UI preferences can come from the browser. Account entitlements, purchases, and order ownership should come from your authenticated backend through a project-scoped integration key. Use only the `customer_metadata:write` and `session_metadata:write` scopes you need; see the [API overview](/api-reference/overview).
+Page paths and other details about the visit can come from the browser. Anything about who the customer is, such as their plan, purchases, or order ownership, should come from your authenticated backend: in the [signed user](/guides/verified-users), or through a project-scoped integration key. Use only the `customer_metadata:write` and `session_metadata:write` scopes you need; see the [API overview](/api-reference/overview).
 
 Trusted and reported versions advance independently. Store the trusted versions returned by your backend’s own updates; a browser’s `customer_version` or `session_version` cannot version a trusted update.
 
@@ -83,7 +82,7 @@ The legacy `options.version` argument supports exactly one scope and must agree 
 
 ## Verify the update
 
-Send reported page context before the first message, then start a conversation and inspect the customer and issue context in DeskHoot. Capture a version, make another update, and confirm that an update using the old version rejects instead of overwriting newer data. Switch accounts after [resetting identity](/guides/verified-users) and confirm that the previous customer’s pending update is not reapplied.
+Send reported page context before the first message, then start a conversation and check it appears under **This visit** in DeskHoot. Capture a version, make another update, and confirm that an update using the old version rejects instead of overwriting newer data. Switch accounts after [resetting identity](/guides/verified-users) and confirm that the previous customer’s pending update is not reapplied.
 
 <Card title="Metadata reference" icon="brackets-curly" href="/sdk/metadata">
   Read the input, result, staged-session, and conflict contracts.

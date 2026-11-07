@@ -37,20 +37,25 @@ The initial iframe connection can time out after 20 seconds. Invalid themes reje
 
 | Code | Meaning | Recovery |
 | --- | --- | --- |
-| `invalid_identity` | The loader received no usable proof string. | Pass `{proof}` from your authenticated backend. |
+| `invalid_identity` | The loader received no usable signed user or proof. | Pass `{user, hash}` or `{proof}` from your authenticated backend. |
+| `invalid_user_hash` | The hash doesn't match the `user` string under any active signing key. | Check the secret, confirm the key isn't revoked, and send the string exactly as you signed it. |
+| `invalid_user` | The signed `user` isn't a JSON object. | Sign a JSON object. |
+| `invalid_user_id` | The signed user has no usable `id`. | Send a string or integer ID of up to 256 characters. |
+| `customer_blocked` | This customer is blocked or deleted. | Don't retry. Unblock them in DeskHoot if this is a mistake. |
+| `identity_challenge_required` | This widget only accepts one-time proofs. | Use the [one-time proof flow](/sdk/identity#one-time-proofs). |
 | `invalid_identity_proof` | The backend rejected the proof, key, signature, claims, expiry, or project. | Check the signing configuration and request a fresh challenge. |
 | `identity_replay` | The challenge is unavailable, expired, consumed, or paired with a reused proof ID. | Request a fresh challenge and sign a new proof with a fresh `jti`. |
 | `invalid_profile` | The signed profile is malformed, including an invalid email. | Correct the profile on your server before signing again. |
 | `identity_required` | The current session needs verification before reading or updating context. | Complete the current account's identity exchange. |
 | `customer_blocked` | Messaging is unavailable for that customer. | Respect the project access decision. |
 
-A failed exchange does not prove that the website account is still authenticated. Your signing endpoint must verify its own session every time. See [identity](/sdk/identity).
+A failed exchange does not prove that the website account is still authenticated. Your server must verify its own session every time it signs. See [identity](/sdk/identity).
 
 ## Hosted chat
 
 | Code | Meaning | Recovery |
 | --- | --- | --- |
-| `hosted_chat_required` | Embedded cookies are unavailable and no connected hosted chat is ready. | Let the visitor press **Open chat** in the widget. Authenticate after `identityRequired`. |
+| `hosted_chat_required` | Embedded cookies are unavailable and no connected hosted chat is ready. | Let the visitor press **Open chat** in the widget. A signed user is resent by itself; with one-time proofs, authenticate after `identityRequired`. |
 | `hosted_chat_closed` | The hosted window closed or its channel changed while a request was pending. | Reopen chat and establish a fresh identity. |
 | `hosted_chat_timeout` | The hosted window did not respond or revocation was not confirmed in time. | Restore connectivity, reopen if needed, and retry the appropriate operation. |
 

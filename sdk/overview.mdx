@@ -14,10 +14,10 @@ DeskHoot's widget loader exposes a browser client at `window.DeskHoot`. Use it f
     React to readiness, unread counts, and account changes.
   </Card>
   <Card title="Identity" icon="fingerprint" href="/sdk/identity">
-    Connect your signed-in customer with a server-issued proof.
+    Connect your signed-in customer with a value signed by your server.
   </Card>
   <Card title="Metadata" icon="brackets-curly" href="/sdk/metadata">
-    Attach reported context to a customer or support session.
+    Attach context about the current visit or support session.
   </Card>
 </CardGroup>
 
@@ -89,9 +89,9 @@ For intentional multiple installations, create a named client or use `data-clien
 
 ## Keep account changes deliberate
 
-`setUser()` and `reset()` are serialized. On logout, session expiry, or account switching, stop your authentication helper and await `reset()` before identifying the next account. Calls invalidated by an account change reject with `context_changed`.
+`setUser()` and `reset()` are serialized. On logout or session expiry, await `reset()` before finishing. Calls invalidated by an account change reject with `context_changed`.
 
-Browser context is reported information. Use the [backend integration API](/api-reference/overview) for trusted business facts, and keep signing keys on your server.
+Browser context is reported information, and agents only see the session part of it. Send customer details in the [signed user](/guides/verified-users) or through the [backend integration API](/api-reference/overview), and keep signing keys on your server.
 
 <CardGroup cols={2}>
   <Card title="Start with the quickstart" icon="rocket" href="/quickstart">

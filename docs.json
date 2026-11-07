@@ -131,6 +131,8 @@
             "pages": [
               "api-reference/overview",
               "api-reference/authentication",
+              "api-reference/save-customer",
+              "api-reference/delete-customer",
               "api-reference/update-metadata",
               "api-reference/errors"
             ]

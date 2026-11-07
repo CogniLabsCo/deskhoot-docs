@@ -1,10 +1,49 @@
 ---
 title: "Identity"
-description: "Verify the current customer with a fresh challenge and a proof signed by your own backend."
+description: "Tell DeskHoot who is signed in, with a value signed by your own backend."
 icon: "fingerprint"
 ---
 
-DeskHoot verifies customers through a challenge exchange. Your backend authenticates the website account and signs its stable user ID; the browser passes the resulting proof to the widget.
+Your backend vouches for the signed-in customer with the project's signing key. The browser only carries the result. Most integrations should use a [signed user](#signed-user); [one-time proofs](#one-time-proofs) are there if you don't want a long-lived value in the browser.
+
+## setUser()
+
+### Signed user
+
+Accepts `{user, hash}`, where `user` is a JSON string about the customer and `hash` is its HMAC-SHA256 in hex, signed by your server. Returns `Promise<{identified: true, ignored?: {key, reason}[]}>`.
+
+```javascript
+const me = await fetch('/api/me').then((res) => res.json());
+const result = await window.DeskHoot.setUser(me.deskhoot);
+// result: { identified: true }
+```
+
+The [verified customers guide](/guides/verified-users) has signing code for each language and every supported field. `ignored` lists optional fields that were dropped; the loader also logs them as a console warning.
+
+The loader keeps the signed value in memory, and resends it when a [hosted chat](/guides/hosted-chat) window connects. You do not need an `identityRequired` listener.
+
+### One-time proof
+
+Accepts `{proof}`, from the [one-time proof flow](#one-time-proofs), and returns `Promise<{identified: true}>`.
+
+## reset()
+
+Returns `Promise<{reset: true}>`. Reset forgets the signed value, clears the previous customer's UI state, invalidates pending context operations, and resets the widget session. A controlled hosted chat is revoked and closed as part of its reset.
+
+```javascript title="Before a website account change"
+const result = await window.DeskHoot.reset();
+// result: { reset: true }
+
+// Complete website logout, or identify the next authenticated account.
+```
+
+Await reset before completing logout. If reset fails, report the failure and retry after connectivity returns; closing a window alone does not confirm server-side revocation.
+
+The SDK serializes `reset()` and `setUser()` calls. Pending context or metadata calls invalidated by an account change reject with `context_changed` instead of being applied to the new customer.
+
+## One-time proofs
+
+Instead of a signed user, your backend can sign a short-lived proof for a fresh challenge from the widget. Nothing long-lived reaches the browser, but you need a dedicated route and more browser code.
 
 <Steps>
   <Step title="Request a challenge">
@@ -18,9 +57,7 @@ DeskHoot verifies customers through a challenge exchange. Your backend authentic
   </Step>
 </Steps>
 
-The [verified users guide](/guides/verified-users) covers key creation, backend signing, and a reusable browser connection helper.
-
-## getIdentityChallenge()
+### getIdentityChallenge()
 
 Returns `Promise<DeskHootIdentityChallenge>`.
 
@@ -72,9 +109,7 @@ Names and emails are optional profile data. A browser-supplied user ID or email 
   Keep the signing key on your backend. Do not place a key or proof in a URL, browser storage, rendered configuration, or analytics event.
 </Warning>
 
-## setUser()
-
-Accepts `{proof: string}` and returns `Promise<{identified: true}>` after a successful exchange.
+### One exchange
 
 ```javascript title="One intentional exchange"
 // Run after the loader has loaded.
@@ -103,29 +138,156 @@ const result = await client.setUser({ proof });
 
 `/api/support-identity` above is an endpoint you implement on your website. It authenticates its own session, validates CSRF and the configured project, and returns `{proof}` directly with a `no-store` response. It is not a DeskHoot API route.
 
-This example shows one exchange. For a persistent integration, use the [connection helper](/guides/verified-users) to handle readiness events, account changes, and cancellation. Keep only one attempt in flight and obtain a fresh challenge after an intentional retry.
+This example shows one exchange. For a persistent integration, use the connection helper below to handle readiness events, account changes, and cancellation. Keep only one attempt in flight and obtain a fresh challenge after an intentional retry.
 
-## reset()
+### Sign a proof in Python
 
-Returns `Promise<{reset: true}>`. Reset clears the previous customer's UI state, invalidates pending context operations, and resets the widget session. A controlled hosted chat is revoked and closed as part of its reset.
+The claims above in code. The loader uses a **public project ID**, while claims use the project's **internal UUID**, returned as `project_id` by `getIdentityChallenge()`.
 
-```javascript title="Before a website account change"
-// First stop automatic identity retries in your connection helper.
-const result = await window.DeskHoot.reset();
-// result: { reset: true }
+This Python signing function uses [PyJWT](https://pyjwt.readthedocs.io/en/stable/usage.html). Call it only after your endpoint has authenticated the account and validated CSRF; supply `account_id` from that session, never the request body.
 
-// Complete website logout, or connect the next authenticated account.
+```python
+import os
+import time
+from uuid import uuid4
+import jwt
+
+PROJECT_UUID = os.environ['DESKHOOT_IDENTITY_PROJECT_UUID']
+KEY_ID = os.environ['DESKHOOT_IDENTITY_KEY_ID']
+KEY_SECRET = os.environ['DESKHOOT_IDENTITY_KEY_SECRET']
+
+def create_support_proof(challenge, account_id):
+    issuer = f'deskhoot-client:{PROJECT_UUID}'
+    audience = f'deskhoot:{PROJECT_UUID}'
+    if (
+        challenge.get('project_id') != PROJECT_UUID
+        or challenge.get('issuer') != issuer
+        or challenge.get('audience') != audience
+        or not isinstance(challenge.get('challenge'), str)
+        or not challenge['challenge']
+    ):
+        raise ValueError('Unexpected DeskHoot identity challenge')
+
+    subject = str(account_id)
+    if not 1 <= len(subject) <= 256:
+        raise ValueError('Invalid account subject')
+
+    now = int(time.time())
+    proof = jwt.encode(
+        {
+            'iss': issuer,
+            'aud': audience,
+            'sub': subject,
+            'iat': now,
+            'exp': now + 120,
+            'jti': str(uuid4()),
+            'challenge': challenge['challenge'],
+        },
+        KEY_SECRET,
+        algorithm='HS256',
+        headers={'kid': KEY_ID, 'typ': 'deskhoot-widget-identity'},
+    )
+    return {'proof': proof}
 ```
 
-Await reset before completing logout or identifying another account. If reset fails, report the failure and retry after connectivity returns; closing a window alone does not confirm server-side revocation.
+Use a stable account ID and your server’s current clock. Each proof requires a fresh `jti`, the exact challenge, and a lifetime no longer than five minutes. DeskHoot separately checks challenge expiry and replay.
 
-The SDK serializes `reset()` and `setUser()` calls. Pending context or metadata calls invalidated by an account change reject with `context_changed` instead of being applied to the new customer.
+### A reusable connection helper
 
-## When embedded cookies are blocked
+After the loader’s load event, start one connection controller. It subscribes before readiness, keeps one authentication attempt in flight, and replaces stale work when a hosted chat requests fresh identity.
+
+```javascript support-identity.js
+export function connectIdentity(client, { proofEndpoint, csrfToken, onError }) {
+  const endpoint = new URL(proofEndpoint, location.href);
+  if (endpoint.origin !== location.origin || endpoint.username || endpoint.password)
+    throw new Error('Use your website’s own authenticated identity endpoint.');
+
+  let enabled = true, pending, controller, generation = 0, queued = false;
+
+  async function retry() {
+    if (!enabled) return;
+    if (pending) return pending;
+    const attempt = generation;
+    const current = () => enabled && attempt === generation;
+
+    pending = (async () => {
+      try {
+        await client.ready();
+        if (!current()) return;
+        const challenge = await client.getIdentityChallenge();
+        if (!current()) return;
+        controller = new AbortController();
+        const response = await fetch(endpoint.href, {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          redirect: 'error',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken(),
+          },
+          body: JSON.stringify({ challenge }),
+          signal: controller.signal,
+        });
+        if (!current()) return;
+        if (!response.ok) throw new Error('Identity verification failed.');
+        const { proof } = await response.json();
+        if (current()) await client.setUser({ proof });
+      } catch (error) {
+        if (current() && error.code !== 'hosted_chat_required')
+          onError({ code: error.code || 'identity_connection_failed' });
+      } finally {
+        pending = null;
+        controller = null;
+        if (enabled && queued) {
+          queued = false;
+          void retry();
+        }
+      }
+    })();
+    return pending;
+  }
+
+  const off = client.on('identityRequired', () => {
+    if (!enabled) return;
+    generation++;
+    controller?.abort();
+    if (pending) queued = true;
+    else void retry();
+  });
+  void retry();
+
+  return {
+    retry,
+    async reset() {
+      enabled = false;
+      generation++;
+      queued = false;
+      off();
+      controller?.abort();
+      await client.reset();
+    },
+  };
+}
+```
+
+Wire the controller to your own backend route, CSRF token, and error interface:
+
+```javascript
+const identity = connectIdentity(window.DeskHoot, {
+  proofEndpoint: '/api/support-identity',
+  csrfToken: () => yourApp.currentCsrfToken(),
+  onError: ({ code }) => yourApp.showSupportError(code),
+});
+```
+
+`/api/support-identity` is a route **you implement on your website**, using the signing function above. `yourApp` represents your application’s existing authentication and UI callbacks. The request body contains `{challenge}`; the response contains `{proof}`.
+
+### When embedded cookies are blocked
 
 The widget can offer **Open chat** to establish a first-party hosted session. Before the visitor opens that chat, identity and context commands may reject with `hosted_chat_required`.
 
-Register `identityRequired` before calling `ready()`. When the hosted window is connected, repeat the same challenge and proof flow with a fresh challenge. The SDK carries proofs in memory through the validated channel.
+With one-time proofs, register `identityRequired` before calling `ready()`. When the hosted window is connected, repeat the same challenge and proof flow with a fresh challenge. The SDK carries proofs in memory through the validated channel.
 
 <CardGroup cols={2}>
   <Card title="Hosted chat" icon="arrow-up-right-from-square" href="/guides/hosted-chat">

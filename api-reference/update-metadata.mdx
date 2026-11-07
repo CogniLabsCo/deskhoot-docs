@@ -4,7 +4,7 @@ description: "Patch a customer or their active support session with facts from y
 openapi: "api-reference/openapi.json PATCH /integrations/v1/customers/{external_id}/metadata"
 ---
 
-Use your customer’s server-owned external ID in the path. For this integration, choose a stable ID without slashes; percent-encoding `/` cannot make it match the route. The customer must already exist after [verified identification](/guides/verified-users).
+Use your customer’s server-owned external ID in the path. For this integration, choose a stable ID without slashes; percent-encoding `/` cannot make it match the route. The customer must already exist, either from [signing in](/guides/verified-users) or from [Create or update a customer](/api-reference/save-customer). That endpoint is simpler if you only need to change customer details, because it doesn't use versions.
 
 ## Customer and issue context
 

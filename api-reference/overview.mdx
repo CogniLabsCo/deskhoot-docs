@@ -1,56 +1,51 @@
 ---
-title: "Bring trusted context from your backend"
+title: "Update customers from your backend"
 sidebarTitle: "Overview"
-description: "Send authoritative customer and issue details to DeskHoot using a project-scoped integration key."
+description: "Create, update, and delete customers from your server using a project's API key."
 icon: "plug"
 ---
 
-DeskHoot’s backend integration writes **trusted metadata** for a customer your widget has already identified. Use it to give your support team reliable facts from your own systems: a plan, account locale, or order reference.
+The backend API keeps DeskHoot up to date when something changes outside the widget, such as a plan upgrade, and lets you delete a customer by your own user ID. Everything it writes is shown to your team as confirmed by your server.
 
 | What you need | Use |
 | --- | --- |
 | Install and control the widget | [Browser SDK](/sdk/overview) |
 | Connect the signed-in customer | [Verified identity guide](/guides/verified-users) |
-| Send authoritative backend facts | `PATCH /integrations/v1/customers/{external_id}/metadata` |
+| Create or update a customer | [`PUT /integrations/v1/customers/{external_id}`](/api-reference/save-customer) |
+| Delete a customer | [`DELETE /integrations/v1/customers/{external_id}`](/api-reference/delete-customer) |
+| Attach facts to the customer's current issue | [`PATCH /integrations/v1/customers/{external_id}/metadata`](/api-reference/update-metadata) |
 | Reply, assign, export, or manage your team | [DeskHoot workspace](/workspace/inbox) |
 
-## Your first trusted write
+## Your first update
 
 <Steps>
-  <Step title="Identify the customer">
-    Complete the widget’s challenge/sign/proof flow with a subject derived from your authenticated server session. That subject becomes the customer’s external ID within this project. Choose a stable ID without slashes if you will use the backend metadata endpoint.
+  <Step title="Create an API key">
+    In **Settings → Data & activity**, create a key and copy it into your server’s secret store. Keep your public project ID alongside it. See [authentication](/api-reference/authentication) for what each key can do.
   </Step>
-  <Step title="Create a backend integration key">
-    In **Settings → Data & activity**, create a backend key and copy it into your server’s secret store. Keep your public project ID alongside it. See [authentication](/api-reference/authentication) for the two supported scopes.
-  </Step>
-  <Step title="Send a customer patch">
-    Replace the API host, key, public ID, and customer ID below. This example uses version `0` for the first write to this customer’s **trusted** metadata.
+  <Step title="Send the customer's details">
+    Replace the API host and customer ID below. Use the same ID you send as `id` in the [signed user](/guides/verified-users), and choose one without slashes, because the URL can't carry them.
 
     ```bash
-    curl --request PATCH \
-      'https://YOUR-API-HOST/integrations/v1/customers/customer_1042/metadata' \
-      --header "Authorization: Bearer $DESKHOOT_INTEGRATION_KEY" \
+    curl --request PUT \
+      'https://YOUR-API-HOST/integrations/v1/customers/customer_1042' \
+      --header "Authorization: Bearer $DESKHOOT_API_KEY" \
       --header "X-DeskHoot-Project: $DESKHOOT_PUBLIC_PROJECT_ID" \
       --header 'Content-Type: application/json' \
-      --data '{"customer":{"set":{"plan":"pro","locale":"en"},"expected_version":0}}'
+      --data '{"name":"Sarah Lee","plan":"Pro","seats":12}'
     ```
 
-    Your deployment must route `/integrations/v1/` to the API. The provided local preview proxy does not currently forward that path; local server integrations can reach the API through the internal Docker service at `http://api:8000`.
+    Your deployment must route `/integrations/v1/` to the API. The local preview proxy doesn't forward that path, so local servers can reach the API through the internal Docker service at `http://api:8000`.
   </Step>
-  <Step title="Keep the returned version">
-    The response includes `customer.version`, the resulting data, and provenance for each field. Save the new version in your integration and use it as `expected_version` on the next write.
-
-    Open the customer details in your inbox and check the trusted field and its backend source.
+  <Step title="Check it in DeskHoot">
+    Once the customer has a conversation, open it in your inbox. Their name and extra fields such as `seats` appear in the customer panel.
   </Step>
 </Steps>
 
-<Note>Browser metadata is **reported**. Backend metadata is **trusted**. Their versions are independent, even when the same key appears in both namespaces. `getContext()` gives browser-reported versions; it cannot supply trusted write versions.</Note>
+## What this API doesn't do
 
-## Keep the contract small
-
-The supported backend API updates metadata. It does not create arbitrary customers, fetch their conversation history, or expose a general public administration API. A session patch targets the customer’s exact active support session; it cannot update a resolved issue or another project’s customer.
+API keys can write but can't read. They can't fetch customer details or conversation history, send messages, or change your team or settings.
 
 <CardGroup cols={2}>
   <Card title="Authentication" icon="key" href="/api-reference/authentication">Choose a scope and keep project credentials on your server.</Card>
-  <Card title="Update metadata" icon="pen-to-square" href="/api-reference/update-metadata">Request fields, response schemas, and version handling.</Card>
+  <Card title="Create or update a customer" icon="pen-to-square" href="/api-reference/save-customer">Fields, update rules, and what the response tells you.</Card>
 </CardGroup>

@@ -58,9 +58,9 @@ await client.ready();
 
 ### identityRequired and hosted chat
 
-In a verified integration, listen for `identityRequired` before awaiting readiness and keep one authentication attempt in flight. The [verified users guide](/guides/verified-users) includes an authentication helper that coalesces attempts and discards stale proofs.
+With a [signed user](/guides/verified-users), you can ignore this event: the loader resends the signed value by itself. With [one-time proofs](/sdk/identity#one-time-proofs), listen for `identityRequired` before awaiting readiness and keep one authentication attempt in flight. The identity reference includes an authentication helper that coalesces attempts and discards stale proofs.
 
-If embedded cookies are blocked, `getIdentityChallenge()` can reject with `hosted_chat_required`. Let the visitor choose the widget's **Open chat** action. The new first-party chat emits `identityRequired`, and your helper starts a fresh challenge exchange for that session.
+If embedded cookies are blocked, `getIdentityChallenge()` can reject with `hosted_chat_required`. Let the visitor choose the widget's **Open chat** action. The new first-party chat emits `identityRequired`, and the loader resends a signed user, or your helper starts a fresh challenge exchange for that session.
 
 An identity exchange belongs to the session that issued its challenge. A proof from a previous embedded or hosted session cannot be reused for a replacement window.
 

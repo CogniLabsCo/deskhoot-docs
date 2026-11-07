@@ -29,4 +29,4 @@ Use the widget host and project ID from your own script. These values identify t
 
 Allow the exact website origin in **Widget → Access**, publish your widget configuration, and deploy the template change. Open the site, send a message through the widget, and confirm it arrives in **Support View**.
 
-For signed-in customer accounts, implement [verified identity](/guides/verified-users) in the authenticated backend. Keep identity signing keys on the server. For a missing launcher, use [troubleshooting](/guides/troubleshooting).
+For signed-in customer accounts, sign the customer in your backend and render it into `window.DeskHootSettings` before the script tag, as shown in [verified customers](/guides/verified-users). Keep identity signing keys on the server. For a missing launcher, use [troubleshooting](/guides/troubleshooting).

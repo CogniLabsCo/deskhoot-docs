@@ -1,10 +1,11 @@
 // Keep the public integration request contract tied to the running FastAPI app.
-// Only the supported backend metadata endpoint is published. The app's internal
+// Only the supported backend customer endpoints are published. The app's internal
 // staff, billing, operator and widget transport endpoints are not a public API.
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const endpoint = '/integrations/v1/customers/{external_id}/metadata';
+const customerEndpoint = '/integrations/v1/customers/{external_id}';
 const sourceUrl = process.env.DESKHOOT_OPENAPI_URL || 'http://localhost:5090/api/openapi.json';
 const destination = fileURLToPath(new URL('../api-reference/openapi.json', import.meta.url));
 const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(15000) });
@@ -35,9 +36,9 @@ collectRefs(operation.requestBody);
 // annotations come from api/widget.py, domains/metadata.py and core/main errors.
 operation.tags = ['Customer context'];
 operation.summary = 'Update trusted customer context';
-operation.description = 'Update trusted customer and/or active support-session metadata from your backend. The customer must already exist in this project after verified identification. Each supplied scope requires its matching write permission. Patches use independent trusted-namespace versions; browser-reported versions do not apply. Both scopes are committed atomically. This endpoint does not create customers, read metadata, or send messages.';
+operation.description = 'Update trusted customer and/or active support-session metadata from your backend. The customer must already exist in this project. Each supplied scope requires its matching write permission. Patches use independent trusted-namespace versions; browser-reported versions do not apply. Both scopes are committed atomically. This endpoint does not create customers, read metadata, or send messages.';
 operation.security = [{ integrationKey: [] }];
-operation.parameters[0].description = 'Your server-owned external customer ID, matching the verified proof subject. Use a stable ID without slashes; percent-encoding a slash cannot make it match this route.';
+operation.parameters[0].description = 'Your own user ID for this customer, the same one you send when signing them in. Use a stable ID without slashes; percent-encoding a slash cannot make it match this route.';
 operation.parameters[0].example = 'customer_1042';
 operation.parameters.push({ name: 'X-DeskHoot-Project', in: 'header', required: true, description: 'The public widget project ID. It must belong to the same project as the integration key.', schema: { type: 'string' } });
 operation.requestBody.content['application/json'].examples = {
@@ -85,12 +86,99 @@ const customerResponseExample = {
 operation.responses['200'].content['application/json'].examples = {
   customer: { summary: 'First trusted customer write', value: customerResponseExample }
 };
+
+// The customer details are parsed by hand in domains/customer_profile.py so one bad field can be
+// dropped and reported, so FastAPI only sees an open object. These fields are copied from there.
+const customerParameters = () => [
+  { name: 'external_id', in: 'path', required: true, description: 'Your own user ID for this customer, the same one you send when signing them in. Use a stable ID without slashes; percent-encoding a slash cannot make it match this route.', schema: { type: 'string', minLength: 1, maxLength: 256 }, example: 'customer_1042' },
+  { name: 'X-DeskHoot-Project', in: 'header', required: true, description: 'The public widget project ID. It must belong to the same project as the integration key.', schema: { type: 'string' } }
+];
+const nullableText = (maxLength, description) => ({ type: ['string', 'null'], maxLength, description });
+schemas.CustomerDetails = {
+  type: 'object',
+  description: 'Every field is optional. A field you leave out keeps its value and null clears it. Any other field becomes trusted customer metadata, up to 50 fields, with keys of up to 40 letters, numbers, or underscores and values of up to 1 KB. The whole body can be up to 16 KB.',
+  additionalProperties: true,
+  properties: {
+    id: { type: ['string', 'integer'], description: 'Optional. If sent, it must match the ID in the URL.' },
+    name: nullableText(100, 'The name your team sees.'),
+    email: { type: ['string', 'null'], format: 'email', description: 'A new address starts unverified unless email_verified is true.' },
+    email_verified: { type: 'boolean', description: 'Whether you have confirmed the customer owns this address.' },
+    phone: nullableText(40, 'Phone number.'),
+    avatar: { type: ['string', 'null'], format: 'uri', maxLength: 2048, description: 'An https image URL.' },
+    billing_id: nullableText(256, 'Their ID in your payment provider. Shows your user ID if not set. stripe_customer_id also works.'),
+    plan: nullableText(100, 'Any plan name you use.'),
+    company: { type: ['object', 'null'], properties: { id: nullableText(256, 'Your ID for the company.'), name: nullableText(256, 'Company name.') }, additionalProperties: false, description: 'The company they belong to.' },
+    signed_up_at: { type: ['string', 'integer', 'null'], description: 'An ISO 8601 date or Unix timestamp.' },
+    locale: nullableText(35, 'A language tag like en-GB.'),
+    timezone: nullableText(64, 'A time zone like Asia/Kolkata.')
+  }
+};
+schemas.CustomerSaved = {
+  type: 'object',
+  required: ['id', 'ignored'],
+  properties: {
+    id: { type: 'string', description: 'The customer ID you sent.' },
+    ignored: { type: 'array', description: 'Fields that were dropped. Everything else was saved.', items: { type: 'object', required: ['key', 'reason'], properties: { key: { type: 'string' }, reason: { type: 'string' } } } }
+  }
+};
+schemas.CustomerDeletion = {
+  type: 'object',
+  required: ['status', 'recovery_days'],
+  properties: {
+    status: { type: 'string', const: 'deletion_scheduled' },
+    recovery_days: { type: 'integer', description: 'Days the project owner can restore this customer before they are erased.' }
+  }
+};
+const rateLimited = perMinute => ({ description: `Rate limit exceeded: ${perMinute} requests per minute per integration key.`, headers: { 'Retry-After': { description: 'Delay in seconds; the current API returns 300.', schema: { type: 'integer', example: 300 } } }, content: jsonSchema('ApiError') });
+const unauthorized = { description: 'Missing or invalid integration credentials.', content: jsonSchema('ApiError') };
+const unavailable = { description: 'A required service is unavailable.', content: jsonSchema('ApiError') };
+
+const saveOperation = source.paths?.[customerEndpoint]?.put;
+if (!saveOperation) throw new Error(`Missing supported operation: PUT ${customerEndpoint}`);
+const saveCustomer = {
+  operationId: saveOperation.operationId,
+  tags: ['Customers'],
+  summary: 'Create or update a customer',
+  description: 'Create a customer or update their details from your backend. Requires the customers:write scope. Takes the same fields as the signed user. A field that cannot be used is dropped and listed under ignored, and the rest are saved. The response never includes customer data.',
+  security: [{ integrationKey: [] }],
+  parameters: customerParameters(),
+  requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/CustomerDetails' }, examples: { upgrade: { summary: 'A plan change', value: { plan: 'Enterprise', billing_id: 'cus_123', seats: 40 } } } } } },
+  responses: {
+    '200': { description: 'Customer created or updated.', content: { 'application/json': { schema: { $ref: '#/components/schemas/CustomerSaved' }, examples: { saved: { summary: 'One field dropped', value: { id: 'customer_1042', ignored: [{ key: 'password', reason: 'looks like a credential or card detail, so it was not stored' }] } } } } } },
+    '401': unauthorized,
+    '402': { description: 'A usable project subscription is required.', content: jsonSchema('ApiError') },
+    '403': { description: 'The integration key lacks the customers:write scope.', content: jsonSchema('ApiError') },
+    '409': { description: 'This customer is deleted. Restore them to update them.', content: jsonSchema('ApiError') },
+    '422': { description: 'The ID is invalid or differs from the URL, or the details are over 16 KB.', content: jsonSchema('ApiError') },
+    '429': rateLimited(600),
+    '503': unavailable
+  }
+};
+const deleteOperation = source.paths?.[customerEndpoint]?.delete;
+if (!deleteOperation) throw new Error(`Missing supported operation: DELETE ${customerEndpoint}`);
+const deleteCustomer = {
+  operationId: deleteOperation.operationId,
+  tags: ['Customers'],
+  summary: 'Delete a customer',
+  description: 'Delete a customer, the same way as in the dashboard. Requires the customers:delete scope. Their conversations close and their widget sessions end now, and everything is erased when the recovery period ends. Repeating the call is safe, and it works without an active subscription.',
+  security: [{ integrationKey: [] }],
+  parameters: customerParameters(),
+  responses: {
+    '200': { description: 'The customer is deleted and scheduled for erasure.', content: { 'application/json': { schema: { $ref: '#/components/schemas/CustomerDeletion' }, examples: { deleted: { summary: 'Default recovery period', value: { status: 'deletion_scheduled', recovery_days: 30 } } } } } },
+    '401': unauthorized,
+    '403': { description: 'The integration key lacks the customers:delete scope.', content: jsonSchema('ApiError') },
+    '404': { description: 'No customer has this ID, or they have already been erased.', content: jsonSchema('ApiError') },
+    '429': rateLimited(60),
+    '503': unavailable
+  }
+};
+
 const document = {
   openapi: '3.1.0',
-  info: { title: 'DeskHoot backend integrations', version: '1.0.0', description: 'The supported server-to-server metadata integration. Use the Browser SDK for widget identity and lifecycle. The request schema is synchronized from FastAPI; explicit authentication, response and error annotations are verified against the implementation.' },
+  info: { title: 'DeskHoot backend integrations', version: '1.0.0', description: 'The supported server-to-server customer integration. Use the Browser SDK for widget identity and lifecycle. The metadata request schema is synchronized from FastAPI; explicit authentication, customer detail, response and error annotations are verified against the implementation.' },
   // No invented production hostname. Mintlify renders this as a reference with
   // copyable examples; the integrator supplies their reachable API origin.
-  paths: { [endpoint]: { patch: operation } },
+  paths: { [customerEndpoint]: { put: saveCustomer, delete: deleteCustomer }, [endpoint]: { patch: operation } },
   components: { securitySchemes: { integrationKey: { type: 'http', scheme: 'bearer', description: 'A project-scoped backend integration key. Never use a signing key here.' } }, schemas }
 };
 const output = JSON.stringify(document, null, 2) + '\n';
@@ -99,5 +187,5 @@ if (process.argv.includes('--check')) {
   console.log('Public request contract matches the running API.');
 } else {
   await writeFile(destination, output);
-  console.log('Updated the public backend integration schema (1 endpoint).');
+  console.log('Updated the public backend integration schema (3 endpoints).');
 }

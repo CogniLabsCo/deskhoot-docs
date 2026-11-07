@@ -50,10 +50,26 @@ export interface DeskHootEvents {
   error: {code: string};
 }
 export type DeskHootEvent = keyof DeskHootEvents;
+/** The output of your server: one JSON string about the customer, and HMAC-SHA256(secret, user) in hex. */
+export interface DeskHootSignedUser {
+  user: string;
+  hash: string;
+}
+/** Fields DeskHoot dropped from a signed user, and why. The rest were saved. */
+export interface DeskHootIgnoredField {
+  key: string;
+  reason: string;
+}
+export interface DeskHootSetUserResult {
+  identified: true;
+  ignored?: DeskHootIgnoredField[];
+}
 export interface DeskHootClientOptions {
   name: string;
   projectId: string;
   widgetOrigin?: string;
+  /** Inbox install ID, for example "onboarding". Omit for the project's default inbox. */
+  inbox?: string;
 }
 export interface DeskHootClientRegistry {
   create(options: DeskHootClientOptions): DeskHootSDK;
@@ -63,6 +79,7 @@ export interface DeskHootSDK {
   readonly name: string;
   readonly projectId: string;
   readonly widgetOrigin: string;
+  readonly inbox: string;
   createClient(options: DeskHootClientOptions): DeskHootSDK;
   getClient(name: string): DeskHootSDK | undefined;
   ready(): Promise<void>;
@@ -73,7 +90,7 @@ export interface DeskHootSDK {
   setTheme(theme: DeskHootTheme): Promise<{theme: DeskHootTheme}>;
   getIdentityChallenge(): Promise<DeskHootIdentityChallenge>;
   getContext(): Promise<DeskHootContext>;
-  setUser(identity: {proof: string}): Promise<{identified: true}>;
+  setUser(identity: DeskHootSignedUser | {proof: string}): Promise<DeskHootSetUserResult>;
   reset(): Promise<{reset: true}>;
   /** options.version is supported only for one scope and must agree with an explicit version. */
   setMetadata(metadata: DeskHootMetadataInput, options?: {version?: number}): Promise<DeskHootMetadataResult>;
@@ -85,5 +102,7 @@ declare global {
   interface Window {
     DeskHoot: DeskHootSDK;
     DeskHootClients: DeskHootClientRegistry;
+    /** Set before the script loads to sign in the customer on the default client. */
+    DeskHootSettings?: DeskHootSignedUser;
   }
 }
