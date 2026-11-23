@@ -1,7 +1,7 @@
 /* DeskHoot's look on Mintlify's Willow theme: one flat page, a quiet sidebar with an icon per
    page, a centred reading column, and the app's own type and colours. */
-:root{--dh-line:#e7e8eb;--dh-ink:#172033;--dh-muted:#6b7280;--dh-blue:#1749d3;--dh-blue-soft:#edf2ff;--dh-page:#fff;--dh-card:#fff;--dh-soft:#f3f4f6;--dh-shadow:0 1px 2px #1018280a}
-html.dark{--dh-line:#26262c;--dh-ink:#ececef;--dh-muted:#94949c;--dh-blue:#8cadff;--dh-blue-soft:#1c2747;--dh-page:#101012;--dh-card:#17171a;--dh-soft:#1d1d22;--dh-shadow:0 1px 2px #0006}
+:root{--dh-line:#e7e8eb;--dh-ink:#172033;--dh-muted:#6b7280;--dh-blue:#1749d3;--dh-blue-soft:#edf2ff;--dh-page:#fff;--dh-card:#fff;--dh-soft:#f3f4f6;--dh-shadow:0 1px 2px #1018280a;--dh-lift:0 16px 30px -16px rgba(16,24,40,.22),0 2px 6px -2px rgba(16,24,40,.06);--dh-line-strong:#d3d6dc}
+html.dark{--dh-line:#26262c;--dh-ink:#ececef;--dh-muted:#94949c;--dh-blue:#8cadff;--dh-blue-soft:#1c2747;--dh-page:#101012;--dh-card:#17171a;--dh-soft:#1d1d22;--dh-shadow:0 1px 2px #0006;--dh-lift:0 18px 32px -16px #000,0 2px 6px -2px #0008;--dh-line-strong:#3a3a43}
 
 /* Shell */
 #background-color{background:var(--dh-page)!important}
@@ -66,7 +66,7 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content .dh-title{font-size:52px;line-height:1.05;letter-spacing:-.04em;font-weight:700;margin:0;color:var(--dh-ink)}
 #content .dh-sub{font-size:19px;line-height:1.5;color:var(--dh-muted);margin:14px 0 26px}
 .dh-search{display:flex;align-items:center;gap:12px;width:460px;max-width:100%;height:52px;padding:0 14px 0 16px;border-radius:14px;background:var(--dh-card);border:1px solid var(--dh-line);box-shadow:0 8px 28px #19223809;color:var(--dh-muted);font:inherit;font-size:16px;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease}
-.dh-search:hover{border-color:var(--dh-blue);box-shadow:0 10px 30px #1749d31f}
+.dh-search:hover{border-color:var(--dh-line-strong);box-shadow:var(--dh-lift)}
 .dh-search kbd{margin-left:auto;font:600 12px/1 inherit;padding:5px 7px;border-radius:7px;background:var(--dh-soft);color:var(--dh-muted)}
 #content .dh-h2{font-size:21px;font-weight:650;letter-spacing:-.02em;margin:48px 0 16px;color:var(--dh-ink)}
 
@@ -80,7 +80,7 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 .dh-card-text b{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:650;color:var(--dh-ink);transition:color .2s ease}
 .dh-card-text b::after{content:"→";font-weight:500;opacity:0;transform:translateX(-4px);transition:opacity .2s ease,transform .2s ease}
 .dh-card-text span{font-size:13.5px;line-height:1.45;color:var(--dh-muted)}
-#content .dh-card:hover,#content .dh-card:focus-visible{transform:translateY(-3px);border-color:var(--dh-blue)!important;box-shadow:0 14px 32px -12px rgba(23,73,211,.28)}
+#content .dh-card:hover,#content .dh-card:focus-visible{transform:translateY(-3px);border-color:var(--dh-line-strong)!important;box-shadow:var(--dh-lift)}
 #content .dh-card:hover .dh-card-img img,#content .dh-card:focus-visible .dh-card-img img{transform:scale(1.05)}
 .dh-card:hover .dh-card-text b,.dh-card:focus-visible .dh-card-text b{color:var(--dh-blue)}
 .dh-card:hover .dh-card-text b::after,.dh-card:focus-visible .dh-card-text b::after{opacity:1;transform:none}
