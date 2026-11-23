@@ -19,6 +19,12 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 /* "On this page" lists a page's headings. With a single heading it is just one stray word, so hide it. */
 #table-of-contents:not(:has(.toc-item ~ .toc-item)){display:none!important}
 
+/* Previous and next at the foot of a page: the arrows sat above the middle of the words, and both
+   links were 2px inside the column. Line them up with the text and with the content's edges. */
+#pagination{padding-left:0!important;padding-right:0!important;line-height:1.2!important}
+#pagination a{align-items:center;gap:10px}
+#pagination a svg{height:8px!important;width:5px;position:relative;top:1.5px}
+
 /* Page */
 .eyebrow{font-size:13px!important;font-weight:600!important}
 #page-title{font-family:inherit!important;font-size:40px!important;line-height:1.1!important;font-weight:700!important;letter-spacing:-.03em!important}
