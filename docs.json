@@ -44,7 +44,7 @@
             ]
           },
           {
-            "group": "Install the widget",
+            "group": "Installation",
             "pages": [
               "install/website",
               "install/wordpress",
