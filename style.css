@@ -13,6 +13,12 @@ html.dark{--dh-line:#26262c;--dh-ink:#ececef;--dh-muted:#94949c;--dh-blue:#8cadf
 #sidebar li a svg{width:17px!important;height:17px!important;opacity:.8}
 #sidebar li a[aria-current=page] svg{opacity:1}
 
+/* The theme's "Copy page" asks for an icon named "info", which the Tabler set does not have, so it
+   came out blank. Show Tabler's copy icon there. */
+svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.cloudfront.net/tabler/v3.44.0/outline/copy.svg")!important;mask-image:url("https://d3gk2c5xim1je2.cloudfront.net/tabler/v3.44.0/outline/copy.svg")!important}
+/* "On this page" lists a page's headings. With a single heading it is just one stray word, so hide it. */
+#table-of-contents:not(:has(.toc-item ~ .toc-item)){display:none!important}
+
 /* Page */
 .eyebrow{font-size:13px!important;font-weight:600!important}
 #page-title{font-family:inherit!important;font-size:40px!important;line-height:1.1!important;font-weight:700!important;letter-spacing:-.03em!important}
