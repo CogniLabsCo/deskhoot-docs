@@ -21,6 +21,7 @@ html.dark{--dh-line:#26262c;--dh-ink:#ececef;--dh-muted:#94949c;--dh-blue:#8cadf
 #content h2{font-size:21px;font-weight:650;letter-spacing:-.01em}
 .card,.code-block,.callout{border-radius:12px!important}
 #content .card h2,#content .card [data-component-part=card-title]{font-size:16px!important;font-weight:650!important;margin:0!important}
+#content .card [data-component-part=card-icon]{margin-bottom:14px}
 #content .dh-shot{border-radius:12px;border:1px solid var(--dh-line);box-shadow:var(--dh-shadow)}
 /* Every text link is underlined. Cards are links too, but read as cards. */
 #content a:not(.card,.dh-card,.card a,:has(.card),:is(h1,h2,h3,h4,h5,h6) a),#header a{text-decoration:underline!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px;border-bottom:0!important}
