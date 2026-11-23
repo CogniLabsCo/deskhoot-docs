@@ -1,15 +1,25 @@
-/* DeskHoot docs: two small page behaviours. Mintlify loads this file on every page.
+/* DeskHoot docs: small page behaviours. Mintlify loads this file on every page.
 
    1. The welcome page's search box opens the docs search.
 
-   2. A reader who is signed in to DeskHoot in this browser sees their own project ID in the
-      examples, in place of YOUR_PROJECT_ID. (In a local preview, links to the app also open the
+   2. The top bar always shows every section (Guides, Developers) as links, in place of the
+      theme's dropdown.
+
+   3. A reader who is signed in to DeskHoot in this browser sees their own details where a page
+      asks for them: their project ID in the examples in place of YOUR_PROJECT_ID, and their email
+      in "Account created with email: ...". (In a local preview, links to the app also open the
       local app.)
+
+      Writing a page:
+        <span data-dh-signed-out>...</span>   shown to readers who are not signed in
+        <span data-dh-signed-in>...</span>    shown to readers who are
+        <b data-dh-email></b>                 filled with the reader's email
 
       How that stays private:
       - The docs ask the app (GET /api/v1/docs/context). The app answers only this site's address,
-        only a signed-in browser, and only with project names and public project IDs, which are the
-        same IDs that sit in the page source of the customer's own website. No keys, no emails.
+        only a signed-in browser, and only with the reader's own email, their project names and
+        their public project IDs (the same IDs that sit in the page source of the customer's own
+        website). No keys or secrets, and nothing about anyone else.
       - The sign-in cookie belongs to the app and scripts cannot read it. The docs never hold it.
       - Nothing the app returns is stored. It lives in this page's memory and is asked for again on
         the next visit. Only the reader's choice of project (a public ID) is remembered, for the tab.
@@ -26,7 +36,47 @@
     (document.querySelector("#search-bar-entry") || document.querySelector('button[aria-label="Open search"]'))?.click();
   });
 
-  // ---- 2. Your project in the examples ---------------------------------------------------
+  // ---- 2. Every section in the top bar ---------------------------------------------------
+  // Keep in step with the tabs in docs.json: [name, first page, is this address inside it].
+  const inDevelopers = (path) => /^\/(sdk|api-reference)(\/|$)/.test(path);
+  const SECTIONS = [
+    ["Guides", "/", (path) => !inDevelopers(path)],
+    ["Developers", "/sdk/overview", inDevelopers],
+  ];
+  function showSections() {
+    const names = SECTIONS.map(([name]) => name);
+    for (const button of document.querySelectorAll("#navbar button")) {
+      // The theme's section dropdown is the button that reads as one of the section names.
+      if (!names.includes(button.textContent.trim())) continue;
+      let bar = button.nextElementSibling;
+      if (!bar || !bar.classList.contains("dh-sections")) {
+        bar = document.createElement("nav");
+        bar.className = "dh-sections";
+        bar.setAttribute("aria-label", "Sections");
+        for (const [name, href] of SECTIONS) {
+          const link = document.createElement("a");
+          link.href = href;
+          link.textContent = name;
+          bar.append(link);
+        }
+        button.after(bar);
+      }
+      [...bar.children].forEach((link, i) => {
+        const here = SECTIONS[i][2](location.pathname);
+        if (here) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    }
+  }
+  const sectionsSoon = () => requestAnimationFrame(showSections);
+  const watchSections = () => {
+    showSections();
+    new MutationObserver(sectionsSoon).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "complete") setTimeout(watchSections, 200);
+  else window.addEventListener("load", () => setTimeout(watchSections, 200));
+
+  // ---- 3. Your own details on the page ---------------------------------------------------
   const host = location.hostname;
   const local = host === "localhost" || host === "127.0.0.1" || /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(host);
   // The app sits beside the docs. Anywhere else (a preview address, a copy of the site) asks nothing.
@@ -37,8 +87,9 @@
   const SAMPLE_HOST = "https://widget.deskhoot.com";
   const CHOICE = "dh-docs-project";
   const PROJECT_ID = /^prj_[A-Za-z0-9_-]{8,64}$/;
+  const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}$/;
 
-  let details = null; // { projects: [{ name, id }], widgetHost } while signed in, otherwise null
+  let details = null; // { email, projects: [{ name, id }], widgetHost } while signed in, otherwise null
   let asked = 0;
   let asking = false;
   const seen = new WeakMap(); // text node -> { sample, shown }
@@ -50,13 +101,14 @@
       .filter((p) => p && typeof p.name === "string" && typeof p.project_id === "string" && PROJECT_ID.test(p.project_id))
       .slice(0, 50)
       .map((p) => ({ name: p.name.slice(0, 120), id: p.project_id }));
-    if (!projects.length) return null;
+    const email = typeof body.email === "string" && EMAIL.test(body.email) ? body.email : "";
+    if (!projects.length && !email) return null;
     let widgetHost = SAMPLE_HOST;
     try {
       const url = new URL(body.widget_url);
       if (url.protocol === "https:" || (local && url.protocol === "http:")) widgetHost = url.origin;
     } catch {}
-    return { projects, widgetHost };
+    return { email, projects, widgetHost };
   }
 
   async function ask() {
@@ -82,7 +134,15 @@
     try {
       id = sessionStorage.getItem(CHOICE) || "";
     } catch {}
-    return details.projects.find((p) => p.id === id) || details.projects[0];
+    return details.projects.find((p) => p.id === id) || details.projects[0] || null;
+  }
+
+  // Signed-in and signed-out wording is both on the page; style.css shows the one that applies.
+  function showAccount() {
+    const state = details ? "in" : "out";
+    if (document.documentElement.dataset.dhSigned !== state) document.documentElement.dataset.dhSigned = state;
+    const email = details ? details.email : "";
+    for (const slot of document.querySelectorAll("[data-dh-email]")) if (slot.textContent !== email) slot.textContent = email;
   }
 
   function personal(sample, project) {
@@ -261,6 +321,8 @@
   // Put a picker above every example that shows a project ID, and take away the ones left over.
   function showPickers(examples) {
     const project = chosen();
+    // Signed in but in no project yet: there is no ID to offer, so no picker.
+    if (details && !project) examples = new Set();
     const kind = !project ? "out" : details.projects.length === 1 ? "one" : "many:" + details.projects.map((p) => p.id).join(",");
     for (const picker of document.querySelectorAll(".dh-you")) if (!examples.has(picker.nextElementSibling)) picker.remove();
     for (const example of examples) {
@@ -312,6 +374,7 @@
   function show() {
     queued = false;
     pointAtLocalApp();
+    showAccount();
     showPickers(fill());
   }
   const showSoon = () => {

@@ -61,22 +61,37 @@ Pictures are cut from the real app, in light and dark, and shown with:
 
 The current ones come from a local test project. Retake them from a tidy demo project before the site goes public.
 
-## Your project in the examples
+## What `deskhoot.js` does
 
-`deskhoot.js` (Mintlify loads every `.js` file here on every page) does two things: it makes the welcome page's search box open the search, and it shows a signed-in reader their own project ID in the examples.
+Mintlify loads every `.js` file here on every page. `deskhoot.js`:
+
+- makes the welcome page's search box open the search;
+- shows every section (Guides, Developers) as links in the top bar, in place of the theme's dropdown. Its `SECTIONS` list must match the tabs in `docs.json`;
+- shows a signed-in reader their own details where a page asks for them.
+
+## A reader's own details
 
 Write `YOUR_PROJECT_ID` in a code example. A reader who is signed in to DeskHoot in the same browser sees their own ID there and copies what they see. A "Your project" line appears above every such example, with a dropdown to pick between their projects; the choice applies to the whole page. Everyone else sees `YOUR_PROJECT_ID` and a "Sign in" line.
+
+For wording that depends on being signed in, put both versions on the page:
+
+```mdx
+<span data-dh-signed-out>[Create an account on DeskHoot](https://app.deskhoot.com/signup).</span>
+<span data-dh-signed-in className="dh-done">Account created with email: <b data-dh-email></b></span>
+```
+
+Signed-out readers (and anyone the app does not answer) see the first; signed-in readers see the second, with their email filled in.
 
 The dropdown is our own, in the style of the app's (`Platform/frontend/static/css/form-controls.css`), not the browser's default. Its list opens in the browser's top layer, so nothing on the page clips it.
 
 How it stays private:
 
-- The docs ask the app, `GET /api/v1/docs/context` (`Platform/backend/app/api/docs.py`). The app answers only the docs' own address, only a browser signed in to the app, and only with project names and public project IDs. Those IDs already sit in the page source of the customer's own website. It never returns keys, emails or anything else.
+- The docs ask the app, `GET /api/v1/docs/context` (`Platform/backend/app/api/docs.py`). The app answers only the docs' own address, only a browser signed in to the app, and only with the reader's own email, their project names and their public project IDs. Those IDs already sit in the page source of the customer's own website. It never returns keys, or anything about anyone else.
 - The sign-in cookie belongs to the app and scripts cannot read it. The docs never hold it.
 - Nothing the app returns is stored in the browser. Only the reader's choice of project is remembered, for the tab.
 - If the reader is signed out or anything fails, the examples keep `YOUR_PROJECT_ID`.
 
-Never extend this to keys or signing secrets: this site's scripts are served by Mintlify, so the app must not hand them anything that is not already public.
+Never extend this to keys or signing secrets: this site's scripts are served by Mintlify, so the app must hand them nothing a reader could be harmed by. The email is the one personal detail it returns, shown only to its owner.
 
 ## Publish
 
