@@ -107,6 +107,16 @@ html[data-dh-signed=in] #content :is(p,[data-as=p]):has(>[data-dh-signed-out]:on
 html.dark .dh-done::before{background:#76c9ac;color:#0d1f18}
 #content .dh-done :is(b,a){color:var(--dh-ink);font-weight:600}
 
+/* A card of platform links inside a step: one line, then a chip per guide. */
+.dh-platforms{margin:14px 0 4px;padding:14px 16px 16px;border:1px solid var(--dh-line);border-radius:14px;background:var(--dh-card);box-shadow:var(--dh-shadow)}
+#content .dh-platforms b{display:block;margin-bottom:12px;font-size:14.5px;font-weight:600;color:var(--dh-ink)}
+.dh-chips{display:flex;flex-wrap:wrap;gap:8px}
+#content .dh-chips a.dh-chip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:6px 12px 6px 10px;border:1px solid var(--dh-line)!important;border-radius:10px;background:var(--dh-soft);color:var(--dh-ink);font-size:14px;font-weight:500;text-decoration:none!important;transition:border-color .14s ease,background-color .14s ease,transform .14s ease}
+#content .dh-chips a.dh-chip:hover{border-color:var(--dh-line-strong)!important;background:var(--dh-card);transform:translateY(-1px)}
+#content .dh-chips a.dh-chip:focus-visible{outline:2px solid var(--dh-blue);outline-offset:2px}
+#content .dh-chips a.dh-chip svg{flex:none;background:var(--dh-muted)}
+@media (prefers-reduced-motion:reduce){#content .dh-chips a.dh-chip{transition:none}#content .dh-chips a.dh-chip:hover{transform:none}}
+
 /* "Your project" above each example that shows a project ID (deskhoot.js). The dropdown follows
    the app's own (form-controls.css): a bordered button, a floating list, a blue check on the chosen row. */
 .dh-you{display:flex;align-items:center;gap:10px;margin:22px 0 -10px;font:500 13.5px/1.3 inherit;color:var(--dh-muted)}

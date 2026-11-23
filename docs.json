@@ -51,7 +51,6 @@
               "install/shopify",
               "install/webflow",
               "install/wix",
-              "install/react",
               "install/other",
               "install/troubleshooting"
             ]
@@ -228,7 +227,11 @@
     },
     {
       "source": "/guides/react-nextjs",
-      "destination": "/install/react"
+      "destination": "/install/other"
+    },
+    {
+      "source": "/install/react",
+      "destination": "/install/other"
     },
     {
       "source": "/guides/web-frameworks",
