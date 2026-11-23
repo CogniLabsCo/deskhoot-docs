@@ -2,7 +2,7 @@
 
    1. The welcome page's search box opens the docs search.
 
-      Its row of icon tiles slides one tile to the left every 1.9 seconds, as on the website.
+      Its row of icon tiles slides one tile to the left every 1.2 seconds, as on the website.
 
    2. The top bar always shows every section (Guides, Developers) as links, in place of the
       theme's dropdown.
@@ -56,7 +56,7 @@
       const wasOut = tile.dataset.s === "out";
       tile.dataset.s = slot < 4 ? String(slot) : slot === n - 1 ? "out" : wasOut ? "jump" : "";
     });
-  }, 1900);
+  }, 1200);
 
   // ---- 2. Every section in the top bar ---------------------------------------------------
   // Keep in step with the tabs in docs.json: [name, first page, is this address inside it].

@@ -43,11 +43,11 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content .dh-home a{text-decoration:none!important;border:0!important;color:inherit;font-weight:inherit}
 .dh-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 44px}
 /* Icon row above the title, as on the website's home page: four of the eight tiles show (small, big,
-   big, small) and deskhoot.js slides the row one tile to the left every 1.9s. A tile's place is its
+   big, small) and deskhoot.js slides the row one tile to the left every 1.2s. A tile's place is its
    data-s: 0 to 3, "out" (gone off the left), "jump" (back to the right, unseen) or "" (waiting on the
    right). Before the script runs, the first four tiles sit in the four places. */
 .dh-tiles{position:relative;width:186px;height:46px;margin-bottom:22px}
-.dh-tile{position:absolute;left:0;top:1px;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;opacity:0;background:linear-gradient(150deg,var(--b),var(--a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.12),0 6px 14px -6px var(--a);transform:translateX(var(--x,176px)) scale(var(--k,.3));transition:transform .75s cubic-bezier(.65,0,.35,1),opacity .5s ease}
+.dh-tile{position:absolute;left:0;top:1px;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;opacity:0;background:linear-gradient(150deg,var(--b),var(--a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.12),0 6px 14px -6px var(--a);transform:translateX(var(--x,176px)) scale(var(--k,.3));transition:transform .5s cubic-bezier(.65,0,.35,1),opacity .35s ease}
 #content .dh-tile img{width:64%;height:64%;margin:0!important;border-radius:0!important}
 .dh-tile[data-s="0"],.dh-tile:not([data-s]):nth-child(1){--x:-5px;--k:.773;opacity:1}
 .dh-tile[data-s="1"],.dh-tile:not([data-s]):nth-child(2){--x:44px;--k:1;opacity:1}
