@@ -19,10 +19,10 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 /* "On this page" lists a page's headings. With a single heading it is just one stray word, so hide it. */
 #table-of-contents:not(:has(.toc-item ~ .toc-item)){display:none!important}
 
-/* Previous and next at the foot of a page: plain links on one line, flush with the column's edges,
-   with the arrows level with the words. */
-#pagination{padding-left:0!important;padding-right:0!important;line-height:1.2!important}
-#pagination a{align-items:center;gap:10px}
+/* Previous and next at the foot of a page: plain links, together in the middle of the column, with
+   the arrows level with the words. */
+#pagination{justify-content:center!important;gap:36px!important;padding-left:0!important;padding-right:0!important;line-height:1.2!important}
+#pagination a{align-items:center;gap:10px;margin:0!important}
 #pagination a svg{height:8px!important;width:5px;position:relative;top:1.5px}
 
 /* Page */
