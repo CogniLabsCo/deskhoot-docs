@@ -28,7 +28,7 @@ npm run check:api
 
 `docs.json` holds the navigation. Two tabs:
 
-- **Guides**: Get started, Installation, Widgets, Email, Conversations, Team and inboxes, AutoPilot, Tools, Customers, Analytics, Account and billing. The order follows the app's sidebar.
+- **Guides**: Get started, Install DeskHoot, Widgets, Email, Conversations, Team and inboxes, AutoPilot, Tools, Customers, Analytics, Account and billing. The order follows the app's sidebar.
 - **Developers**: Widget SDK and Server API.
 
 Pages that only say "This guide is being written." are placeholders for guides not written yet. They keep the navigation and links whole while the rewrite goes group by group.

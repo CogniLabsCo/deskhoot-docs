@@ -44,7 +44,7 @@
             ]
           },
           {
-            "group": "Installation",
+            "group": "Install DeskHoot",
             "pages": [
               "install/website",
               "install/wordpress",
