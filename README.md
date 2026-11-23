@@ -59,6 +59,8 @@ Pictures are cut from the real app, in light and dark, and shown with:
 <img className="dh-shot hidden dark:block" src="/images/<page>/<name>-dark.png" alt="..." />
 ```
 
+The welcome page's card pictures (`images/home/`) are different: each is one whole piece of the app, cut out on a see-through background, and `scripts/home-pictures.py` makes all of them from the running app.
+
 The current ones come from a local test project. Retake them from a tidy demo project before the site goes public.
 
 ## What `deskhoot.js` does
