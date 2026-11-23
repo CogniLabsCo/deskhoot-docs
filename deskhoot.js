@@ -14,6 +14,8 @@
       - Nothing the app returns is stored. It lives in this page's memory and is asked for again on
         the next visit. Only the reader's choice of project (a public ID) is remembered, for the tab.
       - Signed out, on another domain, or if anything fails: the examples keep their sample values.
+      - A "Your project" line sits above each example that shows the ID, with a dropdown in the
+        app's own style to pick between projects.
       - Values are written as plain text into the examples, never as markup. */
 (() => {
   "use strict";
@@ -89,10 +91,11 @@
     return text;
   }
 
-  // Swap sample values for the reader's own in every example on the page. Returns whether the page has any.
+  // Swap sample values for the reader's own in every example on the page. Returns the examples
+  // (whole code blocks) that show a project ID, so each can carry its own project picker.
   function fill() {
     const project = chosen();
-    let any = false;
+    const examples = new Set();
     for (const block of document.querySelectorAll("#content pre, #content code")) {
       const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -102,71 +105,200 @@
         const sample = record ? record.sample : node.nodeValue;
         const hasId = sample.includes(SAMPLE_ID);
         if (!hasId && !sample.includes(SAMPLE_HOST)) continue;
-        any = any || hasId;
+        const example = hasId && (block.closest(".code-group") || block.closest(".code-block"));
+        if (example) examples.add(example);
         const shown = project ? personal(sample, project) : sample;
         seen.set(node, { sample, shown });
         if (node.nodeValue !== shown) node.nodeValue = shown;
       }
     }
-    return any;
+    return examples;
   }
 
-  // The note in the corner. It is added to <body>, outside the page's own markup.
-  let note = null;
-  function showNote(any) {
-    if (!note) {
-      note = document.createElement("div");
-      note.className = "dh-you";
-      note.setAttribute("role", "status");
-      document.body.append(note);
+  // ---- The picker above each example ------------------------------------------------------
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const icon = (d) => {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+    return svg;
+  };
+  const CHEVRON = "m6 9 6 6 6-6";
+  const CHECK = "M20 6 9 17l-5-5";
+  let dropdowns = 0;
+
+  // The list opens in the browser's top layer (the Popover API), so nothing on the page can clip it
+  // or sit on top of it. It is placed under its button, or above when there is no room below.
+  const topLayer = typeof HTMLElement.prototype.showPopover === "function";
+  let opened = null;
+
+  function place() {
+    if (!opened || !topLayer) return;
+    const panel = opened.querySelector(".dh-dd-panel");
+    const box = opened.querySelector(".dh-dd-trigger").getBoundingClientRect();
+    panel.style.minWidth = box.width + "px";
+    const height = panel.offsetHeight;
+    const below = innerHeight - box.bottom - 14;
+    const up = height > below && box.top - 14 > below;
+    panel.style.left = Math.max(8, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
+    panel.style.top = (up ? box.top - 6 - height : box.bottom + 6) + "px";
+  }
+
+  function close(dropdown, refocus) {
+    if (!dropdown) return;
+    const trigger = dropdown.querySelector(".dh-dd-trigger");
+    const panel = dropdown.querySelector(".dh-dd-panel");
+    if (topLayer && panel.matches(":popover-open")) panel.hidePopover();
+    panel.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (opened === dropdown) opened = null;
+    if (refocus) trigger.focus();
+  }
+  const closeAll = (except) => document.querySelectorAll(".dh-dd").forEach((d) => d !== except && close(d));
+
+  function open(dropdown) {
+    closeAll(dropdown);
+    const panel = dropdown.querySelector(".dh-dd-panel");
+    panel.hidden = false;
+    if (topLayer) panel.showPopover();
+    dropdown.querySelector(".dh-dd-trigger").setAttribute("aria-expanded", "true");
+    opened = dropdown;
+    place();
+    (panel.querySelector('[aria-selected="true"]') || panel.querySelector('[role="option"]'))?.focus({ preventScroll: true });
+  }
+  addEventListener("scroll", place, { capture: true, passive: true });
+  addEventListener("resize", place);
+
+  function choose(id) {
+    try {
+      sessionStorage.setItem(CHOICE, id);
+    } catch {}
+    show();
+  }
+
+  // A dropdown in the app's own style: a button, and a list of options that opens under it.
+  function dropdown(projects) {
+    const id = "dh-dd-" + ++dropdowns;
+    const root = el("div", "dh-dd");
+    const trigger = el("button", "dh-dd-trigger");
+    trigger.type = "button";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", id);
+    trigger.setAttribute("aria-label", "Project used in the examples");
+    trigger.append(el("span", "dh-dd-value"), icon(CHEVRON));
+    const panel = el("div", "dh-dd-panel");
+    panel.hidden = true;
+    if (topLayer) panel.setAttribute("popover", "manual");
+    const list = el("div", "dh-dd-list");
+    list.id = id;
+    list.setAttribute("role", "listbox");
+    for (const project of projects) {
+      const option = el("button");
+      option.type = "button";
+      option.setAttribute("role", "option");
+      option.dataset.id = project.id;
+      const mark = el("span", "dh-dd-mark");
+      mark.append(icon(CHECK));
+      option.append(el("span", "", project.name), mark);
+      list.append(option);
     }
-    note.hidden = !any;
-    if (!any) return;
-    const project = chosen();
-    const key = project ? "in:" + project.id + ":" + details.projects.length : "out";
-    if (note.dataset.state === key) return;
-    note.dataset.state = key;
-    note.classList.toggle("dh-you-out", !project);
-    const dot = document.createElement("span");
-    dot.className = "dh-you-dot";
-    const parts = [dot];
-    if (!project) {
-      const link = document.createElement("a");
-      link.href = APP + "/login";
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.textContent = "Sign in";
-      const text = document.createElement("span");
-      text.append(link, " to see your own project ID in the examples");
-      parts.push(text);
-    } else if (details.projects.length === 1) {
-      const text = document.createElement("span");
-      const name = document.createElement("b");
-      name.textContent = project.name;
-      text.append("Examples use ", name);
-      parts.push(text);
-    } else {
-      const label = document.createElement("label");
-      label.htmlFor = "dh-you-project";
-      label.textContent = "Examples use";
-      const select = document.createElement("select");
-      select.id = "dh-you-project";
-      for (const p of details.projects) {
-        const option = document.createElement("option");
-        option.value = p.id;
-        option.textContent = p.name;
-        option.selected = p.id === project.id;
-        select.append(option);
+    panel.append(list);
+    root.append(trigger, panel);
+
+    const options = () => [...list.querySelectorAll('[role="option"]')];
+    trigger.addEventListener("click", () => (panel.hidden ? open(root) : close(root)));
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      open(root);
+    });
+    list.addEventListener("click", (event) => {
+      const option = event.target.closest('[role="option"]');
+      if (!option) return;
+      close(root, true);
+      choose(option.dataset.id);
+    });
+    list.addEventListener("keydown", (event) => {
+      const all = options();
+      const at = all.indexOf(document.activeElement);
+      let to = -1;
+      if (event.key === "ArrowDown") to = Math.min(at + 1, all.length - 1);
+      else if (event.key === "ArrowUp") to = Math.max(at - 1, 0);
+      else if (event.key === "Home") to = 0;
+      else if (event.key === "End") to = all.length - 1;
+      else if (event.key === "Escape") close(root, true);
+      else if (event.key === "Tab") close(root);
+      else if (event.key.length === 1 && /\S/.test(event.key)) {
+        // Type a letter to jump to the next project that starts with it.
+        const letter = event.key.toLowerCase();
+        const order = [...all.slice(at + 1), ...all.slice(0, at + 1)];
+        to = all.indexOf(order.find((o) => o.textContent.trim().toLowerCase().startsWith(letter)));
       }
-      select.addEventListener("change", () => {
-        try {
-          sessionStorage.setItem(CHOICE, select.value);
-        } catch {}
-        show();
-      });
-      parts.push(label, select);
+      if (event.key === "Escape") event.stopPropagation();
+      if (to < 0) return;
+      event.preventDefault();
+      all[to].focus();
+    });
+    return root;
+  }
+  document.addEventListener("pointerdown", (event) => !event.target.closest?.(".dh-dd") && closeAll(), true);
+
+  // Put a picker above every example that shows a project ID, and take away the ones left over.
+  function showPickers(examples) {
+    const project = chosen();
+    const kind = !project ? "out" : details.projects.length === 1 ? "one" : "many:" + details.projects.map((p) => p.id).join(",");
+    for (const picker of document.querySelectorAll(".dh-you")) if (!examples.has(picker.nextElementSibling)) picker.remove();
+    for (const example of examples) {
+      let picker = example.previousElementSibling;
+      if (!picker || !picker.classList.contains("dh-you")) {
+        picker = el("div", "dh-you not-prose");
+        example.before(picker);
+      }
+      if (picker.dataset.kind !== kind) {
+        // Build once per state, so an open list is never rebuilt under the reader.
+        picker.dataset.kind = kind;
+        picker.classList.toggle("dh-you-out", !project);
+        const parts = [el("span", "dh-you-dot")];
+        if (!project) {
+          const link = el("a", "", "Sign in");
+          link.href = APP + "/login";
+          link.target = "_blank";
+          link.rel = "noopener";
+          const text = el("span");
+          text.append(link, " to see your own project ID here");
+          parts.push(text);
+        } else if (details.projects.length === 1) {
+          const text = el("span");
+          text.append("Your project ", el("b", "dh-you-name"));
+          parts.push(text);
+        } else {
+          parts.push(el("span", "", "Your project"), dropdown(details.projects));
+        }
+        picker.replaceChildren(...parts);
+      }
+      if (!project) continue;
+      const name = picker.querySelector(".dh-you-name, .dh-dd-value");
+      if (name && name.textContent !== project.name) name.textContent = project.name;
+      for (const option of picker.querySelectorAll('[role="option"]')) {
+        const selected = String(option.dataset.id === project.id);
+        if (option.getAttribute("aria-selected") !== selected) option.setAttribute("aria-selected", selected);
+      }
     }
-    note.replaceChildren(...parts);
   }
 
   // Pages link to places in the app at its public address. In a local preview, open the local app.
@@ -180,7 +312,7 @@
   function show() {
     queued = false;
     pointAtLocalApp();
-    showNote(fill());
+    showPickers(fill());
   }
   const showSoon = () => {
     if (queued) return;

@@ -65,7 +65,9 @@ The current ones come from a local test project. Retake them from a tidy demo pr
 
 `deskhoot.js` (Mintlify loads every `.js` file here on every page) does two things: it makes the welcome page's search box open the search, and it shows a signed-in reader their own project ID in the examples.
 
-Write `YOUR_PROJECT_ID` in a code example. A reader who is signed in to DeskHoot in the same browser sees their own ID there, picks between their projects in the note at the bottom right, and copies what they see. Everyone else sees `YOUR_PROJECT_ID`.
+Write `YOUR_PROJECT_ID` in a code example. A reader who is signed in to DeskHoot in the same browser sees their own ID there and copies what they see. A "Your project" line appears above every such example, with a dropdown to pick between their projects; the choice applies to the whole page. Everyone else sees `YOUR_PROJECT_ID` and a "Sign in" line.
+
+The dropdown is our own, in the style of the app's (`Platform/frontend/static/css/form-controls.css`), not the browser's default. Its list opens in the browser's top layer, so nothing on the page clips it.
 
 How it stays private:
 

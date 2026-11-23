@@ -65,12 +65,36 @@ html.dark{--dh-line:#26262c;--dh-ink:#ececef;--dh-muted:#94949c;--dh-blue:#8cadf
 @media (max-width:560px){.dh-cards{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#content .dh-card,#content .dh-card-img img,.dh-card-text b::after,.dh-search{transition:none}#content .dh-card:hover{transform:none}#content .dh-card:hover .dh-card-img img{transform:none}}
 
-/* "Your project in the examples" (deskhoot.js). Lives outside the page's own markup. */
-.dh-you{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);padding:9px 12px 9px 14px;border-radius:12px;background:var(--dh-card);border:1px solid var(--dh-line);box-shadow:0 12px 32px -10px rgba(20,30,60,.3);font:500 13.5px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--dh-muted)}
-.dh-you[hidden]{display:none}
+/* "Your project" above each example that shows a project ID (deskhoot.js). The dropdown follows
+   the app's own (form-controls.css): a bordered button, a floating list, a blue check on the chosen row. */
+.dh-you{display:flex;align-items:center;gap:10px;margin:22px 0 -10px;font:500 13.5px/1.3 inherit;color:var(--dh-muted)}
 .dh-you-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#2c8065}
-.dh-you-out .dh-you-dot{background:var(--dh-muted);opacity:.6}
-.dh-you select{appearance:none;-webkit-appearance:none;font:600 13.5px/1.3 inherit;color:var(--dh-ink);background:var(--dh-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;border:1px solid var(--dh-line);border-radius:8px;padding:6px 28px 6px 10px;max-width:220px;text-overflow:ellipsis;cursor:pointer}
+html.dark .dh-you-dot{background:#76c9ac}
+.dh-you-out .dh-you-dot{background:var(--dh-muted)!important;opacity:.6}
 .dh-you b{font-weight:600;color:var(--dh-ink)}
-.dh-you a{color:var(--dh-blue);font-weight:600;text-decoration:none}
-.dh-you a:hover{text-decoration:underline}
+#content .dh-you a{color:var(--dh-blue);font-weight:600}
+.dh-dd{position:relative;display:inline-flex;min-width:0}
+.dh-dd-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:150px;max-width:280px;min-height:34px;padding:6px 10px 6px 12px;border:1px solid var(--dh-line);border-radius:10px;background:var(--dh-card);color:var(--dh-ink);font:inherit;font-weight:500;text-align:left;cursor:pointer;transition:border-color .14s ease,background-color .14s ease}
+.dh-dd-trigger:hover{border-color:color-mix(in srgb,var(--dh-muted) 65%,var(--dh-line))}
+.dh-dd-trigger[aria-expanded=true]{border-color:color-mix(in srgb,var(--dh-ink) 22%,var(--dh-line))}
+.dh-dd-trigger:focus-visible,.dh-dd-list [role=option]:focus-visible{outline:2px solid var(--dh-blue);outline-offset:2px}
+.dh-dd-trigger svg{width:16px;height:16px;flex:none;color:var(--dh-muted);transition:transform .14s ease}
+.dh-dd-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.dh-dd-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh-dd-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:100%;width:max-content;max-width:min(320px,80vw);padding:6px;border:1px solid var(--dh-line);border-radius:10px;background:var(--dh-card);box-shadow:0 12px 32px #00000022;animation:dh-dd-in .12s ease-out}
+html.dark .dh-dd-panel{box-shadow:0 14px 36px #000000a6}
+.dh-dd-panel[hidden]{display:none}
+/* Shown in the top layer (popover): placed by deskhoot.js, and reset from the browser's popover defaults. */
+.dh-dd-panel[popover]{position:fixed;inset:auto;margin:0;overflow:visible;color:var(--dh-ink);font:500 13.5px/1.3 "Plus Jakarta Sans",system-ui,sans-serif}
+.dh-dd-list{max-height:280px;overflow-y:auto;overscroll-behavior:contain}
+.dh-dd-list [role=option]{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:36px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--dh-ink);font:inherit;font-weight:400;text-align:left;cursor:pointer;transition:background-color .12s ease}
+.dh-dd-list [role=option]+[role=option]{margin-top:2px}
+.dh-dd-list [role=option]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--dh-ink) 6%,transparent)}
+.dh-dd-list [role=option]:focus-visible{outline-offset:-2px}
+.dh-dd-list [role=option][aria-selected=true]{font-weight:500}
+.dh-dd-list [role=option]>span:first-child{min-width:0;overflow-wrap:anywhere}
+.dh-dd-mark{display:flex;align-items:center;width:14px;flex:none;color:var(--dh-blue);opacity:0}
+.dh-dd-mark svg{width:14px;height:14px}
+[aria-selected=true]>.dh-dd-mark{opacity:1}
+@keyframes dh-dd-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dh-dd-panel{animation:none}.dh-dd-trigger svg{transition:none}}
