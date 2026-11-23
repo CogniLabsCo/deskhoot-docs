@@ -19,10 +19,13 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 /* "On this page" lists a page's headings. With a single heading it is just one stray word, so hide it. */
 #table-of-contents:not(:has(.toc-item ~ .toc-item)){display:none!important}
 
-/* Previous and next at the foot of a page: the arrows sat above the middle of the words, and both
-   links were 2px inside the column. Line them up with the text and with the content's edges. */
-#pagination{padding-left:0!important;padding-right:0!important;line-height:1.2!important}
-#pagination a{align-items:center;gap:10px}
+/* Previous and next at the foot of a page: two equal boxes side by side, however long each title
+   is. Previous keeps the left half and Next the right half, also when a page has only one of them. */
+#pagination{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;padding-left:0!important;padding-right:0!important;line-height:1.2!important}
+#pagination a{align-items:center;gap:10px;min-height:52px;margin:0!important;padding:14px 16px;border:1px solid var(--dh-line);border-radius:12px;background:var(--dh-card);color:var(--dh-ink);font-size:14.5px;transition:border-color .16s ease}
+#pagination a:hover{border-color:var(--dh-blue)}
+#pagination a.pagination-prev{grid-column:1}
+#pagination a.pagination-next{grid-column:2;justify-content:flex-end;text-align:right}
 #pagination a svg{height:8px!important;width:5px;position:relative;top:1.5px}
 
 /* Page */
