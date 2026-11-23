@@ -3,7 +3,8 @@
    1. The welcome page's search box opens the docs search.
 
    2. A reader who is signed in to DeskHoot in this browser sees their own project ID in the
-      examples, in place of YOUR_PROJECT_ID.
+      examples, in place of YOUR_PROJECT_ID. (In a local preview, links to the app also open the
+      local app.)
 
       How that stays private:
       - The docs ask the app (GET /api/v1/docs/context). The app answers only this site's address,
@@ -168,9 +169,17 @@
     note.replaceChildren(...parts);
   }
 
+  // Pages link to places in the app at its public address. In a local preview, open the local app.
+  const PUBLIC_APP = "https://app.deskhoot.com";
+  function pointAtLocalApp() {
+    if (!local) return;
+    for (const link of document.querySelectorAll(`a[href^="${PUBLIC_APP}"]`)) link.href = APP + link.getAttribute("href").slice(PUBLIC_APP.length);
+  }
+
   let queued = false;
   function show() {
     queued = false;
+    pointAtLocalApp();
     showNote(fill());
   }
   const showSoon = () => {

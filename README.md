@@ -39,6 +39,7 @@ Old page addresses are kept working by the `redirects` list in `docs.json`. The 
 
 - One page, one job. Start with one line that says what the page is for.
 - Numbered steps, in the words the app uses on screen. Bold the names of things people select.
+- When a step names a page in the app, link the name to that page: `[**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets)`. Leave out the project; the app opens the reader's own. In a local preview `deskhoot.js` points these links at the local app. Buttons and options stay bold without a link.
 - Plain words. Code belongs on the install pages and in the Developers tab.
 - Check every step against the app as it is today before writing it.
 - Every page has an `icon` (a [Tabler](https://tabler.io/icons) name) for the sidebar.
