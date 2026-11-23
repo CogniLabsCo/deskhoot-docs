@@ -77,7 +77,7 @@ For wording that depends on being signed in, put both versions on the page:
 
 ```mdx
 <span data-dh-signed-out>[Create an account on DeskHoot](https://app.deskhoot.com/signup).</span>
-<span data-dh-signed-in className="dh-done">Account created with email: <b data-dh-email></b></span>
+<span data-dh-signed-in className="dh-done">Account created with email: <a href="https://app.deskhoot.com/app" target="_blank" rel="noopener" data-dh-email></a></span>
 ```
 
 Signed-out readers (and anyone the app does not answer) see the first; signed-in readers see the second, with their email filled in.

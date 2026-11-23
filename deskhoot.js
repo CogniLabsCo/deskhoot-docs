@@ -13,7 +13,7 @@
       Writing a page:
         <span data-dh-signed-out>...</span>   shown to readers who are not signed in
         <span data-dh-signed-in>...</span>    shown to readers who are
-        <b data-dh-email></b>                 filled with the reader's email
+        <a href="..." data-dh-email></a>      filled with the reader's email (any element works)
 
       How that stays private:
       - The docs ask the app (GET /api/v1/docs/context). The app answers only this site's address,
