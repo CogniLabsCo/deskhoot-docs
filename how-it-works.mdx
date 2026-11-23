@@ -1,0 +1,75 @@
+---
+title: "How DeskHoot works"
+description: "The few ideas the rest of these guides build on."
+icon: "sitemap"
+---
+
+Customers write to you from your website or by email. DeskHoot sends each conversation to the right inbox, and a person or AutoPilot answers it.
+
+<img className="dh-shot block dark:hidden" src="/images/how-it-works/routing-light.png" alt="A widget's Routing page: a new conversation passes through Smart routing to one of five inboxes" />
+<img className="dh-shot hidden dark:block" src="/images/how-it-works/routing-dark.png" alt="A widget's Routing page: a new conversation passes through Smart routing to one of five inboxes" />
+
+## The pieces
+
+| Piece | What it is |
+| --- | --- |
+| **Project** | One business or product. It has its own customers, conversations, inboxes and settings. |
+| **Channels** | How customers reach you. **Widgets** are chat on your website. **Emails** are addresses customers write to. |
+| **Routing** | Each widget and email decides which inbox gets a new conversation. |
+| **Inbox** | A group of conversations with its own members. For example Sales or Billing help. |
+| **Conversation** | One customer's messages and your replies. |
+| **AutoPilot** | AI that answers first, from the information you give it. |
+
+## Where a conversation goes
+
+<Steps>
+  <Step title="A customer writes">
+    From a widget on your website, or to one of your email addresses.
+  </Step>
+  <Step title="Routing picks an inbox">
+    Each widget and email uses one of these:
+
+    - **One inbox**: every chat goes to the same inbox.
+    - **Smart routing**: AI picks from the first message.
+    - **Menu**: customers pick an option first. Widgets only.
+  </Step>
+  <Step title="AutoPilot answers, if it is on">
+    You turn AutoPilot on for each widget or email. It stops when it hands off, or when a teammate replies.
+  </Step>
+  <Step title="A person takes it">
+    Each inbox uses one of these:
+
+    - **Manual**: chats wait in **Unassigned** until someone claims them.
+    - **Auto-assign**: the least busy available member gets each new chat.
+  </Step>
+  <Step title="It is resolved">
+    Select **Resolve** and pick a reason. The customer can rate the help, and can reopen the conversation.
+  </Step>
+</Steps>
+
+## A conversation's status
+
+| Status | Meaning |
+| --- | --- |
+| **Open** | Someone on your team needs to act. |
+| **Waiting on customer** | You replied and the customer has not answered yet. |
+| **Snoozed** | Put aside until later today, tomorrow morning or next week. |
+| **Resolved** | Finished. The customer can still reopen it. |
+| **Archived** | Resolved for longer than the reopen window, which is 15 days unless you change it. |
+
+## Two views
+
+- **Admin** is where you set things up: people, inboxes, channels, AutoPilot, tools and billing.
+- **Support** is where you answer customers: Home, Inbox, Conversations and Quick replies.
+
+Admins switch between them with **Admin** and **Support** at the top of the page. Agents always see Support.
+
+## Who can do what
+
+| Role | What they do |
+| --- | --- |
+| **Admin** | Sets up the project and can open every inbox. |
+| **Leader** | Leads an inbox: gets its escalations and can claim them. |
+| **Agent** | Answers chats in the inboxes they belong to. |
+
+Admin and Agent are set for the whole project. Leader is set for each inbox, on its **Members** page.

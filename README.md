@@ -1,6 +1,6 @@
 # DeskHoot documentation
 
-The standalone Mintlify project for DeskHoot. It uses Mintlify’s built-in **Mint** preset with blue accents (`#2563EB`), the DeskHoot wordmark, and the preset’s native typography, backgrounds, navigation, and components. There is no custom stylesheet or homepage layout. Light/dark appearance follows the system preference and can be changed in the docs.
+The help site for DeskHoot, built with Mintlify. Guides for people who use DeskHoot, and a Developers tab for the widget SDK and the server API.
 
 ## Run locally
 
@@ -11,47 +11,80 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5100>. The CLI prints a different port if that one is occupied. The app stays at <http://localhost:5090>; the public website stays at <http://localhost:5080>.
+Open <http://localhost:5100>. The app stays at <http://localhost:5090> and its `/docs` links land here.
 
-## Check and maintain
+Search needs `mint login` locally; reading and navigating work without it.
+
+## Check
 
 ```sh
 npm run check
 npm run check:api
 ```
 
-`check` runs Mintlify strict validation and internal links/anchors. `check:api` requires the local Platform API and confirms the public request schema is current. `npm run sync:api` regenerates that schema. Set `DESKHOOT_OPENAPI_URL` to use another development API’s schema URL.
+`check` runs Mintlify's validation and looks for broken links and anchors. `check:api` needs the local Platform API and confirms `api-reference/openapi.json` is current; `npm run sync:api` regenerates it.
 
-The public API snapshot deliberately contains only the supported backend operations: create or update a customer, delete a customer, and update metadata. Request models are extracted from the actual FastAPI schema. Explicit headers, authentication, response models, and custom errors are annotated in `scripts/sync-openapi.mjs` from source because FastAPI does not infer them. Review those annotations when the implementation changes.
+## How it is organised
 
-The downloadable `downloads/deskhoot-widget.d.ts` is a copy of `../Platform/widget-loader/index.d.ts`. Refresh it when the SDK contract changes. Local Mintlify search activation requires `mint login`; reading and navigating the preview works without a Mintlify account.
+`docs.json` holds the navigation. Two tabs:
 
-No production hostname is invented in the API schema. The API docs render as a reference with copyable examples; users supply their reachable API host. The local proxy does not forward `/integrations/v1/`, so local server integrations use `http://api:8000` within the Compose network or add an intentional API edge route.
+- **Guides**: Get started, Install the widget, Widgets, Email, Conversations, Team and inboxes, AutoPilot, Tools, Customers, Analytics, Account and billing. The order follows the app's sidebar.
+- **Developers**: Widget SDK and Server API.
 
-## Content
+Pages that only say "This guide is being written." are placeholders for guides not written yet. They keep the navigation and links whole while the rewrite goes group by group.
 
-- `index.mdx` / `quickstart.mdx`: welcome and first conversation.
-- `guides/`: HTML, React/Next.js, WordPress, verified identity, context, hosted chat, multiple projects, and troubleshooting.
-- `concepts/` / `workspace/`: project boundaries, conversation lifecycle, privacy, inbox, routing, notifications, widget settings, and API keys.
-- `sdk/`: typed methods, events, identity, metadata, and errors.
-- `api-reference/`: supported backend integration and source-derived OpenAPI.
-- `operations/`: local development, deployment, and recovery.
-- `docs.json`: native Mint preset, blue accents, branding, and navigation. All pages use Mintlify’s built-in components.
+Old page addresses are kept working by the `redirects` list in `docs.json`. The app's `/docs/<name>` links (see `DOCS_GUIDES` in `Platform/frontend/app.py`) still point at the old addresses and arrive through those redirects.
 
-Implementation runbooks and release evidence remain in `../Platform/docs/`; those records are not public product pages. User-facing facts and examples were verified against the loader, declarations, iframe, backend, and dashboard source.
+## Writing a page
 
-## Publish with Mintlify
+- One page, one job. Start with one line that says what the page is for.
+- Numbered steps, in the words the app uses on screen. Bold the names of things people select.
+- Plain words. Code belongs on the install pages and in the Developers tab.
+- Check every step against the app as it is today before writing it.
+- Every page has an `icon` (a [Tabler](https://tabler.io/icons) name) for the sidebar.
 
-Connect this project to a Mintlify site and select `Documentation` as its repository content directory, or publish this directory as its own documentation repository. Mintlify uses `docs.json` at the documentation root. Follow the official [monorepo setup](https://www.mintlify.com/docs/deploy/monorepo) and [deployment guide](https://www.mintlify.com/docs/deploy/deployments) for your connected repository.
+## Look
 
-Before publishing, replace the local Website/Open workspace links in `docs.json` and the `http://localhost:5090/app/widget?tab=install` links in the guides and SDK overview with the actual production URLs. Keep `/app/widget?tab=install` on the app URL to open the installation tab directly. Configure the chosen docs domain in Mintlify. No Mintlify account, Git remote, or production domain is assumed by this local project.
+Mintlify's `willow` theme, restyled in `style.css`: one flat page, a quiet sidebar with an icon per page, a centred reading column, Plus Jakarta Sans and the app's blue. The logo is the app's owl and wordmark (`logo/logo.svg`).
 
-The included GitHub Actions workflow works when this directory is published as a standalone docs repository. For a monorepo, place the workflow at the repository’s `.github/workflows/` root, add `working-directory: Documentation` to the run defaults, and use `Documentation/package-lock.json` for the cache path.
+The welcome page (`index.mdx`) is built from its own markup: a search box and picture cards. The classes it uses (`dh-*`) are in `style.css`.
 
-The application’s `/docs` links redirect here through `DOCS_URL`. Set that variable to the actual Mintlify site URL for production; the frontend rejects an unset or local production destination.
+## Pictures
 
-## Sources and assets
+Pictures are cut from the real app, in light and dark, and shown with:
 
-Mintlify configuration uses the current official [docs.json schema](https://www.mintlify.com/docs/organize/settings-reference), [local font support](https://www.mintlify.com/docs/customize/fonts), [OpenAPI setup](https://www.mintlify.com/docs/api-playground/openapi-setup), and [CLI](https://www.mintlify.com/docs/cli/commands).
+```mdx
+<img className="dh-shot block dark:hidden" src="/images/<page>/<name>-light.png" alt="..." />
+<img className="dh-shot hidden dark:block" src="/images/<page>/<name>-dark.png" alt="..." />
+```
 
-The copied Inter font is covered by `fonts/OFL.txt`. Logo and owl assets come from the workspace’s existing DeskHoot brand assets.
+The current ones come from a local test project. Retake them from a tidy demo project before the site goes public.
+
+## Your project in the examples
+
+`deskhoot.js` (Mintlify loads every `.js` file here on every page) does two things: it makes the welcome page's search box open the search, and it shows a signed-in reader their own project ID in the examples.
+
+Write `YOUR_PROJECT_ID` in a code example. A reader who is signed in to DeskHoot in the same browser sees their own ID there, picks between their projects in the note at the bottom right, and copies what they see. Everyone else sees `YOUR_PROJECT_ID`.
+
+How it stays private:
+
+- The docs ask the app, `GET /api/v1/docs/context` (`Platform/backend/app/api/docs.py`). The app answers only the docs' own address, only a browser signed in to the app, and only with project names and public project IDs. Those IDs already sit in the page source of the customer's own website. It never returns keys, emails or anything else.
+- The sign-in cookie belongs to the app and scripts cannot read it. The docs never hold it.
+- Nothing the app returns is stored in the browser. Only the reader's choice of project is remembered, for the tab.
+- If the reader is signed out or anything fails, the examples keep `YOUR_PROJECT_ID`.
+
+Never extend this to keys or signing secrets: this site's scripts are served by Mintlify, so the app must not hand them anything that is not already public.
+
+## Publish
+
+Connect this repository to a Mintlify site and give it a domain beside the app, such as `docs.deskhoot.com`. Then set `DOCS_URL` to that address for both the Dashboard and the API:
+
+- the Dashboard sends `/docs` links there;
+- the API answers the docs' request for a reader's project IDs from exactly that address, and from no other. Without `DOCS_URL` in production that request is switched off.
+
+The docs domain must be a sibling of the app's (`docs.` next to `app.`), or browsers will not send the sign-in cookie and readers only ever see sample values.
+
+## Files
+
+- `api-reference/openapi.json`: the public request schema, written by `scripts/sync-openapi.mjs` from the running API.
+- `downloads/deskhoot-widget.d.ts`: a copy of `../Platform/widget-loader/index.d.ts`. Refresh it when the SDK contract changes.

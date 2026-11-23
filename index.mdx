@@ -1,57 +1,89 @@
 ---
-title: "DeskHoot documentation"
-sidebarTitle: "Introduction"
-description: "Install DeskHoot, connect customer accounts, and manage support conversations."
-icon: "book-open"
+title: "DeskHoot Help"
+sidebarTitle: "Welcome"
+description: "Set up chat, answer customers and let AutoPilot help."
+icon: "home"
+mode: "wide"
 ---
 
-DeskHoot connects chat on your website to a shared support inbox. Start with a widget, then add verified identity and customer context as your integration grows.
+<div className="dh-home">
+  <div className="dh-hero">
+    <div className="dh-tiles">
+      <span className="dh-tile dh-tile-blue"><Icon icon="message-circle" color="#fff" size={20} /></span>
+      <span className="dh-tile dh-tile-orange"><Icon icon="bolt" color="#fff" size={26} /></span>
+      <span className="dh-tile dh-tile-green"><Icon icon="users" color="#fff" size={26} /></span>
+      <span className="dh-tile dh-tile-ink"><Icon icon="inbox" color="#fff" size={20} /></span>
+    </div>
+    <h1 className="dh-title">DeskHoot Help</h1>
+    <p className="dh-sub">Set up chat, answer customers and let AutoPilot help.</p>
+    <button type="button" className="dh-search" data-dh-search><Icon icon="search" size={18} /><span>Search the docs</span><kbd>⌘K</kbd></button>
+  </div>
 
-## Get started
+  <div className="dh-cards">
+    <a className="dh-card" href="/quickstart">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/quickstart-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/quickstart-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Quickstart</b><span>Your first chat in five minutes</span></span>
+    </a>
+    <a className="dh-card" href="/conversations/reply">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/answer-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/answer-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Answer customers</b><span>Reply, assign and resolve</span></span>
+    </a>
+    <a className="dh-card" href="/autopilot/start">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/autopilot-start-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/autopilot-start-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Turn on AutoPilot</b><span>Let AI answer first</span></span>
+    </a>
+  </div>
 
-<CardGroup cols={2}>
-  <Card title="Quickstart" icon="bolt" href="/quickstart">
-    Create a project, install your widget, and send your first reply.
-  </Card>
-  <Card title="Use your inbox" icon="inbox" href="/workspace/inbox">
-    Reply to customers, add private notes, and hand off work.
-  </Card>
-</CardGroup>
+  <h2 className="dh-h2">Browse by topic</h2>
 
-## Installation
-
-Choose the setup guide for your website. Each option installs the same DeskHoot browser script.
-
-<CardGroup cols={3}>
-  <Card title="HTML & JavaScript" icon="code" href="/guides/install-widget">
-    Add the script to a website, site builder, or JavaScript application.
-  </Card>
-  <Card title="React & Next.js" icon="react" href="/guides/react-nextjs">
-    Install once in your application’s root layout.
-  </Card>
-  <Card title="WordPress" icon="wordpress" href="/guides/wordpress">
-    Add the script to your site’s shared footer.
-  </Card>
-</CardGroup>
-
-## Customer identity & context
-
-<CardGroup cols={2}>
-  <Card title="Verified customers" icon="fingerprint" href="/guides/verified-users">
-    Connect signed-in accounts securely through your backend.
-  </Card>
-  <Card title="Customer metadata" icon="database" href="/guides/customer-context">
-    Add customer details and page context to conversations.
-  </Card>
-</CardGroup>
-
-## Developer resources
-
-<CardGroup cols={2}>
-  <Card title="Widget SDK" icon="terminal" href="/sdk/overview">
-    Methods, events, identity, metadata, and error handling.
-  </Card>
-  <Card title="API reference" icon="plug" href="/api-reference/overview">
-    Send trusted customer context from your server.
-  </Card>
-</CardGroup>
+  <div className="dh-cards">
+    <a className="dh-card" href="/install/website">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/install-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/install-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Install the widget</b><span>Any website, WordPress, Shopify and more</span></span>
+    </a>
+    <a className="dh-card" href="/widgets/customize">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/widgets-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/widgets-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Widgets</b><span>Look, greeting and routing</span></span>
+    </a>
+    <a className="dh-card" href="/email/add">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/email-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/email-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Email</b><span>Answer email in the same inbox</span></span>
+    </a>
+    <a className="dh-card" href="/conversations/inbox">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/conversations-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/conversations-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Conversations</b><span>Inbox, queues and quick replies</span></span>
+    </a>
+    <a className="dh-card" href="/team/invite">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/team-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/team-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Team and inboxes</b><span>Who answers what</span></span>
+    </a>
+    <a className="dh-card" href="/autopilot/sources">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/autopilot-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/autopilot-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>AutoPilot</b><span>Data sources, instructions and guardrails</span></span>
+    </a>
+    <a className="dh-card" href="/tools/integrations">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/tools-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/tools-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Tools</b><span>Stripe, calendars and actions</span></span>
+    </a>
+    <a className="dh-card" href="/customers/list">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/customers-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/customers-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Customers</b><span>Who you are talking to</span></span>
+    </a>
+    <a className="dh-card" href="/analytics">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/analytics-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/analytics-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Analytics</b><span>How support is going</span></span>
+    </a>
+    <a className="dh-card" href="/account/billing">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/billing-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/billing-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Account and billing</b><span>Plans, projects and your data</span></span>
+    </a>
+    <a className="dh-card" href="/sdk/overview">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/sdk-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/sdk-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Widget SDK</b><span>For developers: control the widget</span></span>
+    </a>
+    <a className="dh-card" href="/api-reference/overview">
+      <span className="dh-card-img"><img className="block dark:hidden" noZoom src="/images/home/api-light.png" alt="" /><img className="hidden dark:block" noZoom src="/images/home/api-dark.png" alt="" /></span>
+      <span className="dh-card-text"><b>Server API</b><span>For developers: send customer details</span></span>
+    </a>
+  </div>
+</div>

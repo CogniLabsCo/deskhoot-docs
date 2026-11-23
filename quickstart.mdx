@@ -1,61 +1,61 @@
 ---
-title: "From your first project to your first reply"
-sidebarTitle: "Quickstart"
-description: "Set up your workspace, install the widget, and have your first conversation."
+title: "Quickstart"
+description: "Add chat to your website and answer your first message. About five minutes."
 icon: "bolt"
 ---
 
-You’ll need a DeskHoot account and a website you can edit. Start with guest chat for a public website; use [verified identity](/guides/verified-users) when support belongs to a signed-in customer account.
+You need a website you can edit.
 
 <Steps>
+  <Step title="Create your account">
+    Open [DeskHoot](https://app.deskhoot.com) and sign up with Google, or with your email and a password.
+
+    If you use email, DeskHoot sends you an 8-digit code. Enter it to continue.
+  </Step>
   <Step title="Create your project">
-    Open your DeskHoot workspace and create a project. Add your website, name, and logo, then choose your use case and platform. A project is the home for one product or business’s customers, team, and conversations.
+    Enter your website address. DeskHoot fills in your name and logo from it, and you can change both.
 
-    Your website can help prefill your branding. Review it before continuing. You can update your widget later in **Admin View → Widget**.
+    Pick your business type, timezone, welcome message, and a light or dark widget. Then select **Create project**.
   </Step>
-  <Step title="Allow your website">
-    Open **Widget → Access** and check your website’s exact origin. Add any additional origins where you’ll install the widget.
+  <Step title="Copy your code">
+    The next screen shows your install code. Select **Copy**.
 
-    | Where you install | Origin to allow |
-    | --- | --- |
-    | Main website | `https://www.example.com` |
-    | Customer portal | `https://app.example.com` |
-    | Local development | `http://localhost:3000` |
-
-    Scheme, hostname, and port matter. A subdomain is a separate origin. Add the origin, without a page path.
-  </Step>
-  <Step title="Copy your installation script">
-    Open **[Widget → Install](http://localhost:5090/app/widget?tab=install)** and copy the project-specific script. Add it once, before your closing `</body>` tag.
-
-    ```html title="index.html"
+    ```html Your install code
     <script
       async
-      src="https://YOUR-WIDGET-HOST/widget/v1.js"
-      data-project="YOUR_PUBLIC_PROJECT_ID"
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
     ></script>
     ```
 
-    Replace both placeholders with the values from your installation screen. The public project ID is safe to include in HTML.
+    You can find it again any time under **Channels › Widgets**. Open your widget, then open **Install**.
 
-    <Tip>For the local DeskHoot stack, the script URL is `http://localhost:5092/widget/v1.js`. Your website’s local origin still needs to be allowed.</Tip>
+    <img className="dh-shot block dark:hidden" src="/images/quickstart/install-code-light.png" alt="The Install page with the code and a Copy button" />
+    <img className="dh-shot hidden dark:block" src="/images/quickstart/install-code-dark.png" alt="The Install page with the code and a Copy button" />
   </Step>
-  <Step title="Say hello">
-    Open your website, open the launcher, and send a test message. Switch to **Support View** in DeskHoot, open the conversation, and send a public reply.
-
-    Confirm the customer sees your reply. Refresh the website and check that the conversation returns. If you see **Open chat**, follow that action to continue in a first-party chat window.
+  <Step title="Choose a plan">
+    After a short tour, DeskHoot asks you to choose a plan. Your workspace opens once a plan is active.
   </Step>
-  <Step title="Bring your team in">
-    Use **People & teams** to invite an admin or agent and assign support teams. Agents see the conversations their team permissions allow; admins manage the project.
+  <Step title="Paste it into your website">
+    Paste the code just before `</body>` on every page where you want chat. Then publish your site.
 
-    Send another message and check that the teammate can find and reply to it.
+    <Tip>On WordPress, Shopify, Webflow or Wix? Use the [guide for your platform](/install/website).</Tip>
+  </Step>
+  <Step title="Send a test message">
+    Open your website, select the chat button and say hello.
+
+    Back on the **Install** page, **Check it's live** now shows **Installed**.
+  </Step>
+  <Step title="Reply">
+    In DeskHoot, switch from **Admin** to **Support** at the top of the page. Open **Conversations**, then **Needs reply**.
+
+    Select your message, type a reply and choose **Send reply**.
   </Step>
 </Steps>
 
-## Make it yours
+## Next
 
 <CardGroup cols={2}>
-  <Card title="Match your brand" icon="palette" href="/workspace/widget-customization">Set your accent, greeting, logo, theme, and launcher position.</Card>
-  <Card title="Connect signed-in users" icon="fingerprint" href="/guides/verified-users">Use your own backend to prove the customer’s identity.</Card>
-  <Card title="Install in React" icon="react" href="/guides/react-nextjs">Use one installation across your application.</Card>
-  <Card title="Something didn’t appear?" icon="life-ring" href="/guides/troubleshooting">Check allowed origins, loading, cookies, and identity.</Card>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Invite your team" icon="user-plus" href="/team/invite">Add the people who answer customers.</Card>
 </CardGroup>
