@@ -2,6 +2,8 @@
 
    1. The welcome page's search box opens the docs search.
 
+      Its row of icon tiles slides one tile to the left every 1.9 seconds, as on the website.
+
    2. The top bar always shows every section (Guides, Developers) as links, in place of the
       theme's dropdown.
 
@@ -35,6 +37,26 @@
     if (!event.target.closest?.("[data-dh-search]")) return;
     (document.querySelector("#search-bar-entry") || document.querySelector('button[aria-label="Open search"]'))?.click();
   });
+
+  // The icon row above the welcome page's title (styles: .dh-tile in style.css). Each tile's place is
+  // its data-s. The row is looked up on every tick because moving between pages rebuilds it. Still when
+  // the reader asks for less motion or the tab is hidden.
+  const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let tileRow = null;
+  let tileOffset = 0;
+  setInterval(() => {
+    const row = document.querySelector(".dh-tiles");
+    if (!row || lessMotion.matches || document.hidden) return;
+    if (row !== tileRow) [tileRow, tileOffset] = [row, 0];
+    const tiles = [...row.children];
+    const n = tiles.length;
+    tileOffset = (tileOffset + 1) % n;
+    tiles.forEach((tile, i) => {
+      const slot = (i - tileOffset + n) % n;
+      const wasOut = tile.dataset.s === "out";
+      tile.dataset.s = slot < 4 ? String(slot) : slot === n - 1 ? "out" : wasOut ? "jump" : "";
+    });
+  }, 1900);
 
   // ---- 2. Every section in the top bar ---------------------------------------------------
   // Keep in step with the tabs in docs.json: [name, first page, is this address inside it].

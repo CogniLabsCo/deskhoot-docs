@@ -42,13 +42,27 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content .dh-home{color:var(--dh-ink)}
 #content .dh-home a{text-decoration:none!important;border:0!important;color:inherit;font-weight:inherit}
 .dh-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 44px}
-.dh-tiles{display:flex;gap:10px;align-items:center;margin-bottom:22px}
-.dh-tile{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;box-shadow:0 8px 16px -8px rgba(20,30,60,.45),inset 0 1px 0 rgba(255,255,255,.4)}
-.dh-tiles .dh-tile:first-child,.dh-tiles .dh-tile:last-child{width:34px;height:34px;border-radius:10px}
-.dh-tile-blue{background:linear-gradient(#4fa8ff,#2a7df0)}
-.dh-tile-orange{background:linear-gradient(#ffbb4d,#f39310)}
-.dh-tile-green{background:linear-gradient(#37b680,#1f9363)}
-.dh-tile-ink{background:linear-gradient(#3d4259,#1d2233)}
+/* Icon row above the title, as on the website's home page: four of the eight tiles show (small, big,
+   big, small) and deskhoot.js slides the row one tile to the left every 1.9s. A tile's place is its
+   data-s: 0 to 3, "out" (gone off the left), "jump" (back to the right, unseen) or "" (waiting on the
+   right). Before the script runs, the first four tiles sit in the four places. */
+.dh-tiles{position:relative;width:186px;height:46px;margin-bottom:22px}
+.dh-tile{position:absolute;left:0;top:1px;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;opacity:0;background:linear-gradient(150deg,var(--b),var(--a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.12),0 6px 14px -6px var(--a);transform:translateX(var(--x,176px)) scale(var(--k,.3));transition:transform .75s cubic-bezier(.65,0,.35,1),opacity .5s ease}
+#content .dh-tile img{width:64%;height:64%;margin:0!important;border-radius:0!important}
+.dh-tile[data-s="0"],.dh-tile:not([data-s]):nth-child(1){--x:-5px;--k:.773;opacity:1}
+.dh-tile[data-s="1"],.dh-tile:not([data-s]):nth-child(2){--x:44px;--k:1;opacity:1}
+.dh-tile[data-s="2"],.dh-tile:not([data-s]):nth-child(3){--x:98px;--k:1;opacity:1}
+.dh-tile[data-s="3"],.dh-tile:not([data-s]):nth-child(4){--x:147px;--k:.773;opacity:1}
+.dh-tile[data-s=out]{--x:-44px;--k:.3;opacity:0}
+.dh-tile[data-s=jump]{transition:none}
+.dh-tile-chat{--a:#1E8FEA;--b:#5BB6FA}
+.dh-tile-bolt{--a:#F29A1F;--b:#F8C04E}
+.dh-tile-team{--a:#16895B;--b:#36B884}
+.dh-tile-inbox{--a:#172033;--b:#3A4560}
+.dh-tile-lock{--a:#E2582B;--b:#F58A55}
+.dh-tile-check{--a:#0E9F94;--b:#3BC9BC}
+.dh-tile-chart{--a:#6B4BD8;--b:#957AF0}
+.dh-tile-owl{--a:#124BCE;--b:#4675F2}
 #content .dh-title{font-size:52px;line-height:1.05;letter-spacing:-.04em;font-weight:700;margin:0;color:var(--dh-ink)}
 #content .dh-sub{font-size:19px;line-height:1.5;color:var(--dh-muted);margin:14px 0 26px}
 .dh-search{display:flex;align-items:center;gap:12px;width:460px;max-width:100%;height:52px;padding:0 14px 0 16px;border-radius:14px;background:var(--dh-card);border:1px solid var(--dh-line);box-shadow:0 8px 28px #19223809;color:var(--dh-muted);font:inherit;font-size:16px;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease}
