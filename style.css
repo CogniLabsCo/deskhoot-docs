@@ -83,6 +83,8 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 [data-dh-signed-in]{display:none}
 html[data-dh-signed=in] [data-dh-signed-in]{display:inline}
 html[data-dh-signed=in] [data-dh-signed-out]{display:none}
+/* A paragraph that holds only wording for the other kind of reader leaves no gap behind. */
+html[data-dh-signed=in] #content :is(p,[data-as=p]):has(>[data-dh-signed-out]:only-child),html:not([data-dh-signed=in]) #content :is(p,[data-as=p]):has(>[data-dh-signed-in]:only-child){display:none}
 .dh-done::before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#2c8065;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
 html.dark .dh-done::before{background:#76c9ac;color:#0d1f18}
 #content .dh-done :is(b,a){color:var(--dh-ink);font-weight:600}

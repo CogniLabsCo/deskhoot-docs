@@ -11,9 +11,12 @@ icon: "bolt"
   </Step>
   <Step title="Create your project">
     Complete the onboarding process.
+
+    <img className="dh-shot block dark:hidden" src="/images/quickstart/onboarding-light.png" alt="The first onboarding screen asks for your website address" />
+    <img className="dh-shot hidden dark:block" src="/images/quickstart/onboarding-dark.png" alt="The first onboarding screen asks for your website address" />
   </Step>
   <Step title="Copy your code">
-    Copy it from [**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets) › [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+    <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
 
     ```html Your install code
     <script
@@ -23,17 +26,27 @@ icon: "bolt"
     ></script>
     ```
 
-    <img className="dh-shot block dark:hidden" src="/images/quickstart/install-code-light.png" alt="The Install page with the code and a Copy button" />
-    <img className="dh-shot hidden dark:block" src="/images/quickstart/install-code-dark.png" alt="The Install page with the code and a Copy button" />
+    <div data-dh-signed-out>
+      <img className="dh-shot block dark:hidden" src="/images/quickstart/install-code-light.png" alt="The Install page with the code and a Copy button" />
+      <img className="dh-shot hidden dark:block" src="/images/quickstart/install-code-dark.png" alt="The Install page with the code and a Copy button" />
+    </div>
   </Step>
   <Step title="Paste it into your website">
     Paste it before `</body>` on every page, or follow the [guide for your platform](/install/website).
+
+    <Frame caption="Install shows Installed once your website loads the code.">
+      <img className="dh-shot block dark:hidden" src="/images/quickstart/installed-light.png" alt="The Install page showing Installed, with the date and website" />
+      <img className="dh-shot hidden dark:block" src="/images/quickstart/installed-dark.png" alt="The Install page showing Installed, with the date and website" />
+    </Frame>
   </Step>
   <Step title="Send a test message">
     Open your website and send a message from the chat button.
   </Step>
   <Step title="Reply">
     Reply from [**Conversations**](https://app.deskhoot.com/app/conversations).
+
+    <img className="dh-shot block dark:hidden" src="/images/quickstart/reply-light.png" alt="A conversation with the reply box and the Send reply button" />
+    <img className="dh-shot hidden dark:block" src="/images/quickstart/reply-dark.png" alt="A conversation with the reply box and the Send reply button" />
   </Step>
 </Steps>
 

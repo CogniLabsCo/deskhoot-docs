@@ -80,7 +80,7 @@ For wording that depends on being signed in, put both versions on the page:
 <span data-dh-signed-in className="dh-done">Account created with email: <a href="https://app.deskhoot.com/app" target="_blank" rel="noopener" data-dh-email></a></span>
 ```
 
-Signed-out readers (and anyone the app does not answer) see the first; signed-in readers see the second, with their email filled in.
+Signed-out readers (and anyone the app does not answer) see the first; signed-in readers see the second, with their email filled in. The same attributes work on a `<div>` around a picture. Use them when a signed-in reader already has the thing on the page: the Quickstart shows "Copy it from Channels › Widgets › Install" and the picture of that page only to signed-out readers, because signed-in readers see their own code right there.
 
 The dropdown is our own, in the style of the app's (`Platform/frontend/static/css/form-controls.css`), not the browser's default. Its list opens in the browser's top layer, so nothing on the page clips it.
 
