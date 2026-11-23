@@ -29,6 +29,8 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content .card h2,#content .card [data-component-part=card-title]{font-size:16px!important;font-weight:650!important;margin:0!important}
 #content .card [data-component-part=card-icon]{margin-bottom:14px}
 #content .dh-shot{border-radius:12px;border:1px solid var(--dh-line);box-shadow:var(--dh-shadow)}
+/* Term tables line up down the page: the first column keeps one width. */
+#content table :is(th,td):first-child{width:11.5rem;white-space:nowrap}
 /* Every text link is underlined. Cards are links too, but read as cards. */
 #content a:not(.card,.dh-card,.card a,:has(.card),:is(h1,h2,h3,h4,h5,h6) a),#header a{font-weight:600;text-decoration:underline!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px;border-bottom:0!important;transition:opacity .14s ease}
 /* Hover only dims the link a little; nothing about it changes shape. */

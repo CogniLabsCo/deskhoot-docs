@@ -1,75 +1,80 @@
 ---
 title: "How DeskHoot works"
-description: "The few ideas the rest of these guides build on."
+description: "Ideas that build DeskHoot"
 icon: "sitemap"
 ---
 
-Customers write to you from your website or by email. DeskHoot sends each conversation to the right inbox, and a person or AutoPilot answers it.
+## Basics
+
+| Term | Meaning |
+| --- | --- |
+| **Project** | One business or product, with its own customers, conversations, inboxes and settings. |
+| [**Channel**](https://app.deskhoot.com/app/channels?tab=widgets) | A way customers reach you: a widget or an email. |
+| [**Widget**](https://app.deskhoot.com/app/channels?tab=widgets) | Chat on your website. |
+| [**Email**](https://app.deskhoot.com/app/channels?tab=emails) | An address customers write to. |
+| [**Inbox**](https://app.deskhoot.com/app/inboxes) | A group of conversations with its own members, such as Sales or Billing help. |
+| [**Conversation**](https://app.deskhoot.com/app/conversations) | One customer's messages and your replies. |
+
+## Routing
+
+How a widget or an email picks the inbox for a new conversation.
+
+| Term | Meaning |
+| --- | --- |
+| **One inbox** | Every chat goes to the same inbox. |
+| **Smart routing** | AI picks the inbox from the first message. |
+| **Menu** | The customer picks an option first. Widgets only. |
 
 <img className="dh-shot block dark:hidden" src="/images/how-it-works/routing-light.png" alt="A widget's Routing page: a new conversation passes through Smart routing to one of five inboxes" />
 <img className="dh-shot hidden dark:block" src="/images/how-it-works/routing-dark.png" alt="A widget's Routing page: a new conversation passes through Smart routing to one of five inboxes" />
 
-## The pieces
+## Assignment
 
-| Piece | What it is |
+How an inbox gives a conversation to a person.
+
+| Term | Meaning |
 | --- | --- |
-| **Project** | One business or product. It has its own customers, conversations, inboxes and settings. |
-| **Channels** | How customers reach you. [**Widgets**](https://app.deskhoot.com/app/channels?tab=widgets) are chat on your website. [**Emails**](https://app.deskhoot.com/app/channels?tab=emails) are addresses customers write to. |
-| **Routing** | Each widget and email decides which inbox gets a new conversation. |
-| **Inbox** | A group of conversations with its own members, for example Sales or Billing help. You set them up under [**Inboxes**](https://app.deskhoot.com/app/inboxes). |
-| **Conversation** | One customer's messages and your replies. |
-| [**AutoPilot**](https://app.deskhoot.com/app/ai) | AI that answers first, from the information you give it. |
+| **Manual** | Chats wait in [**Unassigned**](https://app.deskhoot.com/app/conversations?tab=unassigned) until someone claims them. |
+| **Auto-assign** | The least busy available member gets each new chat. |
+| **Available** | Ready for new conversations. Auto-assign only picks available people. |
+| **Away** | Not taking new conversations, with notifications off. |
 
-## Where a conversation goes
+## Status
 
-<Steps>
-  <Step title="A customer writes">
-    From a widget on your website, or to one of your email addresses.
-  </Step>
-  <Step title="Routing picks an inbox">
-    Each widget and email uses one of these:
-
-    - **One inbox**: every chat goes to the same inbox.
-    - **Smart routing**: AI picks from the first message.
-    - **Menu**: customers pick an option first. Widgets only.
-  </Step>
-  <Step title="AutoPilot answers, if it is on">
-    You turn AutoPilot on for each widget or email. It stops when it hands off, or when a teammate replies.
-  </Step>
-  <Step title="A person takes it">
-    Each inbox uses one of these:
-
-    - **Manual**: chats wait in [**Unassigned**](https://app.deskhoot.com/app/conversations?tab=unassigned) until someone claims them.
-    - **Auto-assign**: the least busy available member gets each new chat.
-  </Step>
-  <Step title="It is resolved">
-    Select **Resolve** and pick a reason. The customer can rate the help, and can reopen the conversation.
-  </Step>
-</Steps>
-
-## A conversation's status
-
-| Status | Meaning |
+| Term | Meaning |
 | --- | --- |
 | **Open** | Someone on your team needs to act. |
 | **Waiting on customer** | You replied and the customer has not answered yet. |
 | **Snoozed** | Put aside until later today, tomorrow morning or next week. |
 | **Resolved** | Finished. The customer can still reopen it. |
-| **Archived** | Resolved for longer than the reopen window, which is 15 days unless you change it. |
+| **Archived** | Resolved for longer than the reopen window, 15 days unless you change it. |
 
-## Two views
+## AutoPilot
 
-- **Admin** is where you set things up: [**People**](https://app.deskhoot.com/app/people), [**Inboxes**](https://app.deskhoot.com/app/inboxes), [**Channels**](https://app.deskhoot.com/app/channels?tab=widgets), [**AutoPilot**](https://app.deskhoot.com/app/ai), [**Tools**](https://app.deskhoot.com/app/integrations) and [**Billing**](https://app.deskhoot.com/app/billing).
-- **Support** is where you answer customers: [**Home**](https://app.deskhoot.com/app/today), [**Inbox**](https://app.deskhoot.com/app/inbox), [**Conversations**](https://app.deskhoot.com/app/conversations) and [**Quick replies**](https://app.deskhoot.com/app/replies).
+| Term | Meaning |
+| --- | --- |
+| [**AutoPilot**](https://app.deskhoot.com/app/ai) | AI that answers first, from the information you give it. Turned on for each widget or email. |
+| **Data sources** | The websites, files, text and Q&A that AutoPilot answers from. |
+| **Handoff** | AutoPilot passes the conversation to your team and stops answering in it. |
 
-Admins switch between them with **Admin** and **Support** at the top of the page. Agents always see Support.
+## Views
 
-## Who can do what
+| Term | Meaning |
+| --- | --- |
+| **Admin** | Where you set things up: [**People**](https://app.deskhoot.com/app/people), [**Inboxes**](https://app.deskhoot.com/app/inboxes), [**Channels**](https://app.deskhoot.com/app/channels?tab=widgets), [**AutoPilot**](https://app.deskhoot.com/app/ai), [**Tools**](https://app.deskhoot.com/app/integrations) and [**Billing**](https://app.deskhoot.com/app/billing). |
+| **Support** | Where you answer customers: [**Home**](https://app.deskhoot.com/app/today), [**Inbox**](https://app.deskhoot.com/app/inbox), [**Conversations**](https://app.deskhoot.com/app/conversations) and [**Quick replies**](https://app.deskhoot.com/app/replies). |
 
-| Role | What they do |
+## Roles
+
+| Term | Meaning |
 | --- | --- |
 | **Admin** | Sets up the project and can open every inbox. |
 | **Leader** | Leads an inbox: gets its escalations and can claim them. |
 | **Agent** | Answers chats in the inboxes they belong to. |
 
-Admin and Agent are set for the whole project, under [**People**](https://app.deskhoot.com/app/people). Leader is set for each inbox: open [**Inboxes**](https://app.deskhoot.com/app/inboxes), choose the inbox, then **Members**.
+## Customers
+
+| Term | Meaning |
+| --- | --- |
+| **Guest** | Someone chatting without being signed in to your website. |
+| **Verified** | A signed-in customer your website has vouched for. They see their own conversation history. |
