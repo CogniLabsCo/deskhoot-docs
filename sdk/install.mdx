@@ -64,16 +64,40 @@ The script is `async`, so `DeskHoot` may not exist yet when your code runs. Make
 
 ## Allowed websites
 
-The chat only loads on websites you allow, so nobody can put your chat on their own site. Add each address under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**.
+The chat only works on websites you allow, so nobody can put your chat on their own site. On any other website the button shows in a plain default look, and opening it says "Chat is unavailable." Add each address under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**.
 
 - An address is the scheme and host, such as `https://www.example.com`. `https://example.com` is a different website.
 - Public websites must use `https://`.
-- For local work, add your own address, such as `http://localhost:3000`.
+- `http://` is accepted only for `localhost` and `127.0.0.1`, such as `http://localhost:3000`. LAN addresses are refused.
+- A different port is a different website. Paths are ignored, and there are no wildcards.
 - A widget allows up to 20 websites.
+
+## What it loads
+
+| When | What |
+| --- | --- |
+| On page load | The script, its stylesheet, and one request for your button's look. |
+| When the chat first opens | The chat itself, in an iframe. |
+| On page load, for returning visitors | The chat too, so unread replies show on the button. |
+
+The script stores one flag in your site's `localStorage`, to remember that the visitor has chatted. Everything else, including the session cookie, is stored on DeskHoot's own address. Having the script on a page twice still gives one chat.
+
+## Content Security Policy
+
+If your website sends a Content Security Policy, allow DeskHoot in these four directives. No `unsafe-inline` and no `img-src` entry are needed.
+
+```text
+script-src  https://widget.deskhoot.com;
+style-src   https://widget.deskhoot.com;
+connect-src https://widget.deskhoot.com;
+frame-src   https://widget.deskhoot.com;
+```
 
 ## A second widget
 
-Every widget has its own code on its **Install** page. A widget that is not your default one carries its Install ID in `data-inbox`.
+Every widget has its own code on its **Install** page. A widget that is not your default one carries its Install ID in `data-inbox`. An ID that matches no widget does not fall back to your default: the chat says "This support widget is unavailable."
+
+To show two widgets on one page, give each script its own `data-client` name.
 
 ```html
 <script

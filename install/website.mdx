@@ -31,18 +31,27 @@ icon: "code"
     </div>
   </Step>
   <Step title="Check it's live">
-    Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+    Open your website and select the chat button. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
   </Step>
 </Steps>
 
 For React, attributes and more, see [Install with code](/sdk/install) in the developer docs.
 
+## How it behaves
+
+- The code is the same on every page. Having it twice on a page still gives one chat button.
+- It loads after the rest of your page. The chat itself loads when a visitor opens it.
+- It only works on the websites under [**Allow your websites**](https://app.deskhoot.com/app/channels?tab=widgets&page=install). On any other website the button is plain blue and the chat says "Chat is unavailable."
+- Your widget counts as installed the first time someone opens the chat on your website.
+- On a phone the chat opens as a panel in the corner, not full screen.
+- To remove the chat, delete the code from your website.
+
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="The chat button doesn't show" icon="eye-off">
-    - Your website is in **Allow your websites**, written exactly as in the browser. `https://example.com` and `https://www.example.com` are two websites.
     - The code is on the page, before `</body>`.
+    - Your site is published, and its cache is cleared.
     - The project ID in the code matches your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page.
     - Your ad blocker is off for your website.
   </Accordion>

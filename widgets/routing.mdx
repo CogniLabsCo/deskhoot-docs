@@ -9,13 +9,15 @@ Open [**Channels › Widgets › Routing**](https://app.deskhoot.com/app/channel
 <img className="dh-shot block dark:hidden" src="/images/how-it-works/routing-light.png" alt="The Routing page: One inbox, Smart routing and Menu, with a map of where chats go" />
 <img className="dh-shot hidden dark:block" src="/images/how-it-works/routing-dark.png" alt="The Routing page: One inbox, Smart routing and Menu, with a map of where chats go" />
 
+A change applies to new chats. Chats already open stay in their inbox.
+
 ## One inbox
 
 Every chat goes to the same inbox. Choose it under **Send every chat to**.
 
 ## Smart routing
 
-AI reads the customer's first message and picks the inbox.
+AI reads the customer's first message and picks the inbox. It needs at least two inboxes.
 
 | Setting | What it does |
 | --- | --- |
@@ -25,21 +27,44 @@ AI reads the customer's first message and picks the inbox.
 
 AI goes by each inbox's **Description**. Write one on the inbox's page, under [**Inboxes**](https://app.deskhoot.com/app/inboxes).
 
+How it behaves:
+
+- While AI decides, the customer sees "Finding the right person".
+- The question is asked once. While the customer has not answered, the chat waits in the **Not sure? Send to** inbox, under **Unassigned**.
+- With no answer after 15 minutes, the chat stays in that inbox.
+- If AI is not sure, or cannot decide, the chat stays in that inbox too.
+- If a teammate replies or takes the chat first, Smart routing leaves it where it is.
+
 ## Menu
 
 Customers pick an option before they write. Each option has:
 
 | Setting | What it does |
 | --- | --- |
-| **Label** | The words on the option, such as "Billing question". |
+| **Label** | The words on the option, such as "Billing question". Up to 40 characters. |
 | **Inbox** | Where chats from this option go. |
-| **Auto-reply** | An optional message the customer gets after picking. |
+| **Auto-reply** | An optional message the customer gets after picking. Up to 300 characters. |
 
-Select **Add option** for up to 8 options. Drag an option to reorder it.
+Select **Add option** for up to 8 options. Drag an option to reorder it. Two options cannot share a label.
+
+How it behaves:
+
+- The customer selects your start button, then picks an option, then writes.
+- The menu shows even when [Customize](/widgets/customize) is set to **Typing right away**.
+- A customer cannot change their pick. A new chat shows the menu again.
+
+## With AutoPilot
+
+- Routing goes first, then AutoPilot answers.
+- While AutoPilot answers, the chat is in its inbox with nobody assigned, under **AutoPilot**. Your team is not notified.
+- When AutoPilot hands off on a Smart routing widget, it picks the inbox again from your list.
+- On a Menu widget, AutoPilot knows which option the customer picked, and the option's auto-reply is not sent.
 
 ## After routing
 
 The chat lands in the inbox. That inbox's [assignment](/team/inboxes) decides who gets it.
+
+An inbox that a widget sends chats to cannot be archived or deleted. Change the routing first.
 
 ## Related
 

@@ -8,25 +8,70 @@ Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/ch
 
 | Choice | What the customer gets |
 | --- | --- |
-| **Full email conversations** | Your reply in the email. They can answer by email. |
-| **Notifications only** | A short note with a button that opens the chat. |
+| **Full email conversations** | Your reply in the email. They can answer by email. This is the choice a widget starts with. |
+| **Notifications only** | A short note with an **Open chat** button. |
 | **Don't email** | Nothing. They see new replies when they come back to the chat. |
 
-## When an email is sent
+## Who the email comes from
 
-- The customer has a verified email address. Only [verified customers](/sdk/identify) have one.
-- Your reply has stayed unseen for 5 minutes.
-- Several replies go in one email.
-- A customer gets up to 6 emails a day.
-- Every email has an unsubscribe link.
+| | Full email conversations | Notifications only |
+| --- | --- | --- |
+| **From name** | The name of whoever replied, then "from" and your project's name. | Your project's name. |
+| **Subject** | "Re:" and the customer's first message. | "New reply from" and your project's name. |
+| **Replies go to** | A private address for that conversation, so they land in the chat. | Nowhere. The customer answers in the chat. |
 
-Select **Recent emails** to see what was sent.
+The email is sent from your project's email address, under [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails):
+
+- **You have not added one:** DeskHoot makes a free address for your project and sends from it.
+- **You have one:** it sends from that one.
+- **You have several:** it sends from the first one you added for your default inbox, or else the first one you added. You cannot choose another.
+- **Yours is on your own domain:** it sends from it once the domain is connected. Until then it sends from your free address.
+
+## Which replies send an email
+
+- A reply from a teammate.
+- A reply from AutoPilot. The email says it was written by AI.
+
+Private notes, Smart routing's question and a Menu option's auto-reply never send one.
+
+## Who gets an email
+
+Only a customer with a verified email address:
+
+- A signed-in customer whose details from your website include `email_verified: true`. See [Verify users](/sdk/identify).
+- A customer who confirmed their address with a code.
+
+A guest gets no email, and cannot leave an address in the chat. Nothing shows in **Recent emails** for them.
+
+## When it is sent
+
+- 5 minutes after your reply, if the customer has not seen it. Seen means the chat is open with your reply on screen.
+- Not at all if they saw it or wrote back in those 5 minutes.
+- One email holds every reply they missed, up to 20.
+- A customer gets up to 6 emails a day. Your plan also sets a daily total for the project.
+- Resolving the conversation does not stop an email that is waiting.
+- With [Read receipts](/widgets/read-receipts) off, DeskHoot cannot tell what the customer has seen. The email is then sent after 5 minutes unless they wrote back.
+
+## When the customer replies by email
+
+- Their reply shows in the same conversation, as long as it comes from their own address.
+- It reopens a resolved conversation. If the conversation is archived, it starts a new one in the same inbox.
+- Up to 5 attachments come through: PNG, JPEG, WebP, PDF or text, 10 MB each.
+- Files you send in the chat are not attached to the email. The email links to them.
+
+## Unsubscribing
+
+Every email has an unsubscribe link. It stops all reply emails from your project to that customer, in every conversation. Only the customer can turn them back on, by confirming their address again.
+
+## Recent emails
+
+Select **Recent emails** for the last 100 emails in and out of your project, each with what happened: **Sent**, **Sending…** or **Failed** with the reason.
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Customize" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
-  <Card title="Routing" icon="route" href="/widgets/routing">Which inbox gets each new chat.</Card>
-  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: show signed-in customers to your team.</Card>
   <Card title="Read receipts" icon="checks" href="/widgets/read-receipts">Let customers see when you've read a message.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: show signed-in customers to your team.</Card>
+  <Card title="Add an email address" icon="mail-plus" href="/email/add">Answer email in the same inbox.</Card>
+  <Card title="Routing" icon="route" href="/widgets/routing">Which inbox gets each new chat.</Card>
 </CardGroup>

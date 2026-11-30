@@ -4,7 +4,7 @@ description: "Add, rename and delete widgets"
 icon: "square-plus"
 ---
 
-Each widget has its own look, routing and websites. One of them is your default.
+Each widget has its own look, routing and websites. One of them is your default. You can have as many as you need.
 
 ## Add a widget
 
@@ -13,12 +13,27 @@ Each widget has its own look, routing and websites. One of them is your default.
     Open [**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets), select **New widget**, name it, then select **Create widget**.
   </Step>
   <Step title="Set it up">
-    It starts with your default widget's look and sends chats to your default inbox. Change its [look](/widgets/customize) and [routing](/widgets/routing).
+    Change its [look](/widgets/customize) and [routing](/widgets/routing).
   </Step>
   <Step title="Install it">
     Copy its own code from its **Install** page and [add it to your website](/install/website).
   </Step>
 </Steps>
+
+A new widget starts with:
+
+| | Starts as |
+| --- | --- |
+| **Look** | A copy of your default widget's, with its own name as the title. |
+| **Routing** | One inbox: your default inbox. |
+| **Allowed websites** | The website you set your project up with. |
+| **AutoPilot** | Off. |
+| **Notification** | Full email conversations. |
+| **Read receipts** | The same as your default widget. |
+
+## Install ID
+
+Each widget gets an Install ID from its first name, such as `billing`. It is the part of the code that picks the widget, and it never changes, also when you rename the widget.
 
 ## Rename a widget
 
@@ -26,14 +41,15 @@ On its **Customize** page, select the pencil beside its name. Its install code s
 
 ## Make a widget the default
 
-Select the pencil beside its name, then **Make default**. The default widget is the one your install code opens when it names no widget.
+Select the pencil beside its name, then **Make default**. The default widget is the one your install code opens when it names no widget. There is always one.
 
 ## Delete a widget
 
-Select the pencil beside its name, then **Delete widget**. Its install code stops loading the chat.
+Select the pencil beside its name, then **Delete widget**. This cannot be undone.
 
 - To delete your default widget, make another one the default first.
-- A widget customers have chatted through cannot be deleted. Remove its code from your website instead.
+- A widget customers have chatted through cannot be deleted, because it keeps their history. Remove its code from your website instead.
+- A page that still has a deleted widget's code shows the chat button, and the chat says "This support widget is unavailable." It does not fall back to your default widget.
 
 ## Related
 

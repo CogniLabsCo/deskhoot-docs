@@ -10,49 +10,50 @@ icon: "lifebuoy"
   <Accordion title="Why doesn't the chat button show on my website?">
     Check these, in order:
 
-    1. Your website is under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**, written exactly as in the browser.
-    2. Your website uses `https://`.
-    3. The code is on the page, before `</body>`.
-    4. The project ID in the code matches your **Install** page.
-    5. Your site is published, and its cache is cleared.
-    6. Your ad blocker is off for your website.
+    1. The code is on the page, before `</body>`.
+    2. Your site is published, and its cache is cleared.
+    3. Your ad blocker is off for your website.
+    4. The project ID in the code matches your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page.
+  </Accordion>
+  <Accordion title="Why is the button plain blue, without my design?">
+    This website is not in **Allow your websites**. Add it under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), written exactly as in the browser, then select **Save**.
   </Accordion>
   <Accordion title="Why does it show on some pages and not others?">
     The code has to be on every page. Paste it into your site-wide footer, not into one page.
   </Accordion>
-  <Accordion title="Why does it show on my live site but not on staging or my computer?">
-    Each address is its own website. Add your staging address, or `http://localhost:3000` for your computer, to **Allow your websites**.
-  </Accordion>
-  <Accordion title="Why did it stop showing after I changed my domain?">
-    Add the new address to **Allow your websites**. `https://example.com` and `https://www.example.com` count as two websites.
-
-    On Wix, also add the code again: Wix removes custom code when the domain changes.
-  </Accordion>
   <Accordion title="Why don't my changes show on my website?">
-    They are not saved yet. Open the widget's [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize) page and select **Save** in the **Unsaved changes** bar.
-
-    A widget with changes waiting shows **Unpublished changes** in [**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets).
+    - Select **Save** in the **Unsaved changes** bar on [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize).
+    - Wait a minute, then reload your website. An open page keeps the old look.
   </Accordion>
-</AccordionGroup>
-
-## The Install page
-
-<AccordionGroup>
-  <Accordion title='Why does Install still say "Waiting for the first visit"?'>
-    Open a page that has the code on it, then select **Check now** on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
-  </Accordion>
-  <Accordion title="Where do I find my code again?">
-    In [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), under **Add the code to your site**.
+  <Accordion title='Why does "Powered by DeskHoot" still show after I switched it off?'>
+    It only goes away on the Growth or Scale plan.
   </Accordion>
 </AccordionGroup>
 
 ## Opening the chat
 
 <AccordionGroup>
+  <Accordion title='Why does the chat say "Chat is unavailable"?'>
+    This website is not in **Allow your websites**. Add it under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), then select **Save**.
+  </Accordion>
+  <Accordion title="Why does it work on my live site but not on staging or my computer?">
+    Each address is its own website. Add your staging address, or `http://localhost:3000` for your computer, to **Allow your websites**.
+  </Accordion>
+  <Accordion title="Why did it stop working after I changed my domain?">
+    Add the new address to **Allow your websites**. `https://example.com` and `https://www.example.com` count as two websites.
+
+    On Wix, also add the code again: Wix removes custom code when the domain changes.
+  </Accordion>
+  <Accordion title='Why does the chat say "This support widget is unavailable"?'>
+    The code names a widget that no longer exists. Copy the code again from the **Install** page of the widget you want.
+  </Accordion>
   <Accordion title='Why does the chat say "Support could not connect"?'>
     The chat could not load within 20 seconds. Check that your website is in **Allow your websites** and that nothing on the visitor's network or browser blocks `widget.deskhoot.com`.
 
-    The visitor can still select **Open support** to chat in a separate window.
+    The visitor can still select **Open support** to chat in a new tab.
+  </Accordion>
+  <Accordion title='Why does the chat say "Your chat session expired"?'>
+    The website was removed from **Allow your websites** while the chat was open. Add it back, and the visitor reloads the page.
   </Accordion>
   <Accordion title="Why does the chat open in a separate window?">
     The visitor's browser blocks storage inside embedded chats. They can carry on in the window that opens.
@@ -62,11 +63,35 @@ icon: "lifebuoy"
   </Accordion>
 </AccordionGroup>
 
-## Messages
+## The Install page
+
+<AccordionGroup>
+  <Accordion title='Why does Install still say "Waiting for the first visit"?'>
+    A widget counts as installed when someone opens the chat on an allowed website. Open your website, select the chat button, then select **Check now** on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+  </Accordion>
+  <Accordion title="Where do I find my code again?">
+    In [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), under **Add the code to your site**.
+  </Accordion>
+</AccordionGroup>
+
+## Messages and emails
 
 <AccordionGroup>
   <Accordion title="I sent a test message. Where is it?">
     In [**Conversations**](https://app.deskhoot.com/app/conversations), under **Needs reply** or **Unassigned**. If AutoPilot is on for the widget, look under **AutoPilot**.
+  </Accordion>
+  <Accordion title="Why didn't my customer get an email about my reply?">
+    Check these, in order:
+
+    1. The widget's [**Notification**](https://app.deskhoot.com/app/channels?tab=widgets&page=notification) is not set to **Don't email**.
+    2. The customer has a verified email address. Guests have none.
+    3. They had not seen your reply, and had not written back, 5 minutes after it.
+    4. They have not unsubscribed, and have had fewer than 6 emails today.
+
+    **Recent emails** on the Notification page shows what was sent. See [Notification](/widgets/notification).
+  </Accordion>
+  <Accordion title="Why did my customer get an email for a reply they had already read?">
+    [Read receipts](/widgets/read-receipts) is off for that widget, so DeskHoot cannot tell what they have read.
   </Accordion>
 </AccordionGroup>
 
@@ -79,12 +104,18 @@ icon: "lifebuoy"
   <Accordion title="Why is my signed-in customer still a guest?">
     The signature was refused. The browser console shows the reason; see the [Verify users errors](/sdk/identify#errors).
   </Accordion>
+  <Accordion title="Why does my Content Security Policy block the chat?">
+    Allow `https://widget.deskhoot.com` in your policy. See [Content Security Policy](/sdk/install#content-security-policy).
+  </Accordion>
+  <Accordion title='Why do I get "A DeskHoot client name cannot be reused"?'>
+    Two different widgets are on the same page. Give each its own `data-client` name. See [Attributes](/sdk/install#attributes).
+  </Accordion>
 </AccordionGroup>
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to your website.</Card>
   <Card title="Other platforms" icon="apps" href="/install/other">Squarespace, Framer, Google Tag Manager and more.</Card>
   <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
   <Card title="Install with code" icon="code" href="/sdk/install">For developers: React, attributes and more.</Card>

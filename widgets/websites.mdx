@@ -4,7 +4,7 @@ description: "Choose where your chat is allowed to load"
 icon: "shield-check"
 ---
 
-Your chat only loads on the websites you allow. It starts with the website you set your project up with.
+Your chat only works on the websites you allow. Every widget starts with the website you set your project up with.
 
 <Steps>
   <Step title="Open Install">
@@ -14,21 +14,30 @@ Your chat only loads on the websites you allow. It starts with the website you s
     Under **Allow your websites**, type the address and select **Add**.
   </Step>
   <Step title="Save">
-    Select **Save**.
+    Select **Save**. Nothing changes until you do.
   </Step>
 </Steps>
 
 ## What counts as a website
 
-- A website is the address without a page, such as `https://www.example.com`.
-- `https://example.com`, `https://www.example.com` and `https://shop.example.com` are three websites.
-- A public website needs `https://`.
-- Your own computer works without it, such as `http://localhost:3000`.
-- A widget allows up to 20 websites.
+- A website is the address without a page, such as `https://www.example.com`. Anything after it is dropped.
+- `https://example.com`, `https://www.example.com` and `https://shop.example.com` are three websites. There is no way to allow every subdomain at once.
+- A different port is a different website, such as `https://example.com:8443`.
+- A public website needs `https://`. If you leave it out, it is added for you.
+- `http://` only works for your own computer: `localhost` or `127.0.0.1`. An address on your office network does not.
+- A widget allows up to 20 websites. Two widgets can allow the same one.
+
+## On a website that is not allowed
+
+The chat button still shows, as a plain blue button without your design. When a visitor opens it, the chat says "Chat is unavailable."
 
 ## Remove a website
 
-Select **×** beside it, then **Save**. Chats open on that website end. The conversations stay in your inbox.
+Select **×** beside it, then **Save**.
+
+- Chats open on that website end within seconds. The visitor sees "Your chat session expired."
+- The conversations stay in your inbox.
+- Customers there no longer get [reply emails](/widgets/notification) if the widget has no website left.
 
 ## Related
 
