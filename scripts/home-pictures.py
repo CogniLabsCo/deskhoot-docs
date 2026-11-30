@@ -35,7 +35,9 @@ PAGES = [
     {"url": "/app/channels?project=$P&tab=widgets&page=autopilot", "pieces": {
         "ap-head": {"sels": [".ap-card-head"], "pad": 4, "css": ".ap-form{width:330px!important}"}}},
     {"url": "/app/channels?project=$P&tab=emails", "pieces": {
-        "email-addr": {"sels": [[".ea-row .ea-name", 0], [".ea-row .ea-at", 0]], "pad": 4}}},
+        # The picture never shows the test project's real address: it is swapped for a DeskHoot one first.
+        "email-addr": {"sels": [[".ea-row .ea-name", 0], [".ea-row .ea-at", 0]], "pad": 4,
+                       "js": "() => { const at = document.querySelector('.ea-row .ea-at .ea-mono'); if (at) at.innerHTML = '<span>support</span><em>@help.deskhoot.com</em>'; }"}}},
     {"url": "/app/conversations?project=$P", "click": ["button.conversation-row"], "pieces": {
         "convo-rows": {"sels": [["button.conversation-row", [3, 4]]]},
         "messages": {"sels": [["article.message.th-msg", [0, 1]]], "hide": [".ck-time"], "pad": 4,
