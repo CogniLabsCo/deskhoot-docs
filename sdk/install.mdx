@@ -18,20 +18,20 @@ Paste it before `</body>` on every page.
 
 ## Attributes
 
-<ParamField body="src" type="string" required>
-  Always `https://widget.deskhoot.com/widget/v1.js`. The script only runs when it is served over HTTPS.
+<ParamField body="src" type="string" required post={["https"]}>
+  The address of DeskHoot's script: `https://widget.deskhoot.com/widget/v1.js`.
 </ParamField>
 
-<ParamField body="data-project" type="string" required>
-  Your public project ID. It starts with `prj_` and is shown on your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page. It is safe to publish: it only works on the websites you allow.
+<ParamField body="data-project" type="string" required post={["prefix: prj_"]}>
+  Your public project ID, shown on your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page. It only works on the websites you allow, so it is safe to publish.
 </ParamField>
 
-<ParamField body="data-inbox" type="string">
-  The Install ID of the widget to show, such as `billing`. Lowercase letters, numbers and hyphens, up to 40 characters. Leave it out to show your default widget.
+<ParamField body="data-inbox" type="string" post={["a-z 0-9 -", "len ≤ 40"]}>
+  The Install ID of the widget to show, such as `billing`. Leave it out to show your default widget.
 </ParamField>
 
-<ParamField body="data-client" type="string" default="default">
-  A name for this chat, for pages that load more than one. It starts with a letter and uses up to 64 letters, numbers, `_` or `-`. The chat named `default` is `window.DeskHoot`; reach any other with `DeskHootClients.get(name)`.
+<ParamField body="data-client" type="string" default="default" post={["A-Z a-z 0-9 _ -", "len ≤ 64"]}>
+  A name for this chat, for pages that load more than one. The chat named `default` is `window.DeskHoot`; reach any other with `DeskHootClients.get(name)`.
 </ParamField>
 
 ## React and single-page apps
@@ -52,7 +52,7 @@ useEffect(() => {
 
 ## Call DeskHoot before it loads
 
-The script is `async`, so `DeskHoot` may not exist yet when your code runs. Make it a queue first: each entry is a method name followed by its arguments, and DeskHoot runs up to 100 queued calls, in order, as soon as it loads.
+The script is `async`, so `DeskHoot` may not exist yet when your code runs. Make it a queue first: each entry is a method name followed by its arguments. DeskHoot runs the queued calls, up to 100, in order as soon as it loads.
 
 ```html
 <script>

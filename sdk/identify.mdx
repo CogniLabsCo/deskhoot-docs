@@ -79,83 +79,79 @@ await DeskHoot.reset();                                // after sign-out
 
 ## What you pass
 
-<ParamField body="user" type="string" required>
-  The JSON string you signed, from 2 to 16,384 characters. It must parse to an object with the fields below.
+<ParamField body="user" type="string" required post={["JSON object", "2 ≤ len ≤ 16384"]}>
+  The description of the customer that your server signed, as one JSON string.
 </ParamField>
 
-<ParamField body="hash" type="string" required>
-  HMAC-SHA256 of `user` with your signing key, as 64 hex characters.
+<ParamField body="hash" type="string" required post={["hex", "len = 64"]}>
+  The signature of `user`: HMAC-SHA256 with your signing key.
 </ParamField>
 
 ## Fields in `user`
 
 Leave a field out to keep its current value. Send `null` to clear it.
 
-<ParamField body="id" type="string | number" required>
-  Your own ID for the customer, 1 to 256 characters. A whole number is accepted and stored as text. The same `id` always opens the same customer, so use one that never changes, not an email address.
+<ParamField body="id" type="string | number" required post={["unique", "1 ≤ len ≤ 256"]}>
+  Your own ID for the customer. The same `id` always opens the same customer and their conversation history.
 </ParamField>
 
-<ParamField body="name" type="string">
-  The customer's name, up to 100 characters. Without it they show as "Customer".
+<ParamField body="name" type="string" default="Customer" post={["len ≤ 100"]}>
+  The customer's name, as your team sees it.
 </ParamField>
 
-<ParamField body="email" type="string">
-  The customer's email address. It must be a valid address.
+<ParamField body="email" type="string" post={["email"]}>
+  The customer's email address.
 </ParamField>
 
 <ParamField body="email_verified" type="boolean">
-  `true` if your product has confirmed the customer owns this address.
+  Whether your product has confirmed that the customer owns `email`.
 </ParamField>
 
-<ParamField body="phone" type="string">
-  A phone number, up to 40 characters. Stored as you send it.
+<ParamField body="phone" type="string" post={["len ≤ 40"]}>
+  The customer's phone number.
 </ParamField>
 
-<ParamField body="avatar" type="string">
-  A link to the customer's picture. It must start with `https://` and be at most 2,048 characters.
+<ParamField body="avatar" type="string" post={["https URL", "len ≤ 2048"]}>
+  A link to the customer's picture.
 </ParamField>
 
-<ParamField body="plan" type="string">
-  The plan the customer is on, up to 100 characters, such as `"Pro"`.
+<ParamField body="plan" type="string" post={["len ≤ 100"]}>
+  The plan the customer is on in your product.
 </ParamField>
 
-<ParamField body="billing_id" type="string">
-  The customer's ID in your billing system, up to 256 characters, such as a Stripe customer ID. `stripe_customer_id` is accepted as another name for it.
+<ParamField body="billing_id" type="string" post={["len ≤ 256", "alias: stripe_customer_id"]}>
+  The customer's ID in your billing system.
 </ParamField>
 
 <ParamField body="company" type="object">
   The company the customer belongs to.
 
   <Expandable title="company fields">
-    <ParamField body="id" type="string">
-      Your own ID for the company, up to 256 characters.
+    <ParamField body="id" type="string" post={["len ≤ 256"]}>
+      Your own ID for the company.
     </ParamField>
-    <ParamField body="name" type="string">
-      The company's name, up to 256 characters.
+    <ParamField body="name" type="string" post={["len ≤ 256"]}>
+      The company's name.
     </ParamField>
   </Expandable>
 </ParamField>
 
-<ParamField body="signed_up_at" type="string | number">
-  When the customer joined: an ISO 8601 date such as `"2026-03-14T09:30:00Z"`, or a Unix timestamp in seconds or milliseconds.
+<ParamField body="signed_up_at" type="string | number" post={["ISO 8601", "or Unix time"]}>
+  When the customer joined your product.
 </ParamField>
 
-<ParamField body="locale" type="string">
-  The customer's language as a language tag, such as `"en-GB"`.
+<ParamField body="locale" type="string" post={["language tag", "len ≤ 35"]}>
+  The customer's language, such as `en-GB`.
 </ParamField>
 
-<ParamField body="timezone" type="string">
-  The customer's time zone as an IANA name, such as `"Europe/London"`.
+<ParamField body="timezone" type="string" post={["IANA name", "len ≤ 64"]}>
+  The customer's time zone, such as `Europe/London`.
 </ParamField>
 
 ### Your own fields
 
-Any other field is saved with the customer as an extra detail.
-
-<ParamField body="any_other_name" type="string | number | boolean | object | array">
-  The name uses letters, numbers and `_`, up to 40 characters. The value is at most 1,024 bytes of JSON. A customer holds up to 50 extra fields.
-
-  Fields whose name looks like a credential or card detail (`password`, `secret`, `token`, `apikey`, `card`, `cvv`, `ssn`) are not stored.
+<ParamField body="your_field" type="any JSON" post={["name: A-Z a-z 0-9 _", "name: len ≤ 40", "value ≤ 1024 bytes", "max 50 fields"]}>
+  Any other field is saved with the customer as an extra detail. Fields named like a credential or card detail (`password`, `secret`, `token`, `apikey`, `card`, `cvv`, `ssn`) are not stored.
 </ParamField>
 
 ## What you get back
@@ -166,8 +162,8 @@ Any other field is saved with the customer as an extra detail.
   The customer is signed in.
 </ResponseField>
 
-<ResponseField name="ignored" type="array">
-  Fields DeskHoot dropped, if any. Everything else was saved: one bad optional field never blocks the customer.
+<ResponseField name="ignored" type="{ key, reason }[]" post={["only when fields were dropped"]}>
+  The fields DeskHoot did not save. Everything else was saved: one bad optional field never blocks the customer.
 
   <Expandable title="each item">
     <ResponseField name="key" type="string">
@@ -183,8 +179,8 @@ Any other field is saved with the customer as an extra detail.
 
 `setUser()` rejects with an error whose `code` is one of these. When the page sets `window.DeskHootSettings`, the same code is written to the browser console.
 
-<ResponseField name="invalid_identity" type="error">
-  `user` or `hash` is missing or has the wrong shape. Raised in the browser, before anything is sent.
+<ResponseField name="invalid_identity" type="error" post={["raised in the browser"]}>
+  `user` or `hash` is missing or has the wrong shape. Nothing was sent.
 </ResponseField>
 
 <ResponseField name="invalid_user_hash" type="error">

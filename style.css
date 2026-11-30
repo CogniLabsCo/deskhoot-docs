@@ -37,6 +37,12 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content .dh-shot{border-radius:12px;border:1px solid var(--dh-line);box-shadow:var(--dh-shadow)}
 /* Term tables line up down the page: the first column keeps one width. */
 #content table :is(th,td):first-child{width:11.5rem;white-space:nowrap}
+/* Field tags (type, required, default, limits): each stays in one piece and wraps as a whole.
+   Limits and other extra tags are tinted so they read apart from the type. */
+#content [data-component-part="field-meta"]{display:inline-flex!important;flex-wrap:wrap;gap:6px;vertical-align:middle}
+#content [data-component-part="field-meta"]>div{display:inline-flex!important;align-items:center;margin-right:0!important;white-space:nowrap}
+#content [data-component-part="field-meta-post"],#content [data-component-part="field-meta-pre"]{background:var(--dh-blue-soft)!important;color:var(--dh-blue)!important;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace)}
+
 /* Every text link is underlined. Cards are links too, but read as cards. */
 #content a:not(.card,.dh-card,.card a,:has(.card),:is(h1,h2,h3,h4,h5,h6) a),#header a{font-weight:600;text-decoration:underline!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px;border-bottom:0!important;transition:opacity .14s ease}
 /* Hover only dims the link a little; nothing about it changes shape. */

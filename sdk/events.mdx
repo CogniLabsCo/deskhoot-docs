@@ -16,8 +16,8 @@ stop(); // stop listening
 
 ## Listening
 
-<ParamField body="event" type="string" required>
-  One of the event names below. Any other name is ignored.
+<ParamField body="event" type="string" required post={["one of 8 names"]}>
+  The event to listen for. Any other name is ignored.
 </ParamField>
 
 <ParamField body="handler" type="function" required>
@@ -30,8 +30,8 @@ stop(); // stop listening
 
 The chat loads the first time it opens, or straight away for a visitor who has chatted before. To get events earlier, call `DeskHoot.ready()`.
 
-<ResponseField name="ready" type="{}">
-  The chat has loaded and is ready for your calls. Happens once.
+<ResponseField name="ready" type="{}" post={["fires once"]}>
+  The chat has loaded and is ready for your calls.
 </ResponseField>
 
 <ResponseField name="open" type="{}">
@@ -46,8 +46,8 @@ The chat loads the first time it opens, or straight away for a visitor who has c
   The number of unread messages changed.
 
   <Expandable title="details">
-    <ResponseField name="count" type="number">
-      Messages the customer has not read yet, from 0 to 9,999.
+    <ResponseField name="count" type="number" post={["integer", "0 ≤ value ≤ 9999"]}>
+      Messages the customer has not read yet.
     </ResponseField>
   </Expandable>
 </ResponseField>

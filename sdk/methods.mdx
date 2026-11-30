@@ -8,8 +8,8 @@ Every method is on `window.DeskHoot` once the script has loaded. To call one ear
 
 ## Loading
 
-<ResponseField name="ready()" type="Promise<void>">
-  Loads the chat now, without opening it. Resolves when the chat is ready, and rejects if it cannot load within 20 seconds. The chat otherwise loads the first time it opens.
+<ResponseField name="ready()" type="Promise<void>" post={["timeout: 20 s"]}>
+  Loads the chat now, without opening it. Resolves when the chat is ready and rejects if it cannot load. Without this call, the chat loads the first time it opens.
 </ResponseField>
 
 <ResponseField name="destroy()" type="void">
@@ -56,11 +56,11 @@ See [Light or dark](/sdk/theme).
   Signs in a customer your server has signed.
 
   <Expandable title="parameters">
-    <ParamField body="identity.user" type="string" required>
-      The JSON string your server signed.
+    <ParamField body="identity.user" type="string" required post={["JSON object", "2 ≤ len ≤ 16384"]}>
+      The description of the customer that your server signed.
     </ParamField>
-    <ParamField body="identity.hash" type="string" required>
-      HMAC-SHA256 of `user` with your signing key, as 64 hex characters.
+    <ParamField body="identity.hash" type="string" required post={["hex", "len = 64"]}>
+      The signature of `user`: HMAC-SHA256 with your signing key.
     </ParamField>
   </Expandable>
 </ResponseField>
