@@ -4,30 +4,82 @@ description: "When the chat doesn't show or doesn't open"
 icon: "lifebuoy"
 ---
 
-## The chat button doesn't show
+## The chat button
 
-- Your website is under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**, written exactly as in the browser. `https://example.com` and `https://www.example.com` are two websites.
-- Your website uses `https://`.
-- The code is on the page, before `</body>`.
-- The project ID in the code matches your **Install** page.
-- Your site is published, and its cache is cleared.
-- Your ad blocker is off for your website.
+<AccordionGroup>
+  <Accordion title="Why doesn't the chat button show on my website?">
+    Check these, in order:
 
-## It shows on some pages only
+    1. Your website is under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**, written exactly as in the browser.
+    2. Your website uses `https://`.
+    3. The code is on the page, before `</body>`.
+    4. The project ID in the code matches your **Install** page.
+    5. Your site is published, and its cache is cleared.
+    6. Your ad blocker is off for your website.
+  </Accordion>
+  <Accordion title="Why does it show on some pages and not others?">
+    The code has to be on every page. Paste it into your site-wide footer, not into one page.
+  </Accordion>
+  <Accordion title="Why does it show on my live site but not on staging or my computer?">
+    Each address is its own website. Add your staging address, or `http://localhost:3000` for your computer, to **Allow your websites**.
+  </Accordion>
+  <Accordion title="Why did it stop showing after I changed my domain?">
+    Add the new address to **Allow your websites**. `https://example.com` and `https://www.example.com` count as two websites.
 
-The code has to be on every page. Paste it into your site-wide footer, not into one page.
+    On Wix, also add the code again: Wix removes custom code when the domain changes.
+  </Accordion>
+  <Accordion title="Why don't my changes show on my website?">
+    They are not saved yet. Open the widget's [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize) page and select **Save** in the **Unsaved changes** bar.
 
-## Install still says "Waiting for the first visit"
+    A widget with changes waiting shows **Unpublished changes** in [**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets).
+  </Accordion>
+</AccordionGroup>
 
-Open a page that has the code on it, then select **Check now** on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+## The Install page
 
-## The chat opens in a separate window
+<AccordionGroup>
+  <Accordion title='Why does Install still say "Waiting for the first visit"?'>
+    Open a page that has the code on it, then select **Check now** on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+  </Accordion>
+  <Accordion title="Where do I find my code again?">
+    In [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), under **Add the code to your site**.
+  </Accordion>
+</AccordionGroup>
 
-The visitor's browser blocks storage inside embedded chats. They can carry on in the window that opens.
+## Opening the chat
 
-## DeskHoot is not defined
+<AccordionGroup>
+  <Accordion title='Why does the chat say "Support could not connect"?'>
+    The chat could not load within 20 seconds. Check that your website is in **Allow your websites** and that nothing on the visitor's network or browser blocks `widget.deskhoot.com`.
 
-Your own code ran before the chat loaded. See [Call DeskHoot before it loads](/sdk/install#call-deskhoot-before-it-loads).
+    The visitor can still select **Open support** to chat in a separate window.
+  </Accordion>
+  <Accordion title="Why does the chat open in a separate window?">
+    The visitor's browser blocks storage inside embedded chats. They can carry on in the window that opens.
+  </Accordion>
+  <Accordion title="Why don't customers see their earlier conversations?">
+    A guest's conversations stay in the browser they used. For history on every device, [verify your signed-in customers](/sdk/identify).
+  </Accordion>
+</AccordionGroup>
+
+## Messages
+
+<AccordionGroup>
+  <Accordion title="I sent a test message. Where is it?">
+    In [**Conversations**](https://app.deskhoot.com/app/conversations), under **Needs reply** or **Unassigned**. If AutoPilot is on for the widget, look under **AutoPilot**.
+  </Accordion>
+</AccordionGroup>
+
+## For developers
+
+<AccordionGroup>
+  <Accordion title="Why is DeskHoot not defined?">
+    Your code ran before the chat loaded. [Queue the call](/sdk/install#call-deskhoot-before-it-loads) and it runs once the chat is ready.
+  </Accordion>
+  <Accordion title="Why is my signed-in customer still a guest?">
+    The signature was refused. The browser console shows the reason; see the [Verify users errors](/sdk/identify#errors).
+  </Accordion>
+</AccordionGroup>
 
 ## Related
 
