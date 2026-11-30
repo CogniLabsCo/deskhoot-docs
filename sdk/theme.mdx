@@ -1,0 +1,32 @@
+---
+title: "Light or dark"
+description: "Match your website's theme"
+icon: "moon"
+---
+
+```js
+DeskHoot.setTheme("dark");
+```
+
+| Value | The chat is |
+| --- | --- |
+| `"light"` | Always light. |
+| `"dark"` | Always dark. |
+| `"system"` | The same as the visitor's device. |
+
+## Follow your own theme switch
+
+```js
+themeSwitch.addEventListener("change", () => {
+  DeskHoot.setTheme(themeSwitch.checked ? "dark" : "light");
+});
+```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Open and close" icon="hand-click" href="/sdk/control">Control the chat from your own code.</Card>
+  <Card title="Events" icon="activity" href="/sdk/events">Run your code when something happens.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
+</CardGroup>

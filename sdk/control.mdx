@@ -1,0 +1,42 @@
+---
+title: "Open and close"
+description: "Control the chat from your own code"
+icon: "hand-click"
+---
+
+```html
+<button onclick="DeskHoot.open()">Chat with us</button>
+```
+
+| Method | What it does |
+| --- | --- |
+| `DeskHoot.open()` | Opens the chat. |
+| `DeskHoot.close()` | Closes the chat. |
+| `DeskHoot.hide()` | Hides the chat button and closes the chat. |
+| `DeskHoot.show()` | Shows the chat button again. |
+
+## Open it when the page loads
+
+```html
+<script>
+  window.DeskHoot = window.DeskHoot || [];
+  DeskHoot.push(["open"]);
+</script>
+```
+
+## Show unread messages on your own button
+
+```js
+DeskHoot.on("unread", ({ count }) => {
+  document.querySelector("#chat-count").textContent = count || "";
+});
+```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Events" icon="activity" href="/sdk/events">Run your code when something happens.</Card>
+  <Card title="Light or dark" icon="moon" href="/sdk/theme">Match your website's theme.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
+</CardGroup>

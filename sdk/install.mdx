@@ -1,0 +1,74 @@
+---
+title: "Install with code"
+description: "Add the chat with one script tag"
+icon: "code"
+---
+
+Paste it before `</body>` on every page.
+
+```html Your install code
+<script
+  async
+  src="https://widget.deskhoot.com/widget/v1.js"
+  data-project="YOUR_PROJECT_ID"
+></script>
+```
+
+| Attribute | Meaning |
+| --- | --- |
+| `data-project` | Your project ID. Required. |
+| `data-inbox` | A widget's Install ID. Leave it out for your default widget. |
+| `data-client` | A name for an extra chat on the same page. Reach it with `DeskHootClients.get(name)`. |
+
+## React and single-page apps
+
+Add it once, in your root component.
+
+```jsx App.jsx
+import { useEffect } from "react";
+
+useEffect(() => {
+  const script = document.createElement("script");
+  script.src = "https://widget.deskhoot.com/widget/v1.js";
+  script.async = true;
+  script.dataset.project = "YOUR_PROJECT_ID";
+  document.body.appendChild(script);
+}, []);
+```
+
+## Call DeskHoot before it loads
+
+The code loads after your page. Queue a call and it runs once the chat is ready.
+
+```html
+<script>
+  window.DeskHoot = window.DeskHoot || [];
+  DeskHoot.push(["open"]);
+</script>
+```
+
+## Allowed websites
+
+The chat only loads on websites you allow. Add each one under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**. For local work, add your own address, such as `http://localhost:3000`.
+
+## A second widget
+
+Every widget has its own code on its **Install** page. A widget that is not your default one carries its Install ID.
+
+```html
+<script
+  async
+  src="https://widget.deskhoot.com/widget/v1.js"
+  data-project="YOUR_PROJECT_ID"
+  data-inbox="billing"
+></script>
+```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Open and close" icon="hand-click" href="/sdk/control">Control the chat from your own code.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team.</Card>
+  <Card title="Events" icon="activity" href="/sdk/events">Run your code when something happens.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
+</CardGroup>

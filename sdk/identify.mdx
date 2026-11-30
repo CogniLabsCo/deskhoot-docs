@@ -1,6 +1,100 @@
 ---
-title: "Identify users"
+title: "Verify users"
+description: "Show signed-in customers to your team"
 icon: "fingerprint"
 ---
 
-<Note>This guide is being written.</Note>
+<Steps>
+  <Step title="Create a signing key">
+    Create one in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Keep it on your server.
+  </Step>
+  <Step title="Sign the customer on your server">
+    <CodeGroup>
+
+    ```js Node.js
+    import { createHmac } from "node:crypto";
+
+    const user = JSON.stringify({
+      id: "42",
+      name: "Maya Chen",
+      email: "maya@example.com",
+      plan: "Pro",
+    });
+    const key = process.env.DESKHOOT_SIGNING_KEY;
+    const hash = createHmac("sha256", key).update(user).digest("hex");
+    ```
+
+    ```python Python
+    import hashlib, hmac, json, os
+
+    user = json.dumps({
+        "id": "42",
+        "name": "Maya Chen",
+        "email": "maya@example.com",
+        "plan": "Pro",
+    })
+    key = os.environ["DESKHOOT_SIGNING_KEY"].encode()
+    hash = hmac.new(key, user.encode(), hashlib.sha256).hexdigest()
+    ```
+
+    ```php PHP
+    $user = json_encode([
+        "id" => "42",
+        "name" => "Maya Chen",
+        "email" => "maya@example.com",
+        "plan" => "Pro",
+    ]);
+    $key = getenv("DESKHOOT_SIGNING_KEY");
+    $hash = hash_hmac("sha256", $user, $key);
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Pass both to the chat">
+    Put them on the page, above your install code. Send `user` exactly as you signed it.
+
+    ```html
+    <script>
+      window.DeskHootSettings = {
+        user: USER_FROM_YOUR_SERVER,
+        hash: HASH_FROM_YOUR_SERVER,
+      };
+    </script>
+    ```
+  </Step>
+</Steps>
+
+## Sign in and out without a page reload
+
+```js
+DeskHoot.setUser({ user, hash }); // after sign-in
+DeskHoot.reset();                 // after sign-out
+```
+
+## Fields
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Your own ID for the customer. Required. |
+| `name` | Their name. |
+| `email` | Their email address. |
+| `email_verified` | `true` if you have confirmed the address. |
+| `phone` | Their phone number. |
+| `avatar` | A link to their picture. |
+| `plan` | The plan they are on. |
+| `billing_id` | Their ID in your billing system. |
+| `company` | An object with an `id` and a `name`. |
+| `signed_up_at` | When they joined. |
+| `locale` | Their language, such as `en-GB`. |
+| `timezone` | Their timezone, such as `Europe/London`. |
+
+Any other field is saved with the customer as an extra detail.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Install with code" icon="code" href="/sdk/install">Add the chat with one script tag.</Card>
+  <Card title="Events" icon="activity" href="/sdk/events">Run your code when something happens.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
+  <Card title="Server API" icon="server" href="/api-reference/overview">Create, update and delete customers from your server.</Card>
+</CardGroup>

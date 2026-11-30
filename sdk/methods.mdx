@@ -1,6 +1,32 @@
 ---
 title: "Methods"
+description: "What DeskHoot can do"
 icon: "function"
 ---
 
-<Note>This guide is being written.</Note>
+The methods on `window.DeskHoot`, once the chat has loaded.
+
+| Method | What it does |
+| --- | --- |
+| `ready()` | Loads the chat. Resolves when it is ready. |
+| `open()` | Opens the chat. |
+| `close()` | Closes the chat. |
+| `show()` | Shows the chat button. |
+| `hide()` | Hides the chat button and closes the chat. |
+| `setTheme(theme)` | Sets `"light"`, `"dark"` or `"system"`. |
+| `setUser({ user, hash })` | Signs in a [verified customer](/sdk/identify). |
+| `reset()` | Signs the customer out. |
+| `on(event, handler)` | Listens for an [event](/sdk/events). Returns a function that stops listening. |
+| `off(event, handler)` | Stops listening. |
+| `setMetadata(details)` | Saves details reported by the browser. Your team does not see these; use [Verify users](/sdk/identify) for details they should see. |
+| `getContext()` | Returns the IDs of the current customer and session. |
+| `destroy()` | Removes the chat from the page. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Open and close" icon="hand-click" href="/sdk/control">Control the chat from your own code.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team.</Card>
+  <Card title="Events" icon="activity" href="/sdk/events">Run your code when something happens.</Card>
+  <Card title="Light or dark" icon="moon" href="/sdk/theme">Match your website's theme.</Card>
+</CardGroup>

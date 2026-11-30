@@ -1,6 +1,33 @@
 ---
 title: "Events"
+description: "Run your code when something happens in the chat"
 icon: "activity"
 ---
 
-<Note>This guide is being written.</Note>
+```js
+const stop = DeskHoot.on("unread", ({ count }) => {
+  document.title = count ? `(${count}) New message` : "Acme";
+});
+
+stop(); // stop listening
+```
+
+| Event | When | You get |
+| --- | --- | --- |
+| `ready` | The chat has loaded. | |
+| `open` | The chat opens. | |
+| `close` | The chat closes. | |
+| `unread` | The number of unread messages changes. | `count` |
+| `identityChanged` | A customer is signed in or out. | `identified` |
+| `identityRequired` | The chat needs the signed customer again. | |
+| `identity-error` | A signed customer was refused. | `code` |
+| `error` | Something went wrong. | `code` |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Open and close" icon="hand-click" href="/sdk/control">Control the chat from your own code.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team.</Card>
+  <Card title="Light or dark" icon="moon" href="/sdk/theme">Match your website's theme.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
+</CardGroup>

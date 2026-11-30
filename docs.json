@@ -175,13 +175,25 @@
         "tab": "Developers",
         "groups": [
           {
-            "group": "Widget SDK",
+            "group": "Get started",
             "pages": [
               "sdk/overview",
-              "sdk/methods",
-              "sdk/events",
+              "sdk/install"
+            ]
+          },
+          {
+            "group": "Widget features",
+            "pages": [
+              "sdk/control",
               "sdk/identify",
-              "sdk/details",
+              "sdk/events",
+              "sdk/theme"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "sdk/methods",
               "sdk/errors"
             ]
           },
@@ -281,7 +293,7 @@
     },
     {
       "source": "/guides/customer-context",
-      "destination": "/sdk/details"
+      "destination": "/sdk/identify"
     },
     {
       "source": "/guides/multiple-projects",
@@ -341,7 +353,7 @@
     },
     {
       "source": "/sdk/metadata",
-      "destination": "/sdk/details"
+      "destination": "/sdk/identify"
     },
     {
       "source": "/api-reference/authentication",
@@ -354,6 +366,10 @@
     {
       "source": "/operations/:slug*",
       "destination": "/"
+    },
+    {
+      "source": "/sdk/details",
+      "destination": "/sdk/identify"
     }
   ]
 }
