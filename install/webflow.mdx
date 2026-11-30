@@ -1,6 +1,39 @@
 ---
 title: "Webflow"
+description: "Add DeskHoot to a Webflow site"
 icon: "brand-webflow"
 ---
 
-<Note>This guide is being written.</Note>
+<Steps>
+  <Step title="Copy your code">
+    <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
+
+    ```html Your install code
+    <script
+      async
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
+    ></script>
+    ```
+  </Step>
+  <Step title="Paste it into Footer code">
+    In Webflow, open **Site settings › Custom code**, paste the code into **Footer code** and select **Save**.
+  </Step>
+  <Step title="Publish your site">
+    Select **Publish**. The chat shows on the published site, not in the Designer preview.
+  </Step>
+  <Step title="Check it's live">
+    Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+  </Step>
+</Steps>
+
+Custom code needs a paid Webflow Site or Workspace plan. If you also use your `webflow.io` address, add it under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/install/troubleshooting">When the chat doesn't show.</Card>
+</CardGroup>

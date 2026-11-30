@@ -1,6 +1,39 @@
 ---
 title: "Troubleshooting"
+description: "When the chat doesn't show or doesn't open"
 icon: "lifebuoy"
 ---
 
-<Note>This guide is being written.</Note>
+## The chat button doesn't show
+
+- Your website is under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**, written exactly as in the browser. `https://example.com` and `https://www.example.com` are two websites.
+- Your website uses `https://`.
+- The code is on the page, before `</body>`.
+- The project ID in the code matches your **Install** page.
+- Your site is published, and its cache is cleared.
+- Your ad blocker is off for your website.
+
+## It shows on some pages only
+
+The code has to be on every page. Paste it into your site-wide footer, not into one page.
+
+## Install still says "Waiting for the first visit"
+
+Open a page that has the code on it, then select **Check now** on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+
+## The chat opens in a separate window
+
+The visitor's browser blocks storage inside embedded chats. They can carry on in the window that opens.
+
+## DeskHoot is not defined
+
+Your own code ran before the chat loaded. See [Call DeskHoot before it loads](/sdk/install#call-deskhoot-before-it-loads).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Other platforms" icon="apps" href="/install/other">Squarespace, Framer, Google Tag Manager and more.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Install with code" icon="code" href="/sdk/install">For developers: React, attributes and more.</Card>
+</CardGroup>

@@ -1,6 +1,40 @@
 ---
 title: "WordPress"
+description: "Add DeskHoot to a WordPress site"
 icon: "brand-wordpress"
 ---
 
-<Note>This guide is being written.</Note>
+<Steps>
+  <Step title="Copy your code">
+    <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
+
+    ```html Your install code
+    <script
+      async
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
+    ></script>
+    ```
+  </Step>
+  <Step title="Install WPCode">
+    In WordPress, open **Plugins › Add New**, search for **WPCode**, then select **Install Now** and **Activate**.
+  </Step>
+  <Step title="Paste it into the footer">
+    Open **Code Snippets › Header & Footer**, paste the code into **Footer** and select **Save Changes**.
+  </Step>
+  <Step title="Clear your cache">
+    If you use a caching plugin, clear its cache.
+  </Step>
+  <Step title="Check it's live">
+    Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+  </Step>
+</Steps>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/install/troubleshooting">When the chat doesn't show.</Card>
+</CardGroup>

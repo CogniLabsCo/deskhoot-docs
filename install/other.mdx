@@ -1,6 +1,58 @@
 ---
 title: "Other platforms"
+description: "Add DeskHoot to Squarespace, Framer, Google Tag Manager and more"
 icon: "apps"
 ---
 
-<Note>This guide is being written.</Note>
+<span data-dh-signed-out>Copy your code from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
+
+```html Your install code
+<script
+  async
+  src="https://widget.deskhoot.com/widget/v1.js"
+  data-project="YOUR_PROJECT_ID"
+></script>
+```
+
+## Squarespace
+
+Open **Settings › Developer Tools › Code Injection**, paste the code into **Footer** and select **Save**. On older sites it is under **Settings › Advanced › Code Injection**.
+
+Code Injection needs a Squarespace plan that includes it.
+
+## Framer
+
+Open **Site Settings › General › Custom Code**, paste the code into **End of `<body>` tag**, then save and publish.
+
+Custom code needs a paid Framer plan.
+
+## Google Tag Manager
+
+Create a **Custom HTML** tag with this code, set its trigger to **All Pages**, then **Submit** and publish. Tag Manager removes parts of the usual code, so use this one.
+
+```html Google Tag Manager
+<script>
+  var script = document.createElement("script");
+  script.src = "https://widget.deskhoot.com/widget/v1.js";
+  script.async = true;
+  script.dataset.project = "YOUR_PROJECT_ID";
+  document.body.appendChild(script);
+</script>
+```
+
+## Any other website builder
+
+Look for a setting called custom code, footer code or code injection. Paste the code where it says footer, or before `</body>`, for all pages.
+
+## Check it's live
+
+Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Install with code" icon="code" href="/sdk/install">For developers: React, attributes and more.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/install/troubleshooting">When the chat doesn't show.</Card>
+</CardGroup>

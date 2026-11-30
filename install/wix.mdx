@@ -1,6 +1,41 @@
 ---
 title: "Wix"
+description: "Add DeskHoot to a Wix site"
 icon: "brand-wix"
 ---
 
-<Note>This guide is being written.</Note>
+Your Wix site must be published and connected to a domain.
+
+<Steps>
+  <Step title="Copy your code">
+    <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
+
+    ```html Your install code
+    <script
+      async
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
+    ></script>
+    ```
+  </Step>
+  <Step title="Add custom code">
+    In your Wix dashboard, open **Settings › Custom Code** and select **+ Add Custom Code**.
+  </Step>
+  <Step title="Paste and place it">
+    Paste the code, choose **All pages** and **Body - end**, then select **Apply**.
+  </Step>
+  <Step title="Check it's live">
+    Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+  </Step>
+</Steps>
+
+If you connect a different domain later, Wix removes custom code. Add it again.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/install/troubleshooting">When the chat doesn't show.</Card>
+</CardGroup>

@@ -1,6 +1,39 @@
 ---
 title: "Shopify"
+description: "Add DeskHoot to a Shopify store"
 icon: "shopping-bag"
 ---
 
-<Note>This guide is being written.</Note>
+<Steps>
+  <Step title="Copy your code">
+    <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
+
+    ```html Your install code
+    <script
+      async
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
+    ></script>
+    ```
+  </Step>
+  <Step title="Open your theme's code">
+    In Shopify, open **Online Store › Themes**, select **…** next to your theme, then **Edit code**.
+  </Step>
+  <Step title="Paste it into theme.liquid">
+    Open `layout/theme.liquid`, paste the code just before `</body>` and select **Save**.
+  </Step>
+  <Step title="Check it's live">
+    Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+  </Step>
+</Steps>
+
+If your shop is reached on both `your-store.myshopify.com` and your own domain, add both under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">Add DeskHoot to any website.</Card>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/install/troubleshooting">When the chat doesn't show.</Card>
+</CardGroup>
