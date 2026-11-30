@@ -11,7 +11,7 @@ Your server signs a short description of the customer. DeskHoot checks the signa
     Create one in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Keep it on your server; anyone who has it can sign in as any customer.
   </Step>
   <Step title="Sign the customer on your server">
-    Build one JSON string about the customer, then sign that exact string with HMAC-SHA256 and your key. The result is a 64-character hex string.
+    Build one JSON string about the customer, with any of [the fields you can send](#fields-in-user). Then sign that exact string with HMAC-SHA256 and your key. The result is a 64-character hex string.
 
     <CodeGroup>
 
