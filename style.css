@@ -129,6 +129,9 @@ html.dark .dh-done::before{background:#76c9ac;color:#0d1f18}
 .dh-you-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#2c8065}
 html.dark .dh-you-dot{background:#76c9ac}
 .dh-you-out .dh-you-dot{background:var(--dh-muted)!important;opacity:.6}
+/* When the sign-in line wraps on a phone, the dot stays beside its first line. */
+.dh-you-out{align-items:flex-start}
+.dh-you-out .dh-you-dot{margin-top:.42em}
 .dh-you b{font-weight:600;color:var(--dh-ink)}
 #content .dh-you a{color:var(--dh-blue);font-weight:600}
 .dh-dd{position:relative;display:inline-flex;min-width:0}

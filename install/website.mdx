@@ -1,6 +1,187 @@
 ---
 title: "Installation"
+description: "Add DeskHoot to your website"
 icon: "code"
 ---
 
-<Note>This guide is being written.</Note>
+<Steps>
+  <Step title="Copy your code">
+    <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
+
+    ```html Your install code
+    <script
+      async
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
+    ></script>
+    ```
+
+    <div data-dh-signed-out>
+      <img className="dh-shot block dark:hidden" src="/images/quickstart/install-code-light.png" alt="The Install page with the code and a Copy button" />
+      <img className="dh-shot hidden dark:block" src="/images/quickstart/install-code-dark.png" alt="The Install page with the code and a Copy button" />
+    </div>
+  </Step>
+  <Step title="Paste it into your website">
+    Paste it before `</body>` on every page.
+
+    <div className="dh-platforms">
+      <b>Using a website builder? Open its guide.</b>
+      <div className="dh-chips">
+        <a className="dh-chip" href="/install/wordpress"><Icon icon="brand-wordpress" size={16} />WordPress</a>
+        <a className="dh-chip" href="/install/shopify"><Icon icon="shopping-bag" size={16} />Shopify</a>
+        <a className="dh-chip" href="/install/wix"><Icon icon="brand-wix" size={16} />Wix</a>
+        <a className="dh-chip" href="/install/webflow"><Icon icon="brand-webflow" size={16} />Webflow</a>
+        <a className="dh-chip" href="/install/other"><Icon icon="apps" size={16} />Other platforms</a>
+      </div>
+    </div>
+  </Step>
+  <Step title="Check it's live">
+    Open your website. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
+  </Step>
+</Steps>
+
+## Advanced
+
+<Tabs>
+  <Tab title="Open and close" icon="hand-click">
+    Open the chat from your own button.
+
+    ```html
+    <button onclick="DeskHoot.open()">Chat with us</button>
+    ```
+
+    ```js
+    DeskHoot.open();  // open the chat
+    DeskHoot.close(); // close it
+    DeskHoot.hide();  // hide the chat button
+    DeskHoot.show();  // show it again
+    ```
+
+    [All methods](/sdk/methods)
+  </Tab>
+  <Tab title="Verify users" icon="fingerprint">
+    Show signed-in customers to your team as verified, with their own details.
+
+    Sign the customer on your server with a key from [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity).
+
+    ```js Your server
+    import { createHmac } from "node:crypto";
+
+    const user = JSON.stringify({
+      id: "42",
+      name: "Maya Chen",
+      email: "maya@example.com",
+      plan: "Pro",
+    });
+    const hash = createHmac("sha256", process.env.DESKHOOT_SIGNING_KEY)
+      .update(user)
+      .digest("hex");
+    ```
+
+    Put both on the page, above your install code.
+
+    ```html Your page
+    <script>
+      window.DeskHootSettings = {
+        user: USER_FROM_YOUR_SERVER,
+        hash: HASH_FROM_YOUR_SERVER,
+      };
+    </script>
+    ```
+
+    [Verified customers](/customers/verified)
+  </Tab>
+  <Tab title="Events" icon="activity">
+    Run your own code when something happens in the chat.
+
+    ```js
+    DeskHoot.on("unread", ({ count }) => {
+      document.title = count ? `(${count}) New message` : "Acme";
+    });
+    ```
+
+    The main events: `ready`, `open`, `close`, `unread`, `identityChanged`, `error`.
+
+    [All events](/sdk/events)
+  </Tab>
+  <Tab title="Light or dark" icon="moon">
+    Match the chat to your website's theme.
+
+    ```js
+    DeskHoot.setTheme("dark"); // "light", "dark" or "system"
+    ```
+  </Tab>
+</Tabs>
+
+## More options
+
+<AccordionGroup>
+  <Accordion title="Add another website" icon="world-plus">
+    The chat only loads on websites you allow. Add each one under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**.
+  </Accordion>
+  <Accordion title="Test on your computer" icon="device-laptop">
+    Add your local address, such as `http://localhost:3000`, to **Allow your websites**.
+  </Accordion>
+  <Accordion title="Use a second widget" icon="stack-2">
+    Every widget has its own code on its **Install** page. A widget that is not your default one carries its Install ID.
+
+    ```html
+    <script
+      async
+      src="https://widget.deskhoot.com/widget/v1.js"
+      data-project="YOUR_PROJECT_ID"
+      data-inbox="billing"
+    ></script>
+    ```
+  </Accordion>
+  <Accordion title="React and single-page apps" icon="brand-react">
+    Add it once, in your root component.
+
+    ```jsx App.jsx
+    import { useEffect } from "react";
+
+    useEffect(() => {
+      const script = document.createElement("script");
+      script.src = "https://widget.deskhoot.com/widget/v1.js";
+      script.async = true;
+      script.dataset.project = "YOUR_PROJECT_ID";
+      document.body.appendChild(script);
+    }, []);
+    ```
+  </Accordion>
+  <Accordion title="Call DeskHoot before it loads" icon="hourglass">
+    The code loads after your page. Queue a call and it runs once the chat is ready.
+
+    ```html
+    <script>
+      window.DeskHoot = window.DeskHoot || [];
+      DeskHoot.push(["open"]);
+    </script>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The chat button doesn't show" icon="eye-off">
+    - Your website is in **Allow your websites**, written exactly as in the browser. `https://example.com` and `https://www.example.com` are two websites.
+    - The code is on the page, before `</body>`.
+    - The project ID in the code matches your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page.
+    - Your ad blocker is off for your website.
+  </Accordion>
+  <Accordion title="DeskHoot is not defined" icon="bug">
+    Your code ran before the chat loaded. Queue the call, as in **Call DeskHoot before it loads** above.
+  </Accordion>
+</AccordionGroup>
+
+[More in Troubleshooting](/install/troubleshooting)
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customize your widget" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+  <Card title="Verified customers" icon="id" href="/customers/verified">Show signed-in customers to your team.</Card>
+  <Card title="Widget SDK" icon="code" href="/sdk/overview">Every method and event.</Card>
+</CardGroup>
