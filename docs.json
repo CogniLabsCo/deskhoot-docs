@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "willow",
   "name": "DeskHoot",
-  "description": "Help for DeskHoot: add chat to your website, answer customers and let AutoPilot help.",
+  "description": "Guides and API reference for DeskHoot: add chat to your website, answer customers and let AutoPilot help.",
   "colors": {
     "primary": "#1749D3",
     "light": "#8CADFF",
@@ -14,6 +14,16 @@
     "href": "/"
   },
   "favicon": "/favicon.svg",
+  "seo": {
+    "metatags": {
+      "og:site_name": "DeskHoot",
+      "og:image": "https://deskhoot.com/static/images/share/place-docs.png",
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "twitter:card": "summary_large_image",
+      "twitter:image": "https://deskhoot.com/static/images/share/place-docs.png"
+    }
+  },
   "background": {
     "color": {
       "light": "#FFFFFF",

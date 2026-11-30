@@ -95,6 +95,10 @@ How it stays private:
 
 Never extend this to keys or signing secrets: this site's scripts are served by Mintlify, so the app must hand them nothing a reader could be harmed by. The email is the one personal detail it returns, shown only to its owner.
 
+## Share picture
+
+A pasted docs link shows one picture on every page: `seo.metatags` in `docs.json` points at `https://deskhoot.com/static/images/share/place-docs.png`. The picture is made in the website repo (`Website/tools/share_images.py`, `place-docs`) and served by the website, so it changes when the website is deployed.
+
 ## Publish
 
 Connect this repository to a Mintlify site and give it a domain beside the app, such as `docs.deskhoot.com`. Then set `DOCS_URL` to that address for both the Dashboard and the API:
