@@ -72,7 +72,8 @@
               "widgets/routing",
               "widgets/notification",
               "widgets/websites",
-              "widgets/hosted-chat"
+              "widgets/read-receipts",
+              "widgets/manage"
             ]
           },
           {
@@ -285,7 +286,7 @@
     },
     {
       "source": "/guides/hosted-chat",
-      "destination": "/widgets/hosted-chat"
+      "destination": "/install/troubleshooting"
     },
     {
       "source": "/guides/verified-users",
@@ -370,6 +371,10 @@
     {
       "source": "/sdk/details",
       "destination": "/sdk/identify"
+    },
+    {
+      "source": "/widgets/hosted-chat",
+      "destination": "/install/troubleshooting"
     }
   ]
 }

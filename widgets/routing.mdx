@@ -1,6 +1,51 @@
 ---
 title: "Routing"
+description: "Choose which inbox gets each new chat"
 icon: "route"
 ---
 
-<Note>This guide is being written.</Note>
+Open [**Channels › Widgets › Routing**](https://app.deskhoot.com/app/channels?tab=widgets&page=routing), pick one of the three, then select **Save**.
+
+<img className="dh-shot block dark:hidden" src="/images/how-it-works/routing-light.png" alt="The Routing page: One inbox, Smart routing and Menu, with a map of where chats go" />
+<img className="dh-shot hidden dark:block" src="/images/how-it-works/routing-dark.png" alt="The Routing page: One inbox, Smart routing and Menu, with a map of where chats go" />
+
+## One inbox
+
+Every chat goes to the same inbox. Choose it under **Send every chat to**.
+
+## Smart routing
+
+AI reads the customer's first message and picks the inbox.
+
+| Setting | What it does |
+| --- | --- |
+| **Ask first when unsure** | When the message is too vague, like "hi", the chat asks one question first. You can change the question. |
+| **Pick from these inboxes** | The inboxes AI may choose from. |
+| **Not sure? Send to** | The inbox for chats AI cannot place. |
+
+AI goes by each inbox's **Description**. Write one on the inbox's page, under [**Inboxes**](https://app.deskhoot.com/app/inboxes).
+
+## Menu
+
+Customers pick an option before they write. Each option has:
+
+| Setting | What it does |
+| --- | --- |
+| **Label** | The words on the option, such as "Billing question". |
+| **Inbox** | Where chats from this option go. |
+| **Auto-reply** | An optional message the customer gets after picking. |
+
+Select **Add option** for up to 8 options. Drag an option to reorder it.
+
+## After routing
+
+The chat lands in the inbox. That inbox's [assignment](/team/inboxes) decides who gets it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customize" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Notification" icon="bell" href="/widgets/notification">Email customers when they miss a reply.</Card>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Members, leaders and assignment.</Card>
+  <Card title="Turn on AutoPilot" icon="send" href="/autopilot/start">Let AI answer first.</Card>
+</CardGroup>

@@ -1,6 +1,32 @@
 ---
 title: "Notification"
+description: "Email customers when they miss a reply"
 icon: "bell"
 ---
 
-<Note>This guide is being written.</Note>
+Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/channels?tab=widgets&page=notification), choose one, then select **Save**.
+
+| Choice | What the customer gets |
+| --- | --- |
+| **Full email conversations** | Your reply in the email. They can answer by email. |
+| **Notifications only** | A short note with a button that opens the chat. |
+| **Don't email** | Nothing. They see new replies when they come back to the chat. |
+
+## When an email is sent
+
+- The customer has a verified email address. Only [verified customers](/sdk/identify) have one.
+- Your reply has stayed unseen for 5 minutes.
+- Several replies go in one email.
+- A customer gets up to 6 emails a day.
+- Every email has an unsubscribe link.
+
+Select **Recent emails** to see what was sent.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customize" icon="palette" href="/widgets/customize">Colours, greeting and where the button sits.</Card>
+  <Card title="Routing" icon="route" href="/widgets/routing">Which inbox gets each new chat.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: show signed-in customers to your team.</Card>
+  <Card title="Read receipts" icon="checks" href="/widgets/read-receipts">Let customers see when you've read a message.</Card>
+</CardGroup>
