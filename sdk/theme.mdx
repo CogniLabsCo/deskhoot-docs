@@ -4,15 +4,27 @@ description: "Match your website's theme"
 icon: "moon"
 ---
 
+The chat uses the theme you chose under [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize). Change it from your own code when your website has its own light and dark switch.
+
 ```js
-DeskHoot.setTheme("dark");
+await DeskHoot.setTheme("dark");
 ```
 
-| Value | The chat is |
-| --- | --- |
-| `"light"` | Always light. |
-| `"dark"` | Always dark. |
-| `"system"` | The same as the visitor's device. |
+## What you pass
+
+<ParamField body="theme" type='"light" | "dark" | "system"' required>
+  - `"light"`: always light.
+  - `"dark"`: always dark.
+  - `"system"`: follows the visitor's device.
+
+  Any other value is rejected with an error.
+</ParamField>
+
+## What you get back
+
+<ResponseField name="theme" type='"light" | "dark" | "system"'>
+  The theme now in use. `setTheme()` returns a promise that resolves with it.
+</ResponseField>
 
 ## Follow your own theme switch
 

@@ -4,11 +4,15 @@ description: "Show signed-in customers to your team"
 icon: "fingerprint"
 ---
 
+Your server signs a short description of the customer. DeskHoot checks the signature, so your team can trust the name, email and plan they see, and the customer gets their own conversation history on every device.
+
 <Steps>
   <Step title="Create a signing key">
-    Create one in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Keep it on your server.
+    Create one in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Keep it on your server; anyone who has it can sign in as any customer.
   </Step>
   <Step title="Sign the customer on your server">
+    Build one JSON string about the customer, then sign that exact string with HMAC-SHA256 and your key. The result is a 64-character hex string.
+
     <CodeGroup>
 
     ```js Node.js
@@ -51,7 +55,7 @@ icon: "fingerprint"
     </CodeGroup>
   </Step>
   <Step title="Pass both to the chat">
-    Put them on the page, above your install code. Send `user` exactly as you signed it.
+    Put them on the page, above your install code. Send `user` as the same string you signed: if a single character differs, the hash no longer matches.
 
     ```html
     <script>
@@ -66,29 +70,138 @@ icon: "fingerprint"
 
 ## Sign in and out without a page reload
 
+In a single-page app, call these when the customer signs in or out of your product.
+
 ```js
-DeskHoot.setUser({ user, hash }); // after sign-in
-DeskHoot.reset();                 // after sign-out
+const result = await DeskHoot.setUser({ user, hash }); // after sign-in
+await DeskHoot.reset();                                // after sign-out
 ```
 
-## Fields
+## What you pass
 
-| Field | Meaning |
-| --- | --- |
-| `id` | Your own ID for the customer. Required. |
-| `name` | Their name. |
-| `email` | Their email address. |
-| `email_verified` | `true` if you have confirmed the address. |
-| `phone` | Their phone number. |
-| `avatar` | A link to their picture. |
-| `plan` | The plan they are on. |
-| `billing_id` | Their ID in your billing system. |
-| `company` | An object with an `id` and a `name`. |
-| `signed_up_at` | When they joined. |
-| `locale` | Their language, such as `en-GB`. |
-| `timezone` | Their timezone, such as `Europe/London`. |
+<ParamField body="user" type="string" required>
+  The JSON string you signed, from 2 to 16,384 characters. It must parse to an object with the fields below.
+</ParamField>
+
+<ParamField body="hash" type="string" required>
+  HMAC-SHA256 of `user` with your signing key, as 64 hex characters.
+</ParamField>
+
+## Fields in `user`
+
+Leave a field out to keep its current value. Send `null` to clear it.
+
+<ParamField body="id" type="string | number" required>
+  Your own ID for the customer, 1 to 256 characters. A whole number is accepted and stored as text. The same `id` always opens the same customer, so use one that never changes, not an email address.
+</ParamField>
+
+<ParamField body="name" type="string">
+  The customer's name, up to 100 characters. Without it they show as "Customer".
+</ParamField>
+
+<ParamField body="email" type="string">
+  The customer's email address. It must be a valid address.
+</ParamField>
+
+<ParamField body="email_verified" type="boolean">
+  `true` if your product has confirmed the customer owns this address.
+</ParamField>
+
+<ParamField body="phone" type="string">
+  A phone number, up to 40 characters. Stored as you send it.
+</ParamField>
+
+<ParamField body="avatar" type="string">
+  A link to the customer's picture. It must start with `https://` and be at most 2,048 characters.
+</ParamField>
+
+<ParamField body="plan" type="string">
+  The plan the customer is on, up to 100 characters, such as `"Pro"`.
+</ParamField>
+
+<ParamField body="billing_id" type="string">
+  The customer's ID in your billing system, up to 256 characters, such as a Stripe customer ID. `stripe_customer_id` is accepted as another name for it.
+</ParamField>
+
+<ParamField body="company" type="object">
+  The company the customer belongs to.
+
+  <Expandable title="company fields">
+    <ParamField body="id" type="string">
+      Your own ID for the company, up to 256 characters.
+    </ParamField>
+    <ParamField body="name" type="string">
+      The company's name, up to 256 characters.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="signed_up_at" type="string | number">
+  When the customer joined: an ISO 8601 date such as `"2026-03-14T09:30:00Z"`, or a Unix timestamp in seconds or milliseconds.
+</ParamField>
+
+<ParamField body="locale" type="string">
+  The customer's language as a language tag, such as `"en-GB"`.
+</ParamField>
+
+<ParamField body="timezone" type="string">
+  The customer's time zone as an IANA name, such as `"Europe/London"`.
+</ParamField>
+
+### Your own fields
 
 Any other field is saved with the customer as an extra detail.
+
+<ParamField body="any_other_name" type="string | number | boolean | object | array">
+  The name uses letters, numbers and `_`, up to 40 characters. The value is at most 1,024 bytes of JSON. A customer holds up to 50 extra fields.
+
+  Fields whose name looks like a credential or card detail (`password`, `secret`, `token`, `apikey`, `card`, `cvv`, `ssn`) are not stored.
+</ParamField>
+
+## What you get back
+
+`setUser()` resolves with:
+
+<ResponseField name="identified" type="true">
+  The customer is signed in.
+</ResponseField>
+
+<ResponseField name="ignored" type="array">
+  Fields DeskHoot dropped, if any. Everything else was saved: one bad optional field never blocks the customer.
+
+  <Expandable title="each item">
+    <ResponseField name="key" type="string">
+      The field's name, such as `"avatar"` or `"company.name"`.
+    </ResponseField>
+    <ResponseField name="reason" type="string">
+      Why it was dropped, such as `"must be an https URL"`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+`setUser()` rejects with an error whose `code` is one of these. When the page sets `window.DeskHootSettings`, the same code is written to the browser console.
+
+<ResponseField name="invalid_identity" type="error">
+  `user` or `hash` is missing or has the wrong shape. Raised in the browser, before anything is sent.
+</ResponseField>
+
+<ResponseField name="invalid_user_hash" type="error">
+  The hash does not match `user` under any active signing key. Check that you send the exact string you signed and use a key that has not been revoked.
+</ResponseField>
+
+<ResponseField name="invalid_user" type="error">
+  `user` is not a JSON object.
+</ResponseField>
+
+<ResponseField name="invalid_user_id" type="error">
+  `id` is missing, empty or longer than 256 characters.
+</ResponseField>
+
+<ResponseField name="customer_blocked" type="error">
+  This customer is blocked in your project.
+</ResponseField>
 
 ## Related
 

@@ -4,7 +4,7 @@ description: "Add the chat with one script tag"
 icon: "code"
 ---
 
-Paste it before `</body>` on every page.
+One script tag adds the chat to a page. It loads after your page, shows the chat button, and puts `DeskHoot` on `window` for your own code.
 
 ```html Your install code
 <script
@@ -14,15 +14,29 @@ Paste it before `</body>` on every page.
 ></script>
 ```
 
-| Attribute | Meaning |
-| --- | --- |
-| `data-project` | Your project ID. Required. |
-| `data-inbox` | A widget's Install ID. Leave it out for your default widget. |
-| `data-client` | A name for an extra chat on the same page. Reach it with `DeskHootClients.get(name)`. |
+Paste it before `</body>` on every page.
+
+## Attributes
+
+<ParamField body="src" type="string" required>
+  Always `https://widget.deskhoot.com/widget/v1.js`. The script only runs when it is served over HTTPS.
+</ParamField>
+
+<ParamField body="data-project" type="string" required>
+  Your public project ID. It starts with `prj_` and is shown on your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page. It is safe to publish: it only works on the websites you allow.
+</ParamField>
+
+<ParamField body="data-inbox" type="string">
+  The Install ID of the widget to show, such as `billing`. Lowercase letters, numbers and hyphens, up to 40 characters. Leave it out to show your default widget.
+</ParamField>
+
+<ParamField body="data-client" type="string" default="default">
+  A name for this chat, for pages that load more than one. It starts with a letter and uses up to 64 letters, numbers, `_` or `-`. The chat named `default` is `window.DeskHoot`; reach any other with `DeskHootClients.get(name)`.
+</ParamField>
 
 ## React and single-page apps
 
-Add it once, in your root component.
+Add the script once, in your root component. The chat stays in place as your routes change.
 
 ```jsx App.jsx
 import { useEffect } from "react";
@@ -38,22 +52,28 @@ useEffect(() => {
 
 ## Call DeskHoot before it loads
 
-The code loads after your page. Queue a call and it runs once the chat is ready.
+The script is `async`, so `DeskHoot` may not exist yet when your code runs. Make it a queue first: each entry is a method name followed by its arguments, and DeskHoot runs up to 100 queued calls, in order, as soon as it loads.
 
 ```html
 <script>
   window.DeskHoot = window.DeskHoot || [];
   DeskHoot.push(["open"]);
+  DeskHoot.push(["setTheme", "dark"]);
 </script>
 ```
 
 ## Allowed websites
 
-The chat only loads on websites you allow. Add each one under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**. For local work, add your own address, such as `http://localhost:3000`.
+The chat only loads on websites you allow, so nobody can put your chat on their own site. Add each address under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), in **Allow your websites**.
+
+- An address is the scheme and host, such as `https://www.example.com`. `https://example.com` is a different website.
+- Public websites must use `https://`.
+- For local work, add your own address, such as `http://localhost:3000`.
+- A widget allows up to 20 websites.
 
 ## A second widget
 
-Every widget has its own code on its **Install** page. A widget that is not your default one carries its Install ID.
+Every widget has its own code on its **Install** page. A widget that is not your default one carries its Install ID in `data-inbox`.
 
 ```html
 <script

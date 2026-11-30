@@ -4,18 +4,33 @@ description: "Control the chat from your own code"
 icon: "hand-click"
 ---
 
+Open the chat from your own button, close it, or hide the chat button on pages where it gets in the way.
+
 ```html
 <button onclick="DeskHoot.open()">Chat with us</button>
 ```
 
-| Method | What it does |
-| --- | --- |
-| `DeskHoot.open()` | Opens the chat. |
-| `DeskHoot.close()` | Closes the chat. |
-| `DeskHoot.hide()` | Hides the chat button and closes the chat. |
-| `DeskHoot.show()` | Shows the chat button again. |
+## Methods
+
+<ResponseField name="DeskHoot.open()" type="void">
+  Opens the chat and moves focus into it. If the chat button was hidden, closing the chat brings the button back.
+</ResponseField>
+
+<ResponseField name="DeskHoot.close()" type="void">
+  Closes the chat and returns focus to where it was before.
+</ResponseField>
+
+<ResponseField name="DeskHoot.hide()" type="void">
+  Hides the chat button, and closes the chat if it is open. The chat stays loaded, so events keep arriving.
+</ResponseField>
+
+<ResponseField name="DeskHoot.show()" type="void">
+  Shows the chat button again after `hide()`.
+</ResponseField>
 
 ## Open it when the page loads
+
+Queue the call, so it runs as soon as the chat has loaded.
 
 ```html
 <script>
@@ -25,6 +40,8 @@ icon: "hand-click"
 ```
 
 ## Show unread messages on your own button
+
+The `unread` event gives the number of messages the customer has not read yet.
 
 ```js
 DeskHoot.on("unread", ({ count }) => {

@@ -4,6 +4,8 @@ description: "Run your code when something happens in the chat"
 icon: "activity"
 ---
 
+Listen with `DeskHoot.on()`. It returns a function that stops listening.
+
 ```js
 const stop = DeskHoot.on("unread", ({ count }) => {
   document.title = count ? `(${count}) New message` : "Acme";
@@ -12,16 +14,77 @@ const stop = DeskHoot.on("unread", ({ count }) => {
 stop(); // stop listening
 ```
 
-| Event | When | You get |
-| --- | --- | --- |
-| `ready` | The chat has loaded. | |
-| `open` | The chat opens. | |
-| `close` | The chat closes. | |
-| `unread` | The number of unread messages changes. | `count` |
-| `identityChanged` | A customer is signed in or out. | `identified` |
-| `identityRequired` | The chat needs the signed customer again. | |
-| `identity-error` | A signed customer was refused. | `code` |
-| `error` | Something went wrong. | `code` |
+## Listening
+
+<ParamField body="event" type="string" required>
+  One of the event names below. Any other name is ignored.
+</ParamField>
+
+<ParamField body="handler" type="function" required>
+  Called with the event's details each time it happens.
+</ParamField>
+
+`DeskHoot.off(event, handler)` removes a handler you added with the same function.
+
+## Events
+
+The chat loads the first time it opens, or straight away for a visitor who has chatted before. To get events earlier, call `DeskHoot.ready()`.
+
+<ResponseField name="ready" type="{}">
+  The chat has loaded and is ready for your calls. Happens once.
+</ResponseField>
+
+<ResponseField name="open" type="{}">
+  The chat opened, from the chat button or from `DeskHoot.open()`.
+</ResponseField>
+
+<ResponseField name="close" type="{}">
+  The chat closed.
+</ResponseField>
+
+<ResponseField name="unread" type="{ count: number }">
+  The number of unread messages changed.
+
+  <Expandable title="details">
+    <ResponseField name="count" type="number">
+      Messages the customer has not read yet, from 0 to 9,999.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="identityChanged" type="{ identified: boolean }">
+  A customer was signed in or out.
+
+  <Expandable title="details">
+    <ResponseField name="identified" type="boolean">
+      `true` when a [verified customer](/sdk/identify) is signed in, `false` for a guest.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="identityRequired" type="{}">
+  The chat can take a signed customer now, for example after the customer continued in a separate chat window. If your page has one, call `DeskHoot.setUser()`.
+</ResponseField>
+
+<ResponseField name="identity-error" type="{ code: string }">
+  A signed customer was refused.
+
+  <Expandable title="details">
+    <ResponseField name="code" type="string">
+      Why, as one of the [Verify users errors](/sdk/identify#errors).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="{ code: string }">
+  Something went wrong in the chat.
+
+  <Expandable title="details">
+    <ResponseField name="code" type="string">
+      What went wrong. `widget_unavailable` means the chat could not load, for example because this website is not in **Allow your websites** or the connection timed out after 20 seconds.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
 
 ## Related
 

@@ -4,23 +4,134 @@ description: "What DeskHoot can do"
 icon: "function"
 ---
 
-The methods on `window.DeskHoot`, once the chat has loaded.
+Every method is on `window.DeskHoot` once the script has loaded. To call one earlier, [queue it](/sdk/install#call-deskhoot-before-it-loads).
 
-| Method | What it does |
-| --- | --- |
-| `ready()` | Loads the chat. Resolves when it is ready. |
-| `open()` | Opens the chat. |
-| `close()` | Closes the chat. |
-| `show()` | Shows the chat button. |
-| `hide()` | Hides the chat button and closes the chat. |
-| `setTheme(theme)` | Sets `"light"`, `"dark"` or `"system"`. |
-| `setUser({ user, hash })` | Signs in a [verified customer](/sdk/identify). |
-| `reset()` | Signs the customer out. |
-| `on(event, handler)` | Listens for an [event](/sdk/events). Returns a function that stops listening. |
-| `off(event, handler)` | Stops listening. |
-| `setMetadata(details)` | Saves details reported by the browser. Your team does not see these; use [Verify users](/sdk/identify) for details they should see. |
-| `getContext()` | Returns the IDs of the current customer and session. |
-| `destroy()` | Removes the chat from the page. |
+## Loading
+
+<ResponseField name="ready()" type="Promise<void>">
+  Loads the chat now, without opening it. Resolves when the chat is ready, and rejects if it cannot load within 20 seconds. The chat otherwise loads the first time it opens.
+</ResponseField>
+
+<ResponseField name="destroy()" type="void">
+  Removes the chat from the page and stops every listener.
+</ResponseField>
+
+## Showing and hiding
+
+<ResponseField name="open()" type="void">
+  Opens the chat and moves focus into it.
+</ResponseField>
+
+<ResponseField name="close()" type="void">
+  Closes the chat and returns focus to where it was.
+</ResponseField>
+
+<ResponseField name="hide()" type="void">
+  Hides the chat button, and closes the chat if it is open.
+</ResponseField>
+
+<ResponseField name="show()" type="void">
+  Shows the chat button again.
+</ResponseField>
+
+See [Open and close](/sdk/control).
+
+## Theme
+
+<ResponseField name="setTheme(theme)" type='Promise<{ theme }>'>
+  Sets the chat to `"light"`, `"dark"` or `"system"`.
+
+  <Expandable title="parameters">
+    <ParamField body="theme" type='"light" | "dark" | "system"' required>
+      The theme to use. `"system"` follows the visitor's device.
+    </ParamField>
+  </Expandable>
+</ResponseField>
+
+See [Light or dark](/sdk/theme).
+
+## Customers
+
+<ResponseField name="setUser(identity)" type="Promise<{ identified, ignored? }>">
+  Signs in a customer your server has signed.
+
+  <Expandable title="parameters">
+    <ParamField body="identity.user" type="string" required>
+      The JSON string your server signed.
+    </ParamField>
+    <ParamField body="identity.hash" type="string" required>
+      HMAC-SHA256 of `user` with your signing key, as 64 hex characters.
+    </ParamField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="reset()" type="Promise<{ reset: true }>">
+  Signs the customer out and starts a fresh guest. Call it when the customer signs out of your product.
+</ResponseField>
+
+<ResponseField name="getContext()" type="Promise<object>">
+  Returns the IDs of the current customer and conversation session. It holds no messages.
+
+  <Expandable title="what you get back">
+    <ResponseField name="customer_id" type="string">
+      DeskHoot's ID for the current customer.
+    </ResponseField>
+    <ResponseField name="session_id" type="string | null">
+      The current conversation session, or `null` when there is none yet.
+    </ResponseField>
+    <ResponseField name="context_id" type="string">
+      Identifies this customer and session together. Pass it back to `setMetadata()` to make sure you write to the same one.
+    </ResponseField>
+    <ResponseField name="customer_version" type="number">
+      Goes up each time the customer's reported details change.
+    </ResponseField>
+    <ResponseField name="session_version" type="number">
+      Goes up each time the session's reported details change.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="setMetadata(metadata)" type="Promise<object>">
+  Saves details the browser reports about the customer or the current session. Your team does not see these, because a visitor can change anything their browser sends. For details your team should see, use [Verify users](/sdk/identify).
+
+  <Expandable title="parameters">
+    <ParamField body="metadata.customer" type="object">
+      Changes to the customer's details: `set` is an object of fields to save, `remove` is a list of field names to delete.
+    </ParamField>
+    <ParamField body="metadata.session" type="object">
+      The same, for the current session only.
+    </ParamField>
+  </Expandable>
+</ResponseField>
+
+See [Verify users](/sdk/identify).
+
+## Events
+
+<ResponseField name="on(event, handler)" type="() => void">
+  Calls `handler` each time `event` happens. Returns a function that stops listening.
+
+  <Expandable title="parameters">
+    <ParamField body="event" type="string" required>
+      An [event name](/sdk/events#events).
+    </ParamField>
+    <ParamField body="handler" type="function" required>
+      Called with the event's details.
+    </ParamField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="off(event, handler)" type="void">
+  Removes a handler added with `on()`. Pass the same function.
+</ResponseField>
+
+See [Events](/sdk/events).
+
+## More than one chat
+
+<ResponseField name="DeskHootClients.get(name)" type="DeskHoot | undefined">
+  Returns the chat loaded with `data-client="name"`. Each one has all the methods above.
+</ResponseField>
 
 ## Related
 
