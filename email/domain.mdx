@@ -1,6 +1,132 @@
 ---
 title: "Connect your domain"
+description: "Use addresses like support@help.yourcompany.com"
 icon: "world-www"
 ---
 
-<Note>This guide is being written.</Note>
+Connect a domain once, then make as many addresses on it as you need. You add a few records at your DNS provider, and DeskHoot checks them.
+
+<Steps>
+  <Step title="Open Domains">
+    Open [**Settings › Domains**](https://app.deskhoot.com/app/settings?tab=domains) and select **Add domain**.
+  </Step>
+  <Step title="Enter your domain">
+    Leave **Subdomain** as `help` or type your own, type **Your domain**, such as `yourcompany.com`, then select **Connect domain**.
+  </Step>
+  <Step title="Add the DNS records">
+    Add each record shown at your DNS provider. Select a name or value to copy it.
+  </Step>
+  <Step title="Check them">
+    Select **Check now**. When every record is found, the domain shows **Connected**.
+  </Step>
+  <Step title="Make an address">
+    [Add an email](/email/add) and pick **Custom domain**.
+  </Step>
+</Steps>
+
+<Info>
+  Only admins can connect a domain. The same steps open from **Connect a domain first** when you add an email.
+</Info>
+
+## Use a subdomain
+
+A subdomain such as `help.yourcompany.com` keeps your current email working.
+
+<Warning>
+  If you leave **Subdomain** blank, DeskHoot receives email for `yourcompany.com` itself. Its MX record takes over from your current one, so email to every address you already have there, such as `you@yourcompany.com`, arrives in DeskHoot and not in your mailbox.
+</Warning>
+
+## The DNS records
+
+There are usually four. Copy the names and values from the panel, because yours are made for your domain.
+
+| Type | What it does |
+| --- | --- |
+| **MX** on your subdomain | Receives email sent to your addresses. |
+| **TXT** for DKIM | Signs the emails you send, so they are trusted. |
+| **MX** and **TXT** for SPF | Tell other mail services that DeskHoot may send for your domain. |
+
+For an MX record, also type the priority shown under **MX**.
+
+Each record has a mark: a tick when it is found, a dotted ring while DeskHoot waits for it, and a cross when it failed. Under the records, the panel counts them, such as "2 of 4 found".
+
+## How long it takes
+
+A few minutes after you add the records, sometimes a few hours. It depends on your DNS provider.
+
+| When | DeskHoot checks |
+| --- | --- |
+| **The page is open** | The page shows the latest result every few seconds, and turns to **Connected** without a reload. |
+| **The first hour** | Every 3 minutes. |
+| **The first 3 days** | Every hour. |
+| **Up to 30 days** | Once a day. |
+| **After 30 days** | Only when you select **Check now**. |
+
+The times count from when you added the domain. A connected domain is checked again once a day.
+
+## What each status means
+
+| Status | Meaning |
+| --- | --- |
+| **Connected** | Your addresses on this domain receive and send. |
+| **Waiting for DNS** | Not every record is found yet. It shows how many are, such as "2 of 4 records". |
+| **Needs a fix** | A record has a different value, or DeskHoot stopped waiting for one that is still not there. The panel says which one. |
+
+## Before and after it is connected
+
+| | Before | After |
+| --- | --- | --- |
+| **Custom domain** when you add an email | Cannot be picked | Can be picked |
+| **Addresses on the domain** | Cannot be made | Receive and send |
+| **Your free addresses** | Keep working | Keep working |
+
+<Warning>
+  If a connected domain later stops passing its check, it shows **Waiting for DNS** or **Needs a fix**. Email sent to its addresses is not received. Your replies go out from another of your addresses, and if you have no other address, they are not sent until it is fixed.
+</Warning>
+
+## How many domains
+
+Once you have a domain, the Domains page shows how many your project can have, such as "1 of 1 domain". A domain that is still waiting counts too. A domain can be connected to one DeskHoot project only.
+
+## Remove a domain
+
+Open the domain and select **Remove domain**.
+
+| If | Then |
+| --- | --- |
+| **An email uses an address on it** | It cannot be removed. Delete that email, or [move it to a free address](/email/add#change-the-name-or-address), first. |
+| **No email uses it** | It is removed. New emails cannot use addresses on it. |
+
+If that email is your only one, it cannot be deleted, so move it to a free address.
+
+You can delete the DNS records afterwards. Connecting the domain again needs them back.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title='"That domain is already connected to another DeskHoot project"'>
+    A domain can belong to one project. If you can open the other project, remove it there first. If not, contact support or use a different subdomain.
+  </Accordion>
+  <Accordion title='"You&apos;ve already connected that domain"'>
+    It is already in this project. Open it from [**Settings › Domains**](https://app.deskhoot.com/app/settings?tab=domains).
+  </Accordion>
+  <Accordion title="A record is not found">
+    - Check the name. Many DNS providers add your domain to the end by themselves, so type only the part shown.
+    - Wait a few minutes, then select **Check now**.
+  </Accordion>
+  <Accordion title="A record has a different value">
+    Copy the value from the panel again and replace the one at your DNS provider.
+  </Accordion>
+  <Accordion title='"Too many attempts"'>
+    Wait a while, then try again. A project can try to add a domain 20 times an hour and select **Check now** 30 times in 10 minutes.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Add an email address" icon="mail-plus" href="/email/add">Give customers an address to write to.</Card>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">Keep your support address and answer it in DeskHoot.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Notification" icon="bell" href="/widgets/notification#choose-the-address-it-is-sent-from">Choose the address chat reply emails come from.</Card>
+</CardGroup>

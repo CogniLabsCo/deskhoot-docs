@@ -1,0 +1,127 @@
+---
+title: "Email conversations"
+description: "How emails come in and how your replies go out"
+icon: "mail-opened"
+---
+
+An email sent to one of [your addresses](/email/add) becomes a conversation. Your team answers it in the inbox, and the answer goes back as an email.
+
+<Steps>
+  <Step title="A customer emails you" icon="mail">
+    The email arrives at one of your addresses.
+  </Step>
+  <Step title="It becomes a conversation" icon="message">
+    In the inbox that address [routes to](/email/routing). The conversation shows "Customer emailed", with the address.
+  </Step>
+  <Step title="You reply in the inbox" icon="corner-up-left">
+    Write as you would in a chat.
+  </Step>
+  <Step title="Your reply is emailed" icon="send">
+    One minute later, from your address.
+  </Step>
+</Steps>
+
+## New conversation or the same one
+
+| The customer | What happens |
+| --- | --- |
+| **Replies to an earlier email** | It joins the same conversation. |
+| **Replies to a resolved conversation** | It reopens, if it was resolved less than 15 days ago. Change the 15 days under **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings). |
+| **Replies after that** | The conversation is archived by then, so a new one starts in the same inbox. |
+| **Writes a new email** | A new conversation starts, also when the subject is the same as before. |
+| **Is someone else, such as a person in Cc** | A new conversation starts, with them as the customer. |
+
+If [AutoPilot](/autopilot/channels) is on for the address, it answers a new email first.
+
+## Who the customer is
+
+The customer is the address the email is from. Their name is the name on their first email, or the part before the @.
+
+| Sender | In DeskHoot |
+| --- | --- |
+| **Verified** | Joins the customer with the same verified email address, so their chats and emails are one history. |
+| **Not verified** | The message is tagged **via email · sender not verified** and kept apart from verified customers, so one person can show as two customers. |
+
+<Warning>
+  A sender is not verified when their mail service cannot prove the email really came from that address. Check before you share account details.
+</Warning>
+
+People in Cc are not added to the conversation. Your replies go to the customer only.
+
+## What is kept from an email
+
+| Part | What DeskHoot keeps |
+| --- | --- |
+| **Text** | The message as plain text, up to 10,000 characters. Formatting is dropped. |
+| **Quoted history and signatures** | Removed, so you read only the new message. Text a customer writes below the quoted email is removed with it. |
+| **Subject** | Up to 200 characters, without "Re:" or "Fwd:". An empty subject becomes "Your email". |
+| **Attachments** | Up to 5, each up to 10 MB: PNG, JPEG, WebP, PDF or text. |
+
+<Info>
+  When an attachment cannot be added, the message says so and asks for PNG, JPEG, WebP, PDF or text. Attachments show on the message once they are scanned. A file that fails the scan, or arrives when your file storage is full, is left out. An email larger than 40 MB is not accepted and does not show in **Recent emails**.
+</Info>
+
+## How your replies go out
+
+| | Your reply email |
+| --- | --- |
+| **From name** | The name of whoever replied, then "from" and your project's name. |
+| **From address** | The DeskHoot address the email arrived at. With [forwarding](/email/forwarding#choose-the-address-to-forward-to), that is the address you forward to, not the one the customer wrote to. |
+| **Subject** | "Re:" and the customer's subject. |
+| **Signed with** | The name of whoever replied, then your project's name. |
+| **Sent** | One minute after you reply. Replies close together go in one email, up to 20. |
+
+About a minute after you reply, your reply shows <Badge color="blue">Emailing…</Badge> then <Badge color="green">Emailed</Badge> or <Badge color="red">Email failed</Badge>. Point at **Email failed** to see why. Replies from AutoPilot are emailed too, but show no mark.
+
+<Warning>
+  A file you attach to a reply is not sent with the email. The email only names the file, and the customer cannot open it from there. Share files another way, such as a link.
+</Warning>
+
+<Note>
+  [Private notes](/conversations/reply) are never emailed. A reply from AutoPilot is emailed with a line saying it was written by AI.
+</Note>
+
+A conversation that started by email is always answered by email. A widget's [Notification](/widgets/notification) choice does not change that.
+
+## Limits
+
+| Limit | How many |
+| --- | --- |
+| **Emails to one customer** | Up to 40 in 24 hours |
+| **Emails from your project** | A daily total for the whole project |
+| **Emails from one sender** | Up to 30 an hour are added |
+| **Emails to your project** | Up to 300 an hour are added |
+
+<Warning>
+  Past 40 emails to one customer in 24 hours, further replies are not emailed and nothing tells you. Past the project's daily total, the reply shows **Email failed**.
+</Warning>
+
+A customer who [unsubscribed](/widgets/notification#unsubscribing) from your chat reply emails does not get these emails either, and nothing tells you.
+
+## Emails that are not added
+
+DeskHoot leaves these out of your inbox. Each one is listed in **Recent emails** with the reason.
+
+| Reason shown | What it was |
+| --- | --- |
+| **Automatic reply** | An out-of-office message, a newsletter or other automatic email. |
+| **Bounce** | A delivery failure notice. |
+| **Your own email coming back** | One of your own reply emails, sent back to you. |
+| **Too many emails from this sender** | More than 30 in an hour from one sender. |
+| **Too many emails at once** | More than 300 in an hour to your project. |
+| **No message text** | An email with no text of its own and no attachments, once quoted history and the signature are removed. |
+| **Already received** | The same email delivered twice. |
+| **Blocked customer** | An email from a customer you [blocked](/customers/list). |
+
+## Recent emails
+
+Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select **Recent emails** for the last 100 emails in and out of your project, each with what happened to it: added, left out with the reason above, **Sent**, **Sending…** or **Failed** with the reason. Chat reply emails are in the same list. Emails that came in are listed for 30 days. Only admins can open it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Add an email address" icon="mail-plus" href="/email/add">Give customers an address to write to.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">Keep your support address and answer it in DeskHoot.</Card>
+  <Card title="Reply, assign and resolve" icon="message-reply" href="/conversations/reply">Work a conversation in the inbox.</Card>
+</CardGroup>

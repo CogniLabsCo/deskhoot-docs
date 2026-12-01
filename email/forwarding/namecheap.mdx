@@ -1,6 +1,62 @@
 ---
 title: "Namecheap"
+description: "Forward a Namecheap address to DeskHoot"
 icon: "mail-forward"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+Namecheap has two kinds of email. Follow the one you have.
+
+## Private Email
+
+<Steps>
+  <Step title="Open forwarding">
+    In your Private Email webmail, select the gear icon, then **Forwarding**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Select **Add a forwarding address**, paste your DeskHoot address and select **Save**.
+  </Step>
+  <Step title="Switch it on">
+    Turn on the switch beside **Email forwarding**.
+  </Step>
+</Steps>
+
+<Info>
+  Email that Private Email puts in the spam folder is not forwarded. There is an option to keep a copy of each email on the server.
+</Info>
+
+## Free email forwarding on a domain
+
+<Steps>
+  <Step title="Open Advanced DNS">
+    In your Namecheap account, open **Domain List**, select **Manage** beside your domain, then **Advanced DNS**.
+  </Step>
+  <Step title="Choose Email Forwarding">
+    Under **Mail Settings**, choose **Email Forwarding** and select **Save all changes**.
+  </Step>
+  <Step title="Add a forwarder">
+    Open the **Domain** tab. Under **Redirect Email**, select **Add Forwarder**, type `support` as the **Alias** and paste your DeskHoot address under **Forward to**. Select the tick.
+  </Step>
+</Steps>
+
+<Warning>
+  Free forwarding cannot run beside Private Email or another mail service on the same domain, and it keeps no copy. Your domain has to use Namecheap's own DNS. Keep the SPF record Namecheap adds, because forwarding depends on it.
+</Warning>
+
+Allow about an hour after setting it up, and send your test from a different address than the one you forward to.
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

@@ -1,6 +1,53 @@
 ---
 title: "Cloudflare"
+description: "Forward an address with Cloudflare Email Routing"
 icon: "brand-cloudflare"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+Cloudflare Email Routing forwards addresses on a domain that uses Cloudflare's DNS and has no other mail service.
+
+<Steps>
+  <Step title="Turn on Email Routing">
+    In the Cloudflare dashboard, open **Compute › Email Service › Email Routing**, select **Onboard Domain**, choose your domain and select **Done**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Open **Destination Addresses** and add your DeskHoot address.
+  </Step>
+  <Step title="Confirm it">
+    Cloudflare emails your DeskHoot address, with a **Verify email address** link. Open the conversation from Cloudflare in your DeskHoot inbox and copy that link into your browser.
+  </Step>
+  <Step title="Make a rule">
+    Select your domain, open **Routing Rules** and select **Create routing rule**. Set **Email pattern** to `support`, **Action** to **Send to an email** and **Destination** to your DeskHoot address. Select **Save**.
+  </Step>
+</Steps>
+
+<Tip>
+  Cloudflare will not forward until you confirm. The confirmation usually arrives in DeskHoot as a new conversation, in the inbox your address [routes to](/email/routing). See [If your provider asks you to confirm](/email/forwarding#if-your-provider-asks-you-to-confirm).
+</Tip>
+
+| | Cloudflare Email Routing |
+| --- | --- |
+| **Keeps a copy** | No. There is no mailbox. |
+| **Needs** | Your domain on Cloudflare's DNS, with no other provider's MX records. |
+| **Takes** | Usually 5 to 15 minutes for the DNS records, up to 24 hours. |
+
+<Warning>
+  If turning it on reports that other MX records exist, your domain still points at another mail service. Removing those records stops that service's email, so do it only if you mean to move.
+</Warning>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

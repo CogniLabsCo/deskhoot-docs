@@ -1,6 +1,81 @@
 ---
 title: "GoDaddy"
+description: "Forward a GoDaddy address to DeskHoot"
 icon: "mail-forward"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+GoDaddy sells several kinds of email. Follow the one you have.
+
+## Microsoft 365 from GoDaddy
+
+<Warning>
+  Forwarding to outside addresses is off until you allow it. Do the first step once.
+</Warning>
+
+<Steps>
+  <Step title="Allow forwarding">
+    Sign in to the **Email & Office Dashboard**. On the left, open the admin menu, then **Email Forwarding › Forwarding Status**. Turn on the switch under your domain and select **Close**.
+  </Step>
+  <Step title="Open the mailbox">
+    Beside the user, select **Manage**, then **Forwarding**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Paste it under **Forward mail to**.
+  </Step>
+  <Step title="Keep a copy">
+    Tick **Keep a copy of forwarded mail** to keep each email in the mailbox too.
+  </Step>
+  <Step title="Save">
+    Select **Save**.
+  </Step>
+</Steps>
+
+<Info>
+  If saving fails, GoDaddy's advice is to wait an hour and try again.
+</Info>
+
+## A GoDaddy forwarding address
+
+<Steps>
+  <Step title="Open Forwards">
+    Sign in to the **Email & Office Dashboard**. On the left, select **Forwards**.
+  </Step>
+  <Step title="Add a forward">
+    Select **Add Forward**. Type the name of your support address and paste your DeskHoot address as where to forward.
+  </Step>
+  <Step title="Save">
+    Select **Save**.
+  </Step>
+</Steps>
+
+<Info>
+  A forwarding address has no mailbox, so no copy is kept. It is only there if your account already owns GoDaddy's Email Forwarding product.
+</Info>
+
+## Professional Email
+
+| You have | Where |
+| --- | --- |
+| **Professional Email** | In webmail, open **Settings › All Settings… › Mail › Rules › Auto forward**. Turn on **Auto forward**, paste your DeskHoot address and select **Apply changes**. |
+| **Professional Email powered by Titan** | In webmail, open **Settings › Preferences › Forwarding**. Beside **Forward emails out**, select **Add**, paste your DeskHoot address and select **Next**. Titan emails a code to your DeskHoot address. Type it in and select **Start forwarding**. |
+
+<Tip>
+  Titan will not forward until you type the code. The email with the code usually arrives in DeskHoot as a new conversation, in the inbox your address [routes to](/email/routing). See [If your provider asks you to confirm](/email/forwarding#if-your-provider-asks-you-to-confirm).
+</Tip>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

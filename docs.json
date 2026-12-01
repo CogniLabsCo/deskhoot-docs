@@ -80,6 +80,7 @@
             "group": "Email",
             "pages": [
               "email/add",
+              "email/conversations",
               "email/domain",
               "email/forwarding",
               {
@@ -302,11 +303,11 @@
     },
     {
       "source": "/guides/email/sending",
-      "destination": "/email/add"
+      "destination": "/email/domain"
     },
     {
       "source": "/guides/email/receiving",
-      "destination": "/email/add"
+      "destination": "/email/forwarding"
     },
     {
       "source": "/guides/email/subdomain",

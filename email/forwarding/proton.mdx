@@ -1,6 +1,46 @@
 ---
 title: "Proton Mail"
+description: "Forward a Proton Mail address to DeskHoot"
 icon: "mail-forward"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+<Steps>
+  <Step title="Open forwarding">
+    In Proton Mail, open **Settings › All settings › Forward and auto-reply**.
+  </Step>
+  <Step title="Add a rule">
+    Select **Add forwarding rule**. Paste your DeskHoot address under **Forward to** and choose your support address under **Forward from**.
+  </Step>
+  <Step title="Send the confirmation">
+    Select **Next**, then **Send confirmation email**.
+  </Step>
+  <Step title="Accept it">
+    Proton emails an invitation to your DeskHoot address, with an **Accept forwarding** link. Open the conversation from Proton in your DeskHoot inbox and copy that link into your browser.
+  </Step>
+</Steps>
+
+<Tip>
+  Proton will not forward until the invitation is accepted. The confirmation usually arrives in DeskHoot as a new conversation, in the inbox your address [routes to](/email/routing). See [If your provider asks you to confirm](/email/forwarding#if-your-provider-asks-you-to-confirm).
+</Tip>
+
+| | Proton Mail |
+| --- | --- |
+| **Needs** | A paid Proton Mail plan. Forwarding is not on Proton Free. |
+| **Encryption** | Email forwarded to an address outside Proton is no longer end-to-end encrypted. |
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

@@ -1,6 +1,65 @@
 ---
 title: "Microsoft 365"
+description: "Forward a Microsoft 365 address to DeskHoot"
 icon: "brand-windows"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+<Warning>
+  Microsoft 365 blocks forwarding to outside addresses until an admin allows it. Do step 1 first, or your emails bounce with "Your organization does not allow external forwarding".
+</Warning>
+
+## 1. Allow forwarding to outside addresses
+
+An admin does this once, in the Microsoft Defender portal.
+
+<Steps>
+  <Step title="Open the anti-spam policies">
+    Open **Email & collaboration › Policies & rules › Threat policies › Anti-spam**.
+  </Step>
+  <Step title="Make an outbound policy">
+    Select **Create policy › Outbound**, name it, then select **Next**.
+  </Step>
+  <Step title="Add the mailbox">
+    Under **Users**, add your support mailbox, then select **Next**.
+  </Step>
+  <Step title="Allow forwarding">
+    Set **Automatic forwarding rules** to **On - Forwarding is enabled**, select **Next**, then **Create**.
+  </Step>
+</Steps>
+
+## 2. Forward the mailbox
+
+Pick the one that fits your mailbox.
+
+| Mailbox | Where |
+| --- | --- |
+| **A user's mailbox** | Exchange admin center: **Recipients › Mailboxes**, open the mailbox, then **Manage email forwarding**. Turn on **Forward all emails sent to this mailbox**, choose **Forward to an external email address**, paste your DeskHoot address and select **Save**. |
+| **A shared mailbox** | Microsoft 365 admin center: **Teams & groups › Shared mailboxes**, open the mailbox, then **Email forwarding › Edit**. Tick **Forward all emails sent to this mailbox**, paste your DeskHoot address and select **Save**. |
+| **Your own mailbox** | Outlook on the web: **Settings › Mail › Forwarding**. Turn on **Enable forwarding**, paste your DeskHoot address and select **Save**. |
+
+<Info>
+  To keep each email in the mailbox too, tick **Deliver message to both forwarding address and mailbox** in the Exchange admin center, or **Keep a copy of forwarded messages** in Outlook.
+</Info>
+
+Only new emails are forwarded. Forwarding stops if the user is deleted or loses their license. A shared mailbox needs no license.
+
+<Tip>
+  Still bouncing? If you already have other outbound policies, make sure none of them turns forwarding off for this mailbox. In the Exchange admin center, also check that **Mail flow › Remote domains › Default** allows automatic forwarding.
+</Tip>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

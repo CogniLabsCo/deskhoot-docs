@@ -1,6 +1,47 @@
 ---
 title: "Fastmail"
+description: "Forward a Fastmail address to DeskHoot"
 icon: "mail-fast"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+<Steps>
+  <Step title="Open your rules">
+    In Fastmail, open **Settings › Filters & Rules** and select **Create rule**.
+  </Step>
+  <Step title="Match every message">
+    Choose **All messages**, then select **Continue**.
+  </Step>
+  <Step title="Send a copy">
+    Select **Send a copy to** and paste your DeskHoot address.
+  </Step>
+  <Step title="Save">
+    Select **Save**.
+  </Step>
+</Steps>
+
+| | Fastmail |
+| --- | --- |
+| **Keeps a copy** | Yes. The rule sends a copy and leaves the original. |
+| **Skips** | Email that Fastmail filtered as spam. |
+| **Needs** | A paid account. A trial account cannot make forwarding rules. |
+
+<Tip>
+  To forward one alias only, open **Settings › My email addresses**, select the alias, then **Show advanced delivery preferences**, and set its delivery target to your DeskHoot address.
+</Tip>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

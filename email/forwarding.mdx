@@ -1,6 +1,125 @@
 ---
 title: "Forward your existing address"
+description: "Keep your support address and answer it in DeskHoot"
 icon: "mail-forward"
 ---
 
-<Note>This guide is being written.</Note>
+Keep the address your customers already know, such as `support@yourcompany.com`. Your email provider sends each email on to a DeskHoot address, and it becomes a conversation.
+
+<Steps>
+  <Step title="Copy your DeskHoot address">
+    Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails), select your address in the list, then select **Copy** beside it.
+  </Step>
+  <Step title="Set up forwarding at your provider">
+    Forward your support address to the address you copied. Pick your provider below.
+  </Step>
+  <Step title="Confirm it, if your provider asks">
+    Some providers email a link or code to your DeskHoot address first. See [If your provider asks you to confirm](#if-your-provider-asks-you-to-confirm).
+  </Step>
+  <Step title="Send a test">
+    Email your support address from another account. It shows in your inbox within a minute or two.
+  </Step>
+</Steps>
+
+## Pick your provider
+
+<CardGroup cols={3}>
+  <Card title="Google Workspace" icon="brand-google" href="/email/forwarding/google-workspace" />
+  <Card title="Gmail" icon="brand-gmail" href="/email/forwarding/gmail" />
+  <Card title="Microsoft 365" icon="brand-windows" href="/email/forwarding/microsoft-365" />
+  <Card title="GoDaddy" icon="mail-forward" href="/email/forwarding/godaddy" />
+  <Card title="Zoho Mail" icon="mail-share" href="/email/forwarding/zoho" />
+  <Card title="Fastmail" icon="mail-fast" href="/email/forwarding/fastmail" />
+  <Card title="Proton Mail" icon="mail-forward" href="/email/forwarding/proton" />
+  <Card title="iCloud Mail" icon="brand-apple" href="/email/forwarding/icloud" />
+  <Card title="Namecheap" icon="mail-forward" href="/email/forwarding/namecheap" />
+  <Card title="Hostinger" icon="mail-forward" href="/email/forwarding/hostinger" />
+  <Card title="Cloudflare" icon="brand-cloudflare" href="/email/forwarding/cloudflare" />
+</CardGroup>
+
+Another provider? Look for "forwarding" in its mail settings and forward to your DeskHoot address. Choose forwarding that keeps the original sender, often called redirect, not forwarding as an attachment.
+
+## Choose the address to forward to
+
+Any address on [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) works, once it no longer shows **Waiting for DNS**. Which one you pick decides what customers see on your replies.
+
+| You forward to | Customers get replies from |
+| --- | --- |
+| **A free address** | The free address, such as `acme-support-k3nc7@reply.deskhoot.com` |
+| **An address on your own domain** | Your own address, such as `support@help.yourcompany.com` |
+
+<Warning>
+  Replies are sent from the DeskHoot address, not from the address you forward. For replies that carry your own domain, [connect your domain](/email/domain) and forward to an address on it.
+</Warning>
+
+## If your provider asks you to confirm
+
+Gmail, Zoho Mail, Proton Mail, Hostinger, Cloudflare and GoDaddy's Professional Email powered by Titan email a link or code to the address you forward to. So does a Google Workspace mailbox you forward from Gmail. That email usually arrives in DeskHoot as a new conversation.
+
+<Steps>
+  <Step title="Find the conversation" icon="inbox">
+    It is from your provider, in the inbox the address [routes to](/email/routing).
+  </Step>
+  <Step title="Use the link or code" icon="link">
+    Links in a message are plain text. Copy the link into your browser, or copy the code into your provider's settings.
+  </Step>
+  <Step title="Resolve it" icon="check">
+    Resolve the conversation once forwarding is confirmed.
+  </Step>
+</Steps>
+
+<Warning>
+  DeskHoot leaves out automatic emails, and some confirmation emails count as automatic. If **Recent emails** lists yours as **Automatic reply**, the message cannot be opened, and sending it again will not help. Recent emails still shows its subject, which is where Gmail puts its code.
+</Warning>
+
+| Nothing in your inbox? | Do this |
+| --- | --- |
+| **Recent emails does not list it** | Check that you copied the address exactly, then ask your provider to send it again. |
+| **Recent emails lists it as Automatic reply** | Use the code in the subject if there is one. If there is none, this provider cannot be confirmed from DeskHoot yet. Give customers [an address on your own domain](/email/domain) instead. |
+
+Only admins can open **Recent emails**, on [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails). If [AutoPilot](/autopilot/channels) is on for the address, it may answer the confirmation email. That does no harm.
+
+## How forwarded email behaves
+
+| | What happens |
+| --- | --- |
+| **The customer** | Is the person who wrote the email, not your support address. |
+| **Sender check** | Forwarding can lose the proof of who sent an email. The message is still added, tagged **via email · sender not verified**, and kept apart from a verified customer with the same address. See [Who the customer is](/email/conversations#who-the-customer-is). |
+| **Forwarding that changes the sender** | If your provider sends emails on as coming from your support address, such as a Google Group or a rule that forwards as a new message, DeskHoot sees your support address as the customer and your replies never reach the real one. Use forwarding that keeps the original sender. |
+| **Your own replies** | Are not added again if they are forwarded back to DeskHoot. |
+| **The customer's next reply** | Goes straight to your DeskHoot address, because your reply came from it. |
+
+<Note>
+  Answer only in DeskHoot. A copy your provider keeps in the old mailbox is a backup. If someone answers from there too, the customer gets two answers.
+</Note>
+
+See [Email conversations](/email/conversations) for everything else.
+
+## If emails do not arrive
+
+<AccordionGroup>
+  <Accordion title="Is forwarding switched on at your provider?">
+    Some providers start forwarding only once you confirm the address and switch it on. Open your provider's guide above and check the last step.
+  </Accordion>
+  <Accordion title="Does your provider block forwarding to outside addresses?">
+    Microsoft 365 does until an admin allows it, also when you bought it from GoDaddy. Google Workspace and Zoho admins can turn it off too. See your provider's guide.
+  </Accordion>
+  <Accordion title="Does Recent emails list it with a reason?">
+    Open **Recent emails** on [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails). An email that was left out shows why, such as **Automatic reply**. See [Emails that are not added](/email/conversations#emails-that-are-not-added).
+  </Accordion>
+  <Accordion title="Did your provider mark it as spam?">
+    Most providers do not forward email they put in spam. Check the spam folder of your old mailbox.
+  </Accordion>
+  <Accordion title="Can your provider not forward at all?">
+    Some providers forward only on a paid plan. Give customers a DeskHoot address directly instead: [connect your domain](/email/domain) and [add an address](/email/add) on it.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Add an email address" icon="mail-plus" href="/email/add">Give customers an address to write to.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Use addresses like support@help.yourcompany.com.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

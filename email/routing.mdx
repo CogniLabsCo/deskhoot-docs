@@ -1,6 +1,102 @@
 ---
 title: "Routing"
+description: "Choose which inbox gets each new email"
 icon: "arrows-split-2"
 ---
 
-<Note>This guide is being written.</Note>
+Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select an email to open its **Routing** page. Pick one of the two, then select **Save** in the **Unsaved changes** bar.
+
+<Columns cols={2}>
+  <Card title="One inbox" icon="inbox" href="#one-inbox">
+    Every email goes to the same inbox.
+  </Card>
+  <Card title="Smart routing" icon="sparkles" href="#smart-routing">
+    AI reads the first email and picks the inbox.
+  </Card>
+</Columns>
+
+<Note>
+  Each email has its own routing. A new email starts on **One inbox**, sending to your default inbox. A change applies to new emails: conversations already open stay in their inbox. Only admins can change routing.
+</Note>
+
+## One inbox
+
+Every email goes to the same inbox. Choose it under **Send every email to**. The Emails list shows this as **Direct**.
+
+## Smart routing
+
+AI reads the customer's first email and picks the inbox.
+
+| Setting | What it does |
+| --- | --- |
+| **Pick from these inboxes** | The inboxes AI may choose from. It starts with all your inboxes. Select **Add** to add one. At least one has to stay. |
+| **Not sure? Send to** | The inbox for emails AI cannot place. It can be any inbox, and AI also picks it when nothing else fits. |
+
+<Tip>
+  AI goes by each inbox's **Description**. Write one on the inbox's page, under [**Inboxes**](https://app.deskhoot.com/app/inboxes).
+</Tip>
+
+**What happens to an email**
+
+<Steps>
+  <Step title="It arrives" icon="mail">
+    The conversation starts in the **Not sure? Send to** inbox.
+  </Step>
+  <Step title="AI reads it" icon="sparkles">
+    The subject and the customer's first messages.
+  </Step>
+  <Step title="It moves to the inbox AI picked" icon="inbox">
+    Nobody is assigned until this is done.
+  </Step>
+</Steps>
+
+| If | The conversation |
+| --- | --- |
+| **AI is not sure** | Stays in the **Not sure? Send to** inbox. |
+| **There is only one inbox to choose from** | Stays there too. This is when the **Not sure? Send to** inbox is the only one listed. |
+| **A teammate got there first** | Stays where it is. Smart routing leaves a conversation a teammate replied to or took. |
+
+## How it differs from a widget
+
+| | Widget | Email |
+| --- | --- | --- |
+| **Menu** | Yes | No. An email has no menu to pick from. |
+| **Ask first when unsure** | Yes | No. An email is never asked for more detail. |
+
+See [Routing for a widget](/widgets/routing).
+
+## Replies to earlier emails
+
+| Email | Where it goes |
+| --- | --- |
+| **A reply to an earlier email** | The same conversation, in the inbox it is already in. Routing does not run again. |
+| **A reply to an archived conversation** | A new conversation, starting in the old one's inbox. With Smart routing, AI may then move it. |
+
+See [New conversation or the same one](/email/conversations#new-conversation-or-the-same-one).
+
+## With AutoPilot
+
+Each email has its own **AutoPilot** page, beside **Routing**. It is off to begin with.
+
+- Routing goes first, then AutoPilot answers.
+- When AutoPilot hands off on a Smart routing email, it picks the inbox again from your list.
+- While AutoPilot answers, the conversation waits in its inbox under **AutoPilot**, with nobody assigned. Your team is not notified until it hands off.
+
+See [AutoPilot on your channels](/autopilot/channels).
+
+## After routing
+
+The conversation lands in the inbox. That inbox's [assignment](/team/inboxes) decides who gets it.
+
+<Warning>
+  An inbox that an email sends conversations to cannot be archived or deleted. Change the routing first.
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Add an email address" icon="mail-plus" href="/email/add">Give customers an address to write to.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Members, leaders and assignment.</Card>
+  <Card title="Routing for a widget" icon="route" href="/widgets/routing">Which inbox gets each new chat.</Card>
+</CardGroup>

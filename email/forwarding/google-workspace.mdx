@@ -1,6 +1,59 @@
 ---
 title: "Google Workspace"
+description: "Forward a Google Workspace address to DeskHoot"
 icon: "brand-google"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+There are two ways. An admin can forward any address for the whole organisation, or one person can forward their own mailbox.
+
+## For an admin
+
+<Steps>
+  <Step title="Open Routing">
+    In the Google Admin console, open **Apps › Google Workspace › Gmail › Routing**. Not **Default routing**.
+  </Step>
+  <Step title="Add a rule">
+    Select your top organisational unit. Beside **Email forwarding using recipient address map**, select **Configure** or **Add Another Rule**.
+  </Step>
+  <Step title="Map the address">
+    Name the rule and select **Add**. Type your support address under **Address** and your DeskHoot address under **Map to address**.
+  </Step>
+  <Step title="Choose what it applies to">
+    Under **Messages to affect**, choose **All incoming messages**.
+  </Step>
+  <Step title="Keep a copy">
+    Tick **Also route to original destination** to keep each email in the mailbox too.
+  </Step>
+  <Step title="Save">
+    Select **Save**.
+  </Step>
+</Steps>
+
+<Info>
+  Google says a change can take up to 24 hours, though it is usually quicker.
+</Info>
+
+## For one mailbox
+
+Sign in to Gmail as the support address and follow the [Gmail guide](/email/forwarding/gmail). Gmail asks you to confirm the address.
+
+<Warning>
+  Cannot turn on forwarding in Gmail? An admin has to allow it. In the Admin console, open **Apps › Google Workspace › Gmail › End User Access › Automatic forwarding**, tick **Allow users to automatically forward incoming email**, and choose any email address.
+</Warning>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

@@ -1,6 +1,51 @@
 ---
 title: "Zoho Mail"
+description: "Forward a Zoho Mail address to DeskHoot"
 icon: "mail-share"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+<Steps>
+  <Step title="Open your mail accounts">
+    In Zoho Mail, open **Settings › Mail Accounts** and select your support address.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Under **Forwards**, paste your DeskHoot address.
+  </Step>
+  <Step title="Confirm it">
+    Zoho emails a code to your DeskHoot address. Open it in your DeskHoot inbox, then select the **Verify** icon beside the address in Zoho, type the code and select **Confirm**.
+  </Step>
+  <Step title="Switch it on">
+    Make sure the switch beside the address is on.
+  </Step>
+</Steps>
+
+<Tip>
+  Zoho will not forward until you confirm. The confirmation usually arrives in DeskHoot as a new conversation, in the inbox your address [routes to](/email/routing). See [If your provider asks you to confirm](/email/forwarding#if-your-provider-asks-you-to-confirm).
+</Tip>
+
+| | Zoho Mail |
+| --- | --- |
+| **Keeps a copy** | Yes, unless you tick **Delete original email copy after forwarding**. |
+| **Needs** | A paid Zoho Mail plan. |
+| **Stops by itself** | After ten forwards in a row fail. |
+
+<Warning>
+  No **Forwards** section? A Zoho admin has to allow it. In the Admin Console, open **Mail Settings › Email Policy** and check the policy's access restrictions.
+</Warning>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

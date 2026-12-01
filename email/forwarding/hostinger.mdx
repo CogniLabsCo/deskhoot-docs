@@ -1,6 +1,49 @@
 ---
 title: "Hostinger"
+description: "Forward a Hostinger address to DeskHoot"
 icon: "mail-forward"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+<Steps>
+  <Step title="Open your mailboxes">
+    In hPanel, open **Emails** and select **Mailboxes** beside your domain.
+  </Step>
+  <Step title="Create a forwarder">
+    Select **Forwarders** on the left, then **Create forwarder**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Choose your support mailbox, paste your DeskHoot address as the destination and select **Create**.
+  </Step>
+  <Step title="Confirm it">
+    Hostinger emails a link to your DeskHoot address. Open the conversation from Hostinger in your DeskHoot inbox and copy its link into your browser.
+  </Step>
+</Steps>
+
+<Tip>
+  Hostinger will not forward until you confirm. The confirmation usually arrives in DeskHoot as a new conversation, in the inbox your address [routes to](/email/routing). See [If your provider asks you to confirm](/email/forwarding#if-your-provider-asks-you-to-confirm).
+</Tip>
+
+<Info>
+  Turn on **Save copies of forwarded emails** to keep each email in the mailbox too. With it off, emails are deleted from the mailbox once forwarded.
+</Info>
+
+<Warning>
+  Hostinger warns that forwarded email from some senders, such as banks and payment services, can be blocked on the way. If that happens, Hostinger suggests a webmail filter with **Send copy to** in place of a forwarder.
+</Warning>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

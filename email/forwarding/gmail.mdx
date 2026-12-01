@@ -1,6 +1,53 @@
 ---
 title: "Gmail"
+description: "Forward a Gmail address to DeskHoot"
 icon: "brand-gmail"
 ---
 
-<Note>This guide is being written.</Note>
+<Note>
+  Copy your DeskHoot address from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) first. Not sure which one? See [Choose the address to forward to](/email/forwarding#choose-the-address-to-forward-to).
+</Note>
+
+Do this in Gmail on a computer.
+
+<Steps>
+  <Step title="Open forwarding">
+    In Gmail, open **Settings › See all settings**, then the **Forwarding and POP/IMAP** tab. Some accounts call it **Forwarding**.
+  </Step>
+  <Step title="Add your DeskHoot address">
+    Select **Add a forwarding address**, paste your DeskHoot address, then select **Next**, **Proceed** and **OK**.
+  </Step>
+  <Step title="Confirm it">
+    Gmail emails a confirmation to your DeskHoot address. Open the conversation from Gmail in your DeskHoot inbox and copy its link into your browser.
+  </Step>
+  <Step title="Switch it on">
+    Back in Gmail, reload the page and open the same tab. Select **Forward a copy of incoming mail to**, choose **Keep Gmail's copy in the Inbox**, then select **Save Changes**.
+  </Step>
+</Steps>
+
+<Tip>
+  Gmail will not forward until you confirm. The confirmation usually arrives in DeskHoot as a new conversation, in the inbox your address [routes to](/email/routing). See [If your provider asks you to confirm](/email/forwarding#if-your-provider-asks-you-to-confirm).
+</Tip>
+
+| | Gmail |
+| --- | --- |
+| **Forwards** | Every new email, except spam. |
+| **Keeps a copy** | Yes, with **Keep Gmail's copy in the Inbox**. |
+| **Shows a notice** | In Gmail, for the first week. |
+
+<Warning>
+  If you cannot select **Forward a copy of incoming mail to**, the address is not confirmed yet. Open the link from the confirmation email, then reload Gmail.
+</Warning>
+
+## Check it works
+
+Email your support address from another account. It shows in your DeskHoot inbox within a minute or two. If it does not, see [If emails do not arrive](/email/forwarding#if-emails-do-not-arrive).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Forward your existing address" icon="mail-forward" href="/email/forwarding">How forwarding works, and every provider.</Card>
+  <Card title="Connect your domain" icon="world-www" href="/email/domain">Reply from your own domain.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
+  <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>
