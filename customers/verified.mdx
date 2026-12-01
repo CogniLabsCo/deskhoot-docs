@@ -1,6 +1,92 @@
 ---
 title: "Verified customers"
+description: "Know who you are talking to"
 icon: "id"
 ---
 
-<Note>This guide is being written.</Note>
+A verified customer is one your own website vouches for. When a customer is signed in on your website, your website tells DeskHoot who they are, and signs it so it cannot be faked.
+
+| In a conversation | Who they are |
+| --- | --- |
+| **Verified** | Signed in on your website, or added by your server. Your server signed their details. |
+| **Email** | They wrote to you by email. |
+| **Guest** | Anyone else. |
+
+<Note>
+  On the [Customers](/customers/list) page the same customer is called **Identified**. Someone who only emailed you shows there as a **Guest**.
+</Note>
+
+## Set it up
+
+This needs a developer. They follow [Verify users](/sdk/identify) in the developer docs, with a signing key from you.
+
+<Steps>
+  <Step title="Open User identity">
+    Open [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity).
+  </Step>
+  <Step title="Create a key">
+    Select **Create signing key** and confirm it is you.
+  </Step>
+  <Step title="Copy the secret">
+    Select **Copy secret**. It is shown only once.
+  </Step>
+  <Step title="Give it to your developer">
+    They keep it on your server and use it to sign each customer.
+  </Step>
+</Steps>
+
+<Warning>
+  Keep the signing secret on your server. Never put it in your website's code, where visitors could read it.
+</Warning>
+
+<Info>
+  Only admins can create or revoke signing keys.
+</Info>
+
+## What verified customers get
+
+| | Verified | Guest |
+| --- | --- | --- |
+| **Their conversation history** | On any device or browser | Only in the same browser, for 30 days |
+| **[Reply emails](/widgets/notification) for missed chat replies** | Yes, when your website says their email is verified | No |
+| **[Integration cards](/tools/integrations), lookups and [actions](/tools/actions) that need customer details** | Yes. [Stripe](/tools/stripe) also needs their Stripe customer ID. | No |
+| **Plan, company, phone, sign-up date and local time [beside the conversation](/conversations/reply#the-customer-beside-the-conversation)** | Yes, when your website sends them | No |
+
+Someone who wrote by email always gets your replies by email, but has no integration cards and no details from your website.
+
+## Which details your team can trust
+
+Under **From your website** beside a conversation, details your server signed are marked **Verified**. Details the browser sent without a signature have no mark.
+
+<Warning>
+  An email from a sender who could not be checked is tagged **via email · sender not verified**. Check before you share account details. See [Who the customer is](/email/conversations#who-the-customer-is).
+</Warning>
+
+## Replace or revoke a key
+
+There is no single button to swap a key. Do it in three steps, so nothing breaks in between.
+
+<Steps>
+  <Step title="Create a new key" icon="plus">
+    Several keys can be active at once.
+  </Step>
+  <Step title="Switch your server to it" icon="server">
+    Your developer puts the new secret in place.
+  </Step>
+  <Step title="Revoke the old key" icon="trash">
+    Select **Revoke** beside the older key, then **Revoke key**, and confirm it is you. Each key shows when it was created.
+  </Step>
+</Steps>
+
+<Warning>
+  Revoking a key signs out every customer who was signed in with it. If your server still uses that key, those customers cannot chat as themselves until it uses an active one. Switch first, then revoke.
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: sign each customer on your server.</Card>
+  <Card title="Customers, leads and blocked" icon="address-book" href="/customers/list">The people behind your conversations.</Card>
+  <Card title="Notification" icon="bell" href="/widgets/notification">Email customers when they miss a reply.</Card>
+  <Card title="Integrations" icon="plug" href="/tools/integrations">Connect Stripe, calendars and your own API.</Card>
+</CardGroup>

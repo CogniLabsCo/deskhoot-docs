@@ -1,6 +1,102 @@
 ---
 title: "Security and privacy"
+description: "How DeskHoot keeps your data safe"
 icon: "lock"
 ---
 
-<Note>This guide is being written.</Note>
+This page says what DeskHoot does to protect your account, your customers and their data.
+
+## Signing in
+
+| | How it works |
+| --- | --- |
+| **Ways to sign in** | Email and password, or Google. |
+| **Email check** | A new email-and-password account confirms its email with a code before the first sign-in. |
+| **Passwords** | Stored scrambled, in a way that cannot be turned back into the password. See the [password rules](/account/you#password). |
+| **A sign-in** | Lasts 7 days. |
+| **Your devices** | See and sign out your devices under [Devices](/account/you#devices). |
+
+Changing or resetting your password signs you out everywhere, this browser included. [Changing your email](/account/you#change-your-email) or disconnecting Google signs you out on your other devices.
+
+## Asking for your password again
+
+DeskHoot asks for your password before a sensitive change. If you sign in only with Google, [set a password](/account/you#sign-in-methods) first.
+
+- [Exporting data](/account/data#data-exports)
+- Deleting or restoring a customer's data
+- Creating or revoking [signing keys](/customers/verified) and API keys
+- [Transferring ownership](/team/people#transfer-ownership)
+- Changing your email, or connecting or disconnecting Google
+- [Deleting your account](/account/you#delete-your-account)
+
+## Who can do what
+
+Each person only sees what their role allows. See [Roles and access](/team/roles).
+
+| Role | Kept for them |
+| --- | --- |
+| **Owner** | Changing billing, exports, deleting and restoring customer data, and ownership. |
+| **Admin** | Every conversation, plus People, Inboxes, Channels, AutoPilot, Tools, Customers, Analytics and Settings. |
+| **Leaders and agents** | Only the conversations their role lets them open. See [Who can see a conversation](/team/roles#who-can-see-a-conversation). |
+
+## Secrets and keys
+
+| | How it is kept |
+| --- | --- |
+| **Signing secrets and webhook secrets** | Encrypted, and shown only once. If you lose one, make a new one. |
+| **Keys you paste in for your integrations** | Encrypted, and never shown again. |
+| **API keys** | Only a fingerprint and the first few characters are kept. Shown only once. |
+
+## Files
+
+- Files in conversations are kept in private storage. Opening one needs access to its conversation. Only your widget's logo is public.
+- Every file is scanned for viruses before anyone can open it.
+- In conversations, DeskHoot accepts PNG, JPEG, WebP, PDF and text files, up to 10 MB each. See [Attachments](/conversations/reply#attachments).
+- A file that was uploaded but never sent is removed after about a day.
+
+## Your chat on your website
+
+| | How it is protected |
+| --- | --- |
+| **Where it loads** | Only on the websites you allow. See [Allowed websites](/widgets/websites). |
+| **Signed-in customers** | Once your website signs them in, your server's signature proves who they are, so a visitor cannot pose as one of them. Guests and email senders are not checked this way. See [Verified customers](/customers/verified). |
+| **Guests** | Remembered in their browser for 30 days. |
+| **Blocked customers** | Cannot send messages. See [Blocked](/customers/list#blocked). |
+
+## What DeskHoot keeps about your customers
+
+| Kept | Not kept |
+| --- | --- |
+| Name, email, and your own ID for them | Details your website sends under a name like password, token, card or cvv. They are refused. |
+| Details your website sends | The text of emails that were [left out](/email/conversations#emails-that-are-not-added). |
+| Messages, files, ratings and form answers | |
+
+<Warning>
+  Anything a customer types in a message is kept. Ask customers not to send card numbers or passwords in the chat.
+</Warning>
+
+DeskHoot does not keep your own card details. See [Payments and invoices](/account/billing#payments-and-invoices).
+
+## How long things are kept
+
+| What | How long |
+| --- | --- |
+| **Conversations and customers** | Until you delete them. Nothing is deleted by itself. |
+| **A deleted customer's data** | Access ends at once. The data is erased after 30 days, and can be restored until then. See [Delete customer data](/account/data#delete-customer-data). |
+| **A data export** | 24 hours. |
+| **Emails that came in, in [Recent emails](/email/conversations#recent-emails)** | About 30 days. |
+| **The activity log** | Kept, with who made each change and where it came from. |
+| **Your own account** | Your name, email, photo and sign-in methods are removed as soon as you delete it. Messages you sent stay, shown as from "Deleted user". Earlier activity log entries keep the names they recorded. |
+
+## Limits on attempts
+
+DeskHoot limits how often someone can try to sign in, ask for a code, or use a key. When a limit is reached, it says so and asks you to try again later.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Your account" icon="user-circle" href="/account/you">Your name, sign-in and devices.</Card>
+  <Card title="Data, exports and API keys" icon="key" href="/account/data">Exports, deleted customers and keys.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">Where your chat is allowed to load.</Card>
+</CardGroup>

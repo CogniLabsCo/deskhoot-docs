@@ -1,6 +1,81 @@
 ---
 title: "Customers, leads and blocked"
+description: "The people behind your conversations"
 icon: "address-book"
 ---
 
-<Note>This guide is being written.</Note>
+[**Customers**](https://app.deskhoot.com/app/customers?tab=all) lists everyone who has opened your chat, been signed in by your website, or emailed you. That includes people who have not written yet. Only admins can open it. Your team sees a customer's details beside each [conversation](/conversations/reply#the-customer-beside-the-conversation).
+
+<Columns cols={2}>
+  <Card title="All customers" icon="users" href="#all-customers">
+    Everyone, with search and filters.
+  </Card>
+  <Card title="Leads" icon="user-plus" href="#leads-and-collected-data">
+    Contact details people left in a form.
+  </Card>
+  <Card title="Collected data" icon="list-details" href="#leads-and-collected-data">
+    Answers to your other forms.
+  </Card>
+  <Card title="Blocked" icon="ban" href="#blocked">
+    People who can no longer message you.
+  </Card>
+</Columns>
+
+## All customers
+
+| Control | What it does |
+| --- | --- |
+| The four tiles | Filter the list: **All customers**, **Identified**, **Guests** or **With active conversations**. |
+| **Search name or email** | Finds part of a name or an email. Press `/` to jump to it. |
+| Last active | Any time, the last 24 hours, 7 days or 30 days, or inactive for 30 days or more. |
+| Sort | **Recent activity**, **Newest first** or **Name A–Z**. |
+
+Each row shows the customer, whether they are **Identified** or a **Guest**, and when they were last active. Select **View conversations** to see all their conversations, and open any of them.
+
+## Identified or guest
+
+| | Who they are |
+| --- | --- |
+| **Identified** | Signed in on your website, or added by your server, so DeskHoot knows who they are. See [Verified customers](/customers/verified). |
+| **Guest** | Anyone else. That includes people who only emailed you, who show as **Email** beside a conversation. A chat guest is remembered in their browser for 30 days after their last visit. |
+
+<Info>
+  A guest gets a made-up name, such as "Cedar Ridge 41", until DeskHoot learns their real one. It is marked **Guest**.
+</Info>
+
+DeskHoot joins customers by itself in two cases: a guest who signs in on your website later, and an email from a verified sender with the same verified address. See [Who the customer is](/email/conversations#who-the-customer-is). You cannot merge two customers by hand.
+
+## Leads and collected data
+
+[**Leads**](https://app.deskhoot.com/app/customers?tab=leads) and [**Collected data**](https://app.deskhoot.com/app/customers?tab=data) list what customers filled in on your [forms](/tools/forms#where-the-answers-go). Select a row to open its conversation, or select **Export CSV**. With several forms, pick one or **All forms**. The page shows the newest 200.
+
+## Blocked
+
+[**Blocked**](https://app.deskhoot.com/app/customers?tab=blocked) lists the customers you blocked. It has the same search and filters as All customers.
+
+| To | Do this |
+| --- | --- |
+| **Block someone** | In their conversation, open **Conversation details**. Under **Moderation**, select **Block customer**, enter a reason and select **Save**. Admins only. See [Spam and block](/conversations/manage#spam-and-block). |
+| **Unblock someone** | Select **View conversations** on their row, then **Unblock**. Or select **Unblock customer** in their conversation. |
+
+| While blocked | What happens |
+| --- | --- |
+| **In the chat** | They cannot send messages. A guest who tries sees "Messaging is unavailable for this account." |
+| **By email** | Their emails are turned away, and your replies are not emailed to them. |
+
+<Warning>
+  Blocking a guest only blocks that browser. In another browser they start as a new guest. Blocking works for good only on a customer who is signed in on your website.
+</Warning>
+
+## Delete customer data
+
+Only the project owner can do this. See [Delete customer data](/account/data#delete-customer-data).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Verified customers" icon="id" href="/customers/verified">Know who you are talking to.</Card>
+  <Card title="Forms" icon="forms" href="/tools/forms">Ask for details in the chat.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Data, exports and API keys" icon="key" href="/account/data">Exports, deleted customers and keys.</Card>
+</CardGroup>
