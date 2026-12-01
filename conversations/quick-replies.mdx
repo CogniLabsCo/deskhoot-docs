@@ -1,6 +1,88 @@
 ---
 title: "Quick replies"
+description: "Save the answers you use often"
 icon: "message-bolt"
 ---
 
-<Note>This guide is being written.</Note>
+A quick reply is a saved answer. You insert it into the reply box, change it if you need to, then send.
+
+<Steps>
+  <Step title="Open Quick replies">
+    Open [**Quick replies**](https://app.deskhoot.com/app/replies) and select **New reply**. Admins find it in the [Support view](/team/roles#admin-and-support-views).
+  </Step>
+  <Step title="Write it">
+    Fill in **Title**, **Shortcut** and **Reply**. All three are required.
+  </Step>
+  <Step title="Choose who can use it">
+    Admins pick **Only me** or **The project** under **Available to**. Everyone else's quick replies are **Only me**.
+  </Step>
+  <Step title="Save">
+    Select **Save reply**.
+  </Step>
+</Steps>
+
+## The fields
+
+| Field | What it is | Limit |
+| --- | --- | --- |
+| **Title** | The name you find it by. | 100 characters |
+| **Shortcut** | What you type after `/` to insert it. Letters A to Z, numbers, `_` and `-`. No spaces. | 30 characters |
+| **Reply** | The text. It is called **Question** when the reply asks the customer something. | 10,000 characters |
+| **Ask the customer** | **None**, **Options** or **Slider**. See [Ask the customer](/conversations/reply#ask-the-customer). | |
+| **Available to** | **Only me** or **The project**. Only admins see this field. | |
+
+## Put names in a reply
+
+Select **Customer name** or **Agent name** under **Insert**.
+
+| You insert | It becomes |
+| --- | --- |
+| `{{customer.name}}` | The customer's full name, or "there" when DeskHoot does not know it. |
+| `{{agent.name}}` | Your full name, as on your profile. |
+
+<Warning>
+  Type these exactly as shown, without spaces inside the brackets, or they are sent as they are.
+</Warning>
+
+The names are filled in when you insert the reply, so you see them before you send.
+
+## Who can use and change one
+
+| | Only me | The project |
+| --- | --- | --- |
+| **Who sees it** | You | Everyone on the project |
+| **Who can make, change or delete it** | You | Admins |
+
+Admins cannot see your **Only me** replies. They are deleted if you leave or are removed from the project. Project replies stay.
+
+## Change or delete one
+
+Select **Edit** on the reply. Change it and select **Save reply**, or select **Delete**.
+
+<Warning>
+  **Delete** removes the reply straight away, without asking. It cannot be undone.
+</Warning>
+
+Find a reply with the search box, or show only **Project** or **Only me** replies.
+
+## Insert one
+
+<Columns cols={2}>
+  <Card title="Type /" icon="slash">
+    Type `/` and part of the shortcut or title in the reply box. Up to 5 show, the ones you use most first.
+  </Card>
+  <Card title="Use the button" icon="message-bolt">
+    Select the **Quick reply** button for the whole list.
+  </Card>
+</Columns>
+
+The text lands in the reply box, so you can change it before you send. A quick reply that asks something opens its options or slider, ready to send. It always goes to the customer: if you were writing a private note, the box switches to a reply and keeps your note.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Inbox and queues" icon="inbox" href="/conversations/inbox">Find the conversations that need you.</Card>
+</CardGroup>

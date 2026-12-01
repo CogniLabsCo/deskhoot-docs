@@ -37,6 +37,8 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content .dh-shot{border-radius:12px;border:1px solid var(--dh-line);box-shadow:var(--dh-shadow)}
 /* Term tables line up down the page: the first column keeps one width. */
 #content table :is(th,td):first-child{width:11.5rem;white-space:nowrap}
+/* A table of four or more columns has no room for that: its first column wraps. */
+#content table:has(th:nth-child(4)) :is(th,td):first-child{width:auto;min-width:9rem;white-space:normal}
 /* Field tags (type, required, default, limits): each stays in one piece and wraps as a whole.
    Limits and other extra tags are tinted so they read apart from the type. */
 #content [data-component-part="field-meta"]{display:inline-flex!important;flex-wrap:wrap;gap:6px;vertical-align:middle}

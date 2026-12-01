@@ -1,0 +1,77 @@
+---
+title: "Assignment"
+description: "How an inbox hands out new conversations"
+icon: "arrows-shuffle"
+---
+
+Open [**Inboxes**](https://app.deskhoot.com/app/inboxes), select an inbox, open its **Assignment** page, pick one, then save.
+
+<Columns cols={2}>
+  <Card title="Manual" icon="hand-click">
+    Conversations wait in Unassigned until someone claims them. A new inbox starts here.
+  </Card>
+  <Card title="Auto-assign" icon="arrows-shuffle">
+    The least busy available member gets each new conversation.
+  </Card>
+</Columns>
+
+Each inbox has its own choice, and it works the same for chats and emails. With Auto-assign on, the page shows who is in line for the next conversation, with each person's count out of their limit. Anyone skipped shows why: **Full**, **Offline**, **Away**, or their reason for being away, such as **Lunch**.
+
+## How Auto-assign picks
+
+<Steps>
+  <Step title="It looks for who is ready" icon="users">
+    Members of the inbox who are **Available**, have DeskHoot open, and are under their conversation limit.
+  </Step>
+  <Step title="It picks the least busy" icon="scale">
+    The person with the fewest unresolved conversations. On a tie, the one Auto-assign gave a conversation to longest ago. Someone it has never picked goes first.
+  </Step>
+  <Step title="Admins come last" icon="user-shield">
+    Admins are in every inbox, but get a conversation only when no one else in it is ready with room. Leaders are treated like agents.
+  </Step>
+</Steps>
+
+<Warning>
+  Everyone starts as **Away**. Auto-assign gives no one a conversation until they switch to [**Available**](/conversations/availability).
+</Warning>
+
+## When nobody is ready
+
+The conversation waits in the inbox's Unassigned. In a chat, the customer sees "An agent will connect with you soon." once. That shows in any inbox where nobody takes the chat straight away. Email customers see nothing.
+
+Waiting conversations are handed out, oldest first, as soon as one of these happens:
+
+- Someone becomes **Available**, by hand or when their time away ends, or comes back online.
+- Someone joins the inbox, or their limit is raised.
+- A conversation in the inbox is resolved or marked as spam.
+- Someone leaves the inbox, or hands back their conversations.
+- A conversation is moved here.
+- You switch the inbox to **Auto-assign**.
+
+## What Auto-assign waits for
+
+| While | The conversation |
+| --- | --- |
+| **Smart routing is choosing the inbox** | Is not assigned yet. See routing for a [widget](/widgets/routing#smart-routing) or an [email](/email/routing#smart-routing). |
+| **AutoPilot is answering** | Has no owner. It is assigned when AutoPilot [hands off](/autopilot/handoff). |
+
+## Limits and status
+
+| | How it counts |
+| --- | --- |
+| **Conversation limit** | Each person's **Active conversation limit**, 10 to begin with. It counts every unresolved conversation they own, in any inbox: Open, Waiting on customer and Snoozed. Change it in [Manage teammates](/team/people#set-a-conversation-limit). |
+| **Available** | The person chose **Available**. See [Away and Available](/conversations/availability). |
+| **Online** | DeskHoot is open and they have used it in the last 15 minutes or so. See [Offline](/conversations/availability#offline). |
+
+<Note>
+  The limit only holds back Auto-assign. People can still claim a conversation, or be given one, past their limit.
+</Note>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Where conversations land, and who answers them.</Card>
+  <Card title="Away and Available" icon="moon" href="/conversations/availability">Choose when new conversations come to you.</Card>
+  <Card title="Manage teammates" icon="users" href="/team/people">Roles, limits and status for each person.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Assign a conversation by hand.</Card>
+</CardGroup>

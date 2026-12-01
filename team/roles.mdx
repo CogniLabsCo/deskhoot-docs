@@ -1,6 +1,101 @@
 ---
-title: "Roles"
+title: "Roles and access"
+description: "What each role can see and do"
 icon: "user-shield"
 ---
 
-<Note>This guide is being written.</Note>
+A person on your project is an **Agent** or an **Admin**. An agent can also be a **Leader** of an inbox, and one admin is the **Owner**.
+
+<Columns cols={2}>
+  <Card title="Agent" icon="headset">
+    Answers conversations in their inboxes.
+  </Card>
+  <Card title="Leader" icon="star">
+    An agent who leads an inbox. Sees its agents' conversations and gets its escalations.
+  </Card>
+  <Card title="Admin" icon="user-shield">
+    Sees every conversation and sets up the project.
+  </Card>
+  <Card title="Owner" icon="crown">
+    The admin who holds billing and the project's most sensitive controls.
+  </Card>
+</Columns>
+
+## Where each role is set
+
+| Role | Set in |
+| --- | --- |
+| **Agent** or **Admin** | [**People › Members**](https://app.deskhoot.com/app/people?tab=members), or when you [invite](/team/invite) someone. |
+| **Leader** | The inbox's [Members page](/team/inboxes#members). It is per inbox, so someone can lead one inbox and be an agent in another. |
+| **Owner** | [Transfer ownership](/team/people#transfer-ownership). There is always exactly one. |
+
+## What each role can do
+
+| | Agent | Leader, in their inbox | Admin |
+| --- | --- | --- | --- |
+| **Answer conversations** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Claim an unassigned conversation** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Escalate a conversation, mention a teammate** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Assign to others** | <Icon icon="x" color="#c2413b" /> | To its agents or themselves, when an agent or nobody owns it | To anyone in the inbox |
+| **Move a conversation** | One they own | Any in the inbox | Any, and pick who gets it |
+| **Claim escalations and mark them handled** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Follow a conversation** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Add someone on the Access List** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Approve an [action](/tools/actions)** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Block a customer, see their earlier conversations** | <Icon icon="x" color="#c2413b" /> | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> |
+| **Make quick replies for the whole project, and new tags** | <Icon icon="x" color="#c2413b" /> | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> |
+| **People, Inboxes, Channels, AutoPilot, Tools, Customers, Analytics, Settings** | <Icon icon="x" color="#c2413b" /> | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> |
+
+Everyone can make their own [quick replies](/conversations/quick-replies) and add existing tags. Mentioning a teammate in a note gives that teammate access to the conversation.
+
+While a conversation is [escalated](/conversations/escalations), only the inbox's leaders and admins can own it. A leader cannot take a conversation that another leader or an admin owns.
+
+## Owner only
+
+Only the **Owner** can change billing and payment details, export data, delete or restore a customer's data, and transfer ownership. Other admins can view Billing.
+
+The owner cannot be made an agent, be removed, or leave the project until they [transfer ownership](/team/people#transfer-ownership).
+
+## Who can see a conversation
+
+Admins see every conversation. For everyone else it depends on who owns it.
+
+| The conversation is | Who can open it |
+| --- | --- |
+| **Unassigned** | Everyone in its inbox. |
+| **Owned by an agent** | That agent, the inbox's leaders, and admins. |
+| **Owned by a leader** | That leader, and admins. |
+| **Owned by an admin** | Admins. |
+| **Escalated, not claimed yet** | The inbox's leaders, and admins. |
+| **Escalated and claimed** | Its owner, and admins. |
+
+Two things change this for one person:
+
+- **A mention or added access.** Someone [mentioned in a note](/conversations/escalations#mention-a-teammate), or added on the [Access List](/conversations/manage#access-list), can open it, even from another inbox. They cannot own it unless they are in its inbox.
+- **Being removed.** Someone a leader or admin took off the Access List cannot open it until they are assigned, mentioned or given access again. Taking yourself off does not lock you out.
+
+After an escalation is marked handled, the leader who claimed it still owns it. See [Handle an escalation](/conversations/escalations#handle-an-escalation).
+
+<Note>
+  Agents in the same inbox do not see each other's conversations. A conversation you cannot open looks the same as one that does not exist.
+</Note>
+
+## Admin and Support views
+
+Admins get a switch at the top of the page.
+
+| View | What is in it |
+| --- | --- |
+| **Admin** | Home, Analytics, People, Inboxes, Channels, AutoPilot, Tools, Customers, Billing and Settings. |
+| **Support** | Home, Inbox, Conversations, Quick replies and Your inboxes. See [Inbox and queues](/conversations/inbox). |
+
+Agents and leaders only have the Support view.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Invite people" icon="user-plus" href="/team/invite">Bring teammates into your project.</Card>
+  <Card title="Manage teammates" icon="users" href="/team/people">Roles, limits and status for each person.</Card>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Where conversations land, and who answers them.</Card>
+  <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
+</CardGroup>

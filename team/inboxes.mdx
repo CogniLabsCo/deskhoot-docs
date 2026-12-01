@@ -1,6 +1,115 @@
 ---
 title: "Inboxes"
+description: "Where conversations land, and who answers them"
 icon: "stack-2"
 ---
 
-<Note>This guide is being written.</Note>
+An inbox is a group of conversations with the people who answer them, such as "Billing help". Your [widgets](/widgets/routing) and [emails](/email/routing) send conversations to inboxes. Your project starts with one, called **Support**.
+
+<Steps>
+  <Step title="Open Inboxes">
+    Open [**Inboxes**](https://app.deskhoot.com/app/inboxes) and select **New inbox**.
+  </Step>
+  <Step title="Name and describe it">
+    Type a **Name**, up to 60 characters, and a **Description**, up to 200.
+  </Step>
+  <Step title="Create it">
+    Select **Create inbox**. Its Members page opens.
+  </Step>
+  <Step title="Add people">
+    Add the people who answer it.
+  </Step>
+</Steps>
+
+<Tip>
+  Write a clear **Description**. Smart routing and AutoPilot read it to pick the right inbox for a conversation.
+</Tip>
+
+<Info>
+  A project can have up to 20 inboxes, archived ones included. After that, **New inbox** is greyed out. Only admins can make or change inboxes.
+</Info>
+
+## An inbox's pages
+
+Select an inbox in the list to open it.
+
+<Columns cols={3}>
+  <Card title="General" icon="settings" href="#general">
+    Name, icon, description, and what sends conversations here.
+  </Card>
+  <Card title="Members" icon="users" href="#members">
+    Who answers it, and who leads it.
+  </Card>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">
+    Who gets each new conversation.
+  </Card>
+</Columns>
+
+## General
+
+| Setting | What it is |
+| --- | --- |
+| **Name** | Shown to your team wherever the inbox appears. |
+| **Icon** | A picture for the inbox. DeskHoot suggests some from the name. |
+| **Description** | What lands here and who it helps. |
+| **Channels** | The widgets and emails that send conversations here. Select one to open its routing. |
+
+Name, icon and description are saved with the **Unsaved changes** bar. **Make default**, **Archive** and **Restore** happen as soon as you select them.
+
+## Members
+
+Type a name or email in the **Add people by name or email** box and pick the person. Select **×** beside someone to take them out. Then select **Save** in the **Unsaved changes** bar.
+
+Only people already on your project show up. [Invite](/team/invite) anyone new first.
+
+| Group | Who they are |
+| --- | --- |
+| **Admins** | Every admin. They have access to all inboxes, and cannot be removed here. |
+| **Leaders** | Get this inbox's escalations and can claim them. They also see its agents' conversations. |
+| **Agents** | Answer its conversations. |
+
+Select the role beside a person to switch them between **Leader** and **Agent**. See [Roles and access](/team/roles).
+
+<Warning>
+  When you remove someone from an inbox, their conversations there that are not resolved go back to Unassigned. With [Auto-assign](/team/assignment) on, they are handed to someone else straight away.
+</Warning>
+
+## The default inbox
+
+One inbox is the default. Select **Make default** on another inbox's General page to change it.
+
+| | Uses the default inbox |
+| --- | --- |
+| **A new widget or email** | Starts out sending conversations to it. |
+| **Inviting someone** | It is ticked for them in the invite panel. |
+
+## Archive or delete
+
+Both are at the bottom of the inbox's General page.
+
+| | Archive | Delete |
+| --- | --- | --- |
+| **Keeps its conversations** | Yes | It has none to keep |
+| **Can be undone** | Yes, with **Restore** | No |
+| **Allowed when** | It is not the default, and no widget or email sends conversations to it | The same, and it has never had a conversation or a chat on your website |
+
+An archived inbox keeps its conversations and members. It cannot be the default, is hidden from Your inboxes, and cannot be picked for routing, invitations or moving a conversation.
+
+If an inbox has had conversations, **Delete** tells you to archive it instead.
+
+<Warning>
+  An inbox that a widget or email sends conversations to cannot be archived or deleted. Change the [widget's routing](/widgets/routing) or the [email's routing](/email/routing) first. For a widget on **Menu**, also check the inbox under **One inbox › Send every chat to**. It still counts.
+</Warning>
+
+## Your inboxes
+
+In the Support view, [**Your inboxes**](https://app.deskhoot.com/app/team) shows each inbox you are in, who leads it, and how many people are available. Select one to see everyone in it with their status. Below them, **Other inboxes** lists the rest. Admins find the page after switching to **Support**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Routing for a widget" icon="route" href="/widgets/routing">Which inbox gets each new chat.</Card>
+  <Card title="Routing for an email" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+</CardGroup>

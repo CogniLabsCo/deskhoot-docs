@@ -1,0 +1,113 @@
+---
+title: "Manage teammates"
+description: "Roles, limits and status for each person"
+icon: "users"
+---
+
+Open [**People › Members**](https://app.deskhoot.com/app/people?tab=members). Only admins can open it.
+
+| Column | What it shows |
+| --- | --- |
+| **Person** | Name and email. |
+| **Role** | **Admin**, **Agent** or **Owner**. |
+| **Inboxes** | The inboxes they answer, or **No inbox**. Admins are in every inbox, and usually show **All inboxes**. |
+| **Workload** | Their active conversations, out of their limit. |
+| **Status** | **Available**, **Away** or **Offline**. See [Away and Available](/conversations/availability). |
+
+Filter by inbox with the pills at the top, or search with `/`.
+
+## Change a role
+
+Select the **Role** of a person and pick **Admin** or **Agent**. See [Roles and access](/team/roles).
+
+| Change | What happens |
+| --- | --- |
+| **Agent to Admin** | They join every inbox and can see every conversation. |
+| **Admin to Agent** | They keep only the inboxes that were picked for them. Conversations they own elsewhere go back to Unassigned, and [invitations](/team/invite#follow-up-on-an-invitation) they sent are revoked. |
+
+<Warning>
+  An admin who showed **All inboxes** becomes an agent in **No inbox**, and gets no conversations. Pick their inboxes straight after.
+</Warning>
+
+The owner's role is fixed. See [Transfer ownership](#transfer-ownership). You cannot change your own role in the list.
+
+## Change their inboxes
+
+Select a person's **Inboxes**, tick the ones they answer, and save.
+
+<Warning>
+  Leaving an inbox sends their open conversations there back to Unassigned. A person in no inbox receives no conversations.
+</Warning>
+
+Admins are in every inbox, so changing an admin's inboxes has no effect.
+
+To make someone a leader of an inbox, use that inbox's [Members page](/team/inboxes#members).
+
+## Set a conversation limit
+
+Select the pencil beside a person to open **Manage teammate**, change **Active conversation limit**, then select **Save changes**.
+
+| | The limit |
+| --- | --- |
+| **What it holds back** | [Auto-assign](/team/assignment). It stops giving them conversations at the limit. |
+| **What it does not** | [Claiming, or a teammate assigning to them](/conversations/manage#assign). They can still claim conversations, or be given them, past the limit. |
+| **Starts at** | 10. It can be 1 to 1,000. |
+| **Counts** | Their unresolved conversations across the whole project, not one inbox. Spam does not count. |
+
+## Set their status
+
+Select a person's **Status**. Pick **Available**, or pick **Off for the day** or **Away** and select **Set away**. See [Set the status of a teammate](/conversations/availability#set-the-status-of-a-teammate).
+
+## Change several people at once
+
+Tick several rows. A bar offers **Inboxes**, **Role**, **Chat limit** and **Remove**, plus a button to add them to an inbox while you filter by one. The owner and you cannot be ticked.
+
+## Remove a teammate
+
+Select the bin beside a person, then **Remove teammate**. Or select the pencil, open **Access controls**, and select **Remove teammate** there.
+
+| What | After removing |
+| --- | --- |
+| **Their access** | Gone. They can no longer open the project. |
+| **Their conversations** | Go back to each inbox's Unassigned. |
+| **Their own [quick replies](/conversations/quick-replies#who-can-use-and-change-one)** | Deleted. |
+| **Invitations they sent** | Revoked. |
+| **Their seat** | Freed. |
+
+The owner cannot be removed. Transfer ownership first.
+
+## Leave a project
+
+Open the account menu and select **Profile**. Select **Projects** in the list on the left, then **Leave** beside the project, and confirm. Leaving does the same as being removed.
+
+An owner has to transfer ownership first, and sees **Transfer** in place of **Leave**.
+
+## Transfer ownership
+
+Only the owner can do this, and only to someone who is already an admin.
+
+<Steps>
+  <Step title="Open the admin">
+    Select the pencil beside them to open **Manage teammate**.
+  </Step>
+  <Step title="Select Make owner">
+    It is under **Access controls**.
+  </Step>
+  <Step title="Confirm it is you">
+    Type your password and select **Confirm identity**. If you sign in with Google, select **Continue with Google**, then start again.
+  </Step>
+  <Step title="Confirm the transfer">
+    Select the button that names the new owner.
+  </Step>
+</Steps>
+
+The new owner takes over billing and the other [owner-only controls](/team/roles#owner-only). You stay an admin.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Invite people" icon="user-plus" href="/team/invite">Bring teammates into your project.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Where conversations land, and who answers them.</Card>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+</CardGroup>

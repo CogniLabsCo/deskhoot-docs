@@ -1,0 +1,178 @@
+---
+title: "Assign, move and resolve"
+description: "Owners, snooze, resolve and spam"
+icon: "arrows-exchange"
+---
+
+Everything here is in the conversation's header, in **Conversation details**, in the [right-click menu](/conversations/inbox#right-click-a-conversation), or a [slash command](/conversations/reply#slash-commands) away.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Open** | Your team owes an answer: the customer wrote, or it was reopened, or it came back from a snooze. |
+| **Waiting on customer** | Your team replied. Nothing is owed. |
+| **Snoozed** | Set to come back later. |
+| **Resolved** | Finished. It can still be reopened for a while. |
+| **Archived** | Past its reopen window. It cannot be reopened. |
+
+A conversation AutoPilot is answering shows **AutoPilot** in place of the status. See [Handing off to a person](/autopilot/handoff).
+
+<Note>
+  The **Open** choice above a list is wider. It also shows conversations that are Waiting on customer and Snoozed.
+</Note>
+
+## Assign
+
+The owner is the person a conversation is assigned to.
+
+| To | Do this |
+| --- | --- |
+| **Take it yourself** | Select **Claim** or **Assign to me** beside **Access List** in the details, or type `/assign-me`. |
+| **Give it to someone else** | Leaders and admins pick a person under **Access List**, or type `/assign`. |
+| **Remove the owner** | Type `/unassign`. |
+
+| Role | Can |
+| --- | --- |
+| **Agent** | Claim an unassigned conversation in their inbox, and unassign themselves. |
+| **Leader** | Give their inbox's conversations to its agents, take them, and unassign agents. |
+| **Admin** | Give a conversation to anyone in its inbox. |
+
+- The owner has to be a member of the conversation's inbox.
+- A leader cannot take a conversation that another leader or an admin owns. Ask an admin.
+- While a conversation is [escalated](/conversations/escalations), only the inbox's leaders and admins can own it.
+- A person's conversation limit only holds back [auto-assign](/team/assignment). You can still give or claim more. The picker shows **At capacity**.
+- Assigning to someone who is Away asks you first.
+
+<Info>
+  When a conversation gets an owner, the customer sees that they joined, by first name.
+</Info>
+
+## Access List
+
+Select the shield at the top of the conversation, **Who has access**, or the **Access List** field in the details. It lists everyone who can open the conversation and why, and who owns it.
+
+| To | Who can |
+| --- | --- |
+| **Give someone access** | The inbox's leaders, and admins. Pick a person under **Give someone access…**, then select **Add**. |
+| **Remove an agent** | The inbox's leaders, and admins. |
+| **Take yourself off** | Anyone who owns it, was mentioned or added, or follows it. Admins cannot be taken off. |
+
+Removing someone unassigns them, drops their mention and stops their follow.
+
+| Who removed them | Afterwards |
+| --- | --- |
+| **A leader or an admin** | They cannot open it again until they are assigned, mentioned or given access again. |
+| **They took themselves off** | They can still open it if their role lets them. |
+
+See [Who can see a conversation](/team/roles#who-can-see-a-conversation).
+
+## Move to another inbox
+
+<Steps>
+  <Step title="Open Move to inbox">
+    Select the **Inbox** field in the details, or type `/transfer`.
+  </Step>
+  <Step title="Pick the inbox">
+    Each one shows how many people are available.
+  </Step>
+  <Step title="Write a note">
+    Say what the next person should know. A note is required, up to 2,000 characters.
+  </Step>
+  <Step title="Move it">
+    Select **Move**. Your note stays in the conversation for the new inbox.
+  </Step>
+</Steps>
+
+| | Moving |
+| --- | --- |
+| **Who can move** | The owner, the inbox's leaders, and admins. |
+| **Who gets it** | Nobody at first. It arrives unassigned. The panel says whether the new inbox's [auto-assign](/team/assignment) picks it up, or it waits in that inbox's Unassigned. |
+
+<Warning>
+  People who are not in the new inbox can lose access, and so can you. DeskHoot shows who before you move, and asks you to tick a box.
+</Warning>
+
+## Snooze
+
+Select **Snooze** and pick when it comes back.
+
+| Choice | Comes back |
+| --- | --- |
+| **Later today** | In about 3 hours. It is not offered late in the evening. |
+| **Tomorrow morning** | At 9:00 tomorrow. |
+| **Next week** | At 9:00 next Monday. |
+| **Pick a date and time** | When you say, within the next 30 days. |
+
+| When | What happens |
+| --- | --- |
+| **The time comes** | It goes back to Open. The owner and admins get "A customer is waiting". |
+| **The customer writes first** | The snooze ends straight away. |
+| **You reply** | The snooze ends. It shows Waiting on customer. |
+
+A resolved conversation cannot be snoozed.
+
+## Resolve
+
+<Steps>
+  <Step title="Select Resolve">
+    In the header, or type `/resolve`.
+  </Step>
+  <Step title="Choose a reason">
+    **Question answered**, **Issue fixed**, **No reply from customer**, **Duplicate**, **Not a support request** or **Other**.
+  </Step>
+  <Step title="Add a note">
+    Optional, up to 500 characters. **Other** needs one.
+  </Step>
+</Steps>
+
+The reason and note are for your team only. In a chat, the customer is asked to [rate the help](#customer-rating) they got. Email customers are not asked.
+
+| After resolving | What happens |
+| --- | --- |
+| **You or the customer reopens it** | It goes back to Open. Your team uses **Reopen**. The customer reopens it from the chat or by replying to an email. |
+| **The reopen window ends** | It is archived. It cannot be reopened, and a new message starts a new conversation. |
+
+<Info>
+  The reopen window is 15 days unless an admin changes **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general).
+</Info>
+
+Three things to know before you resolve:
+
+- If the customer wrote while the Resolve box was open, DeskHoot asks you to read it first.
+- When a customer selects **This solved my issue** in the chat, a notice says so. Your team still resolves it.
+- While AutoPilot is answering, the header shows [**Take over**](/conversations/reply#when-autopilot-is-answering) in place of **Resolve**. The customer can close such a chat themselves, and one that goes quiet for a day closes by itself.
+
+## Priority and tags
+
+| | Choices |
+| --- | --- |
+| **Priority** | **Low**, **Normal**, **High** or **Urgent**. High and urgent rows are marked in the list. |
+| **Tags** | Add or remove any tag. Up to 20 on one conversation. Only admins make a new tag. |
+
+## Spam and block
+
+| Action | Who can | What happens |
+| --- | --- | --- |
+| **Mark as spam** | Anyone who can open the conversation | It leaves the queues and is kept under **Spam**. AutoPilot stops answering it, and replies in it are not emailed. **Restore from spam** brings it back. |
+| **Block customer** | Admins | The customer cannot send new messages. In the chat they see "Messaging is unavailable for this account." Their emails are turned away, and your replies are not emailed to them. **Unblock customer** undoes it. See [Customers](/customers/list). |
+| **Delete customer data** | The project owner | See [Data, exports and API keys](/account/data). |
+
+[Guardrails](/autopilot/guardrails) can also mark a conversation as spam by themselves.
+
+## Customer rating
+
+After you resolve a chat, the customer is asked "How was your experience?" with five faces, from Terrible to Amazing.
+
+- Good and Amazing count as positive.
+- A customer rates once for each time a conversation is resolved, and cannot change it.
+- Your team sees the rating and any comment in the conversation. The customer does not see that line.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+</CardGroup>

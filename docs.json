@@ -108,17 +108,21 @@
             "pages": [
               "conversations/inbox",
               "conversations/reply",
+              "conversations/manage",
               "conversations/quick-replies",
               "conversations/escalations",
-              "conversations/availability"
+              "conversations/availability",
+              "conversations/notifications"
             ]
           },
           {
             "group": "Team and inboxes",
             "pages": [
               "team/invite",
+              "team/people",
               "team/roles",
               "team/inboxes",
+              "team/assignment",
               "team/hours",
               "team/reminders"
             ]
@@ -327,7 +331,7 @@
     },
     {
       "source": "/workspace/notifications",
-      "destination": "/account/you"
+      "destination": "/conversations/notifications"
     },
     {
       "source": "/workspace/widget-customization",
@@ -343,7 +347,7 @@
     },
     {
       "source": "/concepts/conversations",
-      "destination": "/how-it-works"
+      "destination": "/conversations/reply"
     },
     {
       "source": "/concepts/security-and-privacy",

@@ -1,6 +1,95 @@
 ---
 title: "Away and Available"
+description: "Choose when new conversations come to you"
 icon: "moon"
 ---
 
-<Note>This guide is being written.</Note>
+Select your status at the top of the page and pick one. The **Availability** switch on [Home](/conversations/inbox#home) does the same: off is **Away**.
+
+<Columns cols={3}>
+  <Card title="Available" icon="circle-check">
+    Ready for new conversations.
+  </Card>
+  <Card title="Away" icon="moon">
+    No new conversations are assigned to you by themselves.
+  </Card>
+  <Card title="Offline" icon="plug-off">
+    You are Available, but DeskHoot is closed or you have not used it for a while. Teammates see this. You do not pick it.
+  </Card>
+</Columns>
+
+<Warning>
+  Everyone starts as **Away**. You get no conversations by themselves until you switch to **Available**.
+</Warning>
+
+## Ways to go away
+
+| Choice | Until |
+| --- | --- |
+| **Lunch** | 1 hour |
+| **In a meeting** | 1 hour |
+| **Focus time** | 2 hours |
+| **Off for the day** | 9:00 tomorrow, by your computer's clock |
+| **Away** | You turn it off |
+
+You go back to **Available** by yourself when the time runs out, or sooner when you pick **Available**.
+
+## Your open conversations
+
+Going away is usually one click. DeskHoot asks first in two cases.
+
+| When | It asks |
+| --- | --- |
+| **You are the only one ready in an inbox where conversations wait unassigned** | To confirm. It names the inbox and how many wait. Select **Go away** to continue. |
+| **You pick Off for the day or Away while you hold open conversations** | Whether to hand them back. |
+
+<Columns cols={2}>
+  <Card title="Hand them back" icon="arrow-back-up">
+    Tick the box to hand back your open conversations. It shows how many. They stay in their inbox: with [Auto-assign](/team/assignment) they go to the next ready person, otherwise they wait in Unassigned.
+  </Card>
+  <Card title="Keep them" icon="lock">
+    Leave it unticked. They stay yours, and nothing reassigns them while you are away.
+  </Card>
+</Columns>
+
+The box is ticked to begin with for **Off for the day** and **Away**, and unticked for the short breaks.
+
+## Offline
+
+| When | What happens |
+| --- | --- |
+| **You do nothing in DeskHoot for about 15 minutes** | A few minutes later, teammates see you as **Offline**. |
+| **You close DeskHoot** | Within a few minutes you show as **Offline**. |
+| **You come back** | You are available again. DeskHoot tells you new conversations will come to you. |
+
+DeskHoot never switches you to **Away** by itself.
+
+## What your status changes
+
+| | Available and online | Away or Offline |
+| --- | --- | --- |
+| **[Auto-assign](/team/assignment)** | Gives you new conversations, up to your limit | Skips you |
+| **Claiming, or a teammate assigning to you** | Works | Still works. A teammate assigning to you while you are Away is asked to confirm. |
+
+While you are **Away**, new customer messages and [reply reminders](/team/reminders) make no sound and send no email or browser alert. Customer messages wait in your Inbox, and reminders in the bell. Mentions, assignments, moves, escalations and approval requests still alert you. Being **Offline** silences nothing.
+
+## Set the status of a teammate
+
+Only admins can do this, in [**People › Members**](https://app.deskhoot.com/app/people?tab=members). Select the person's **Status**. Pick **Available**, or pick **Off for the day** or **Away** and select **Set away**.
+
+- If they hold open conversations, the box to hand them back is ticked to begin with.
+- **Off for the day** ends at 9:00 tomorrow by the admin's clock, not the teammate's.
+- When an admin sets you **Away**, your status at the top of the page says who set it.
+
+## Where a status shows
+
+Teammates see it on [Your inboxes](/team/inboxes#your-inboxes), in the **Access List** and the owner picker, on an inbox's [Assignment](/team/assignment) page, and on **People › Members**. **Move to inbox** shows how many people in each inbox are available.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+  <Card title="Notifications" icon="bell-ringing" href="/conversations/notifications">The bell, sounds, email and browser alerts.</Card>
+  <Card title="Manage teammates" icon="users" href="/team/people">Roles, limits and status for each person.</Card>
+  <Card title="Reminders" icon="alarm" href="/team/reminders">Nudges when a customer has waited too long.</Card>
+</CardGroup>

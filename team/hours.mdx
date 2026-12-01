@@ -1,6 +1,67 @@
 ---
 title: "Business hours"
+description: "Set when you are open and the days you are closed"
 icon: "clock"
 ---
 
-<Note>This guide is being written.</Note>
+Open [**Settings › Business hours**](https://app.deskhoot.com/app/settings?tab=hours), set your week, then save.
+
+<Info>
+  Business hours are for the whole project, not for one inbox. Until you save some, your project counts as always open. Only admins can change them.
+</Info>
+
+## Weekly schedule
+
+Start from a preset, then drag the ends of a bar to change a day's hours.
+
+| Preset | Hours |
+| --- | --- |
+| **Weekdays 9–5** | Monday to Friday, 9:00 to 17:00 |
+| **Every day 9–5** | All seven days, 9:00 to 17:00 |
+| **Open 24/7** | Always open |
+| **Custom** | Whatever you set |
+
+| Rule | Detail |
+| --- | --- |
+| **Steps** | Hours move in steps of 15 minutes. |
+| **Shortest opening** | 30 minutes. |
+| **Breaks and second shifts** | Select **+** on a day. Up to 4 openings a day. |
+| **Past midnight** | An opening cannot run past midnight. Split it across the two days. |
+| **Close a day** | Select the day's name, or the **×** on its bar. |
+| **At least one day** | One day has to be open, or choose **Open 24/7**. |
+
+## Timezone
+
+The page has its own timezone picker. It starts from your project's timezone. After you save, changing the project's timezone in General does not change it here.
+
+The top of the page shows whether you are open now, and when that changes.
+
+## Holidays
+
+Pick a date, add a name if you like, and select **Add**.
+
+- A holiday closes the whole day, in the page's timezone.
+- With **Open 24/7**, a holiday has no effect.
+- A name can be up to 60 characters.
+- You can add up to 50. Past holidays stay in the list and count, so remove old ones.
+
+## What business hours change
+
+| | Effect |
+| --- | --- |
+| **[Reply reminders](/team/reminders)** | Only open hours count toward the wait. |
+| **[Analytics](/analytics)** | Choose **Business hours** in place of **Elapsed time**. Each conversation uses the hours that were set when it opened. |
+| **Home** in the Admin view | Shows whether you are open now, and when that changes. |
+
+<Warning>
+  Business hours do not change your chat, [who conversations are assigned to](/team/assignment), or [AutoPilot](/autopilot/start). Customers can write at any time. To tell them when to expect an answer, set **Reply expectations** on a widget's [Customize](/widgets/customize#welcome) page.
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Reminders" icon="alarm" href="/team/reminders">Nudges when a customer has waited too long.</Card>
+  <Card title="Away and Available" icon="moon" href="/conversations/availability">Choose when new conversations come to you.</Card>
+  <Card title="Customize" icon="palette" href="/widgets/customize">Tell customers when to expect a reply.</Card>
+  <Card title="Analytics" icon="chart-bar" href="/analytics">How support is going.</Card>
+</CardGroup>

@@ -1,6 +1,113 @@
 ---
-title: "Escalations and following"
+title: "Escalations, following and mentions"
+description: "Bring a leader or a teammate in"
 icon: "flag"
 ---
 
-<Note>This guide is being written.</Note>
+<Columns cols={3}>
+  <Card title="Escalate" icon="flag" href="#escalate-a-conversation">
+    Hand a conversation up to a leader.
+  </Card>
+  <Card title="Follow" icon="eye" href="#follow-a-conversation">
+    Keep an eye on a conversation. For leaders and admins.
+  </Card>
+  <Card title="Mention" icon="at" href="#mention-a-teammate">
+    Bring one teammate in with a private note.
+  </Card>
+</Columns>
+
+## Escalate a conversation
+
+<Steps>
+  <Step title="Select Escalate to a leader">
+    In **Conversation details**, or type `/escalate`.
+  </Step>
+  <Step title="Say what needs attention">
+    Write it under **What needs attention?** It is required, up to 1,000 characters.
+  </Step>
+  <Step title="Escalate">
+    Select **Escalate**.
+  </Step>
+</Steps>
+
+Anyone who can open a conversation can escalate it.
+
+| | After you escalate |
+| --- | --- |
+| **Owner** | Nobody. Whoever owned it is unassigned, and it waits for a leader to claim it. |
+| **Who is told** | The inbox's leaders, and admins. They get "A conversation needs attention", unless they muted the conversation. |
+| **Who can open it** | The inbox's leaders, admins, and people who were mentioned or given access. |
+
+<Warning>
+  You can lose access to a conversation you escalate. An agent loses it unless they were mentioned or given access before. A leader loses it once another leader claims it. DeskHoot shows who loses access and asks you to tick a box before you escalate. Anyone who can still open it can bring you back by mentioning you in a note. An escalation cannot be withdrawn.
+</Warning>
+
+A conversation holds one escalation at a time. Once it is marked handled, it can be escalated again.
+
+## Handle an escalation
+
+For the inbox's leaders, and admins. Open [**Conversations › Escalations**](https://app.deskhoot.com/app/conversations?tab=escalated). Each row shows **Unclaimed**, or **Claimed** with a name.
+
+<Steps>
+  <Step title="Claim it" icon="hand-grab">
+    Select **Claim** on the banner, or type `/claim`. You become the owner, and the customer sees that you joined.
+  </Step>
+  <Step title="Work it" icon="message">
+    Reply as usual. Mention anyone else you need.
+  </Step>
+  <Step title="Mark it handled" icon="check">
+    Select **Mark handled**, or type `/handled`, to close the escalation.
+  </Step>
+</Steps>
+
+| When | Who can open it |
+| --- | --- |
+| **Unclaimed** | The inbox's leaders, and admins. |
+| **Claimed** | Its owner, and admins. |
+| **Marked handled** | The leader who claimed it, and admins. The escalation is closed, but that leader is still the owner. Unassign it, or assign it to one of the inbox's agents, so the inbox can open it again. |
+
+People who were mentioned or given access can open it at every stage.
+
+<Note>
+  Until it is marked handled, only the inbox's leaders and admins can own it. Resolving or moving the conversation does not close the escalation. Only **Mark handled** does. If it moves, the escalation goes with it to the new inbox's leaders.
+</Note>
+
+## Follow a conversation
+
+Following is for the inbox's leaders, and for admins.
+
+Turn on **Follow updates** in **Conversation details**, type `/follow`, or use **Follow** in the [right-click menu](/conversations/inbox#right-click-a-conversation).
+
+| While you follow | What you get |
+| --- | --- |
+| **New customer messages** | They show in your [Inbox](/conversations/inbox#inbox), labelled **Following**, and alert you like your own conversations. |
+| **A place to find it** | It is listed under **Conversations › Following**. |
+
+Stop with the same switch, **Unfollow** in the right-click menu, or `/unfollow`. Being taken off a conversation's [Access List](/conversations/manage#access-list) also ends your follow.
+
+<Note>
+  Following does not give you access. If you can no longer open the conversation, you stop getting its updates.
+</Note>
+
+## Mention a teammate
+
+Type `@` in a private note and pick someone, or select the @ button, **Mention a teammate**.
+
+| | A mention |
+| --- | --- |
+| **Who you can mention** | Anyone else on the project. Up to 20 people in one note. |
+| **What they get** | "You were mentioned". The conversation shows in their Inbox, labelled **Mentioned**, until they read the note. |
+| **Access** | They can open the conversation, even from another inbox. They keep that access through a move or an escalation, until they take themselves off or a leader or admin removes them. |
+
+<Note>
+  Mentions only work in private notes. Pick someone while writing a reply and your text moves into a private note. Muting a conversation does not silence a mention.
+</Note>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Choose each inbox's leaders.</Card>
+  <Card title="Notifications" icon="bell-ringing" href="/conversations/notifications">The bell, sounds, email and browser alerts.</Card>
+</CardGroup>

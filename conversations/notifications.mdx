@@ -1,0 +1,93 @@
+---
+title: "Notifications"
+description: "The bell, sounds, email and browser alerts"
+icon: "bell-ringing"
+---
+
+New work shows up in two places: your Inbox and the bell. You choose which kinds also make a sound, send an email or show a browser alert.
+
+<Columns cols={2}>
+  <Card title="Inbox" icon="inbox" href="/conversations/inbox#inbox">
+    New customer messages and mentions.
+  </Card>
+  <Card title="The bell" icon="bell">
+    Assignments, moves, escalations, reminders and approvals.
+  </Card>
+</Columns>
+
+## The bell
+
+Select the bell at the top of the page. It lists the latest 100 notifications for the project you are in. Select one to open its conversation, or select **Mark all read**.
+
+| Notification | When |
+| --- | --- |
+| **A conversation was assigned** | A conversation became yours. |
+| **A conversation was transferred** | A conversation was moved to another inbox and given to you. |
+| **A conversation needs attention** | A teammate [escalated](/conversations/escalations#escalate-a-conversation) a conversation. |
+| **A customer is waiting** | A [reply reminder](/team/reminders) is due, or a [snooze](/conversations/manage#snooze) ended. |
+| **An action needs your approval** | A teammate asked to run an [action](/tools/actions) that needs a yes from a leader or an admin. |
+
+## Who is told
+
+| What happened | Who is told |
+| --- | --- |
+| A customer wrote | The owner, and anyone [following](/conversations/escalations#follow-a-conversation). |
+| A conversation was assigned | The new owner. |
+| Someone was mentioned | The people [mentioned](/conversations/escalations#mention-a-teammate). |
+| A conversation was escalated | The inbox's leaders, and admins. |
+| A reply reminder is due, or a snooze ended | The owner, and admins. |
+| An action needs approval | The inbox's leaders, and admins. |
+
+- You are never told about something you did yourself.
+- Nobody is told about customer messages while AutoPilot is answering.
+- A conversation moved to another inbox arrives unassigned, so the first notification is usually the assignment that follows.
+
+## Choose how you are told
+
+Open the account menu at the bottom left and select **Notification preferences**. It has three pages: **Delivery**, **Quiet hours** and **Events**. Select **Save** on each page you change.
+
+| Setting | What it does | Starts |
+| --- | --- | --- |
+| **Play a sound** | A chime when something new arrives while DeskHoot is open. | On |
+| **Email notifications** | An email for activity you might miss while away. | Off |
+| **Browser notifications** | Alerts even when the tab is in the background, in this browser. Select **Enable** and allow it when your browser asks. | Off |
+| **Do not disturb** | No sound, email or browser alert until you turn it off. | Off |
+| **Quiet hours** | A daily start and end time with no sound, email or browser alert, in **Your timezone**. Clear both times to turn it off. | Not set |
+
+Under **Events**, choose which kinds send you an email or a browser alert: **New customer messages**, **Assigned to me**, **Moves**, **Mentions**, **Escalations**, **Overdue replies** and **Unassigned conversations**. All are on to begin with.
+
+<Note>
+  These switches are for email and browser alerts. The bell and your Inbox still show every kind, also during **Do not disturb** and quiet hours.
+</Note>
+
+<Info>
+  You get at most one notification email every 10 minutes for each project, and only at a verified email address.
+</Info>
+
+## Sounds
+
+Select the speaker button at the top of the page to mute or unmute DeskHoot's sounds in this browser.
+
+The chime plays when a new item lands in the bell or your Inbox count goes up. It stays silent with the speaker off, with **Play a sound** off, during **Do not disturb**, and in your quiet hours.
+
+## Mute one conversation
+
+[Right-click a conversation](/conversations/inbox#right-click-a-conversation) and select **Mute**: for 1 hour, 8 hours, until 9:00 tomorrow, or until you unmute.
+
+- It is muted for you only.
+- Nothing about it reaches your bell, email or browser, except a mention.
+- It still shows in your Inbox.
+- Undo it with **Unmute** in the same menu.
+
+## While you are Away
+
+New customer messages, reply reminders and ended snoozes stay quiet. Being Offline changes nothing. See [What your status changes](/conversations/availability#what-your-status-changes).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Inbox and queues" icon="inbox" href="/conversations/inbox">Find the conversations that need you.</Card>
+  <Card title="Away and Available" icon="moon" href="/conversations/availability">Choose when new conversations come to you.</Card>
+  <Card title="Reminders" icon="alarm" href="/team/reminders">Nudges when a customer has waited too long.</Card>
+  <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
+</CardGroup>

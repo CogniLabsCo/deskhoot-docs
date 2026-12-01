@@ -1,6 +1,143 @@
 ---
 title: "Inbox and queues"
+description: "Find the conversations that need you"
 icon: "inbox"
 ---
 
-<Note>This guide is being written.</Note>
+Your work is in the Support view. Admins switch to it with **Support** at the top of the page. See [Admin and Support views](/team/roles#admin-and-support-views).
+
+<Columns cols={3}>
+  <Card title="Home" icon="home" href="#home">
+    What is waiting on you today.
+  </Card>
+  <Card title="Inbox" icon="inbox" href="#inbox">
+    What is new for you.
+  </Card>
+  <Card title="Conversations" icon="messages" href="#conversations">
+    Conversations sorted into queues.
+  </Card>
+</Columns>
+
+The same sidebar holds [Quick replies](/conversations/quick-replies) and [Your inboxes](/team/inboxes#your-inboxes).
+
+## Home
+
+[**Home**](https://app.deskhoot.com/app/today) is your day at a glance.
+
+| Section | What it shows |
+| --- | --- |
+| **Waiting on you** | Conversations assigned to you where a customer is waiting. The longest wait is first. It shows up to 6, and **See all** opens the rest. |
+| **Back today** | Snoozed conversations that come back today: yours, and ones nobody owns in your inboxes. |
+| **You** | Your [availability](/conversations/availability) switch and the inboxes you pick up for. |
+| **Today** | Replies you sent and conversations you resolved today, and the share of good ratings on conversations you resolved in the last 30 days. |
+| **Mentions** | [Notes that mention you](/conversations/escalations#mention-a-teammate) and that you have not read. |
+
+## Inbox
+
+[**Inbox**](https://app.deskhoot.com/app/inbox) lists what is new for you. Each row says why it is there.
+
+| Label | Why it is in your Inbox |
+| --- | --- |
+| **Yours** | A customer wrote in a conversation you own. |
+| **New chat** | A new conversation nobody owns yet, in an inbox you are a member of. It leaves everyone's Inbox once someone takes it. |
+| **Mentioned** | A teammate [mentioned you](/conversations/escalations#mention-a-teammate) in a private note. |
+| **Following** | A customer wrote in a conversation you [follow](/conversations/escalations#follow-a-conversation). |
+| **Escalation you claimed** | A customer wrote in an escalation you claimed. |
+| **Marked unread** | You marked it unread. |
+
+Two dropdowns sit above the list.
+
+| Dropdown | Choices |
+| --- | --- |
+| The one that starts on **All** | All, Unread only, Yours, Mentions, New chats, Escalations, Following |
+| The one that starts on **Newest first** | Newest first, Oldest first, Priority |
+
+- Unread rows always come first. Opening a row marks it read.
+- Read rows move under **Earlier**, and leave 3 days after the conversation's last message.
+- The list holds up to 200 rows.
+
+<Note>
+  **Mark all read** shows while something is unread. It marks every row read. It does not tell customers you have seen their messages.
+</Note>
+
+## Conversations
+
+[**Conversations**](https://app.deskhoot.com/app/conversations) sorts conversations into queues.
+
+| Queue | What is in it |
+| --- | --- |
+| **Needs reply** | A customer is waiting for your team to answer. |
+| **Mine** | Assigned to you. |
+| **Unassigned** | Nobody owns it, and AutoPilot is not answering it. |
+| **AutoPilot** | AutoPilot is handling it, grouped as **Answering now** and **Waiting for customer**. You can [take over](/conversations/reply#when-autopilot-is-answering) at any time. |
+| **Following** | You follow it. For leaders and admins. |
+| **Escalations** | Escalated conversations, marked **Unclaimed** or **Claimed** with a name. For leaders and admins. See [Handle an escalation](/conversations/escalations#handle-an-escalation). |
+
+A queue starts on **Open**. Use that dropdown to see other conversations.
+
+| Choice | Shows |
+| --- | --- |
+| **Open** | Every conversation still in play: Open, Waiting on customer and Snoozed. See [Statuses](/conversations/manage#statuses). |
+| **Snoozed** | Conversations set to come back later. |
+| **Resolved** | Finished conversations. |
+| **Spam** | Conversations marked as spam. |
+
+- Rows are sorted by latest activity.
+- In **Needs reply**, choosing Snoozed, Resolved or Spam lists every such conversation you can open.
+- The sidebar shows how many open conversations are in Needs reply, Mine, Unassigned and AutoPilot, and how many escalations nobody has claimed.
+
+## Filter and search
+
+These sit above both the Inbox and Conversations lists.
+
+| Control | What it does |
+| --- | --- |
+| The inbox dropdown | Shows one inbox, or **My inboxes**. Admins also get **All inboxes**. It shows when you have more than one inbox. |
+| The tag dropdown | Shows conversations with one tag. It shows once your team has tags. |
+| **Search conversations** | Finds a customer's name or email, or whole words in any message, private notes included. Press `/` to jump to it. |
+
+<Note>
+  Search looks in the list you are on. To find a finished conversation, switch the **Open** dropdown to **Resolved** first.
+</Note>
+
+## Right-click a conversation
+
+Right-click a row, or press and hold it, for quick actions. Each action also has a letter key while the menu is open.
+
+| Action | What it does |
+| --- | --- |
+| **Pin to** this list | Keeps it at the top of the list, for you only, until you unpin it. Up to 20 per list. |
+| **Mark as read** or **Mark as unread** | For you only. |
+| **Mute** | Stops its notifications for you. See [Mute one conversation](/conversations/notifications#mute-one-conversation). |
+| **Follow** | For leaders and admins. See [Follow a conversation](/conversations/escalations#follow-a-conversation). |
+| **Assign to me** | See [Assign](/conversations/manage#assign). |
+| **Snooze** | See [Snooze](/conversations/manage#snooze). |
+| **Priority**, **Tags** | See [Priority and tags](/conversations/manage#priority-and-tags). |
+| **Open in new tab**, **Copy link** | A link opens the conversation for anyone on your team who can see it. |
+| **Resolve…** or **Reopen** | See [Resolve](/conversations/manage#resolve). |
+| **Mark as spam** or **Restore from spam** | See [Spam and block](/conversations/manage#spam-and-block). |
+
+## Keyboard shortcuts
+
+| Key | What it does |
+| --- | --- |
+| `J` and `K` | Next and previous conversation, when you are not typing |
+| `/` | Jump to search, when you are not typing |
+| `⌘ Enter` or `Ctrl Enter` | Send |
+
+## What you can see
+
+Which conversations you can open depends on your role and your inboxes. See [Who can see a conversation](/team/roles#who-can-see-a-conversation).
+
+<Warning>
+  If a conversation is reassigned, escalated or moved, or a leader takes you off it, you may see "You no longer have access" or "You can't open this conversation". Ask someone who has it to mention you in a note.
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Notifications" icon="bell-ringing" href="/conversations/notifications">The bell, sounds, email and browser alerts.</Card>
+  <Card title="Away and Available" icon="moon" href="/conversations/availability">Choose when new conversations come to you.</Card>
+</CardGroup>
