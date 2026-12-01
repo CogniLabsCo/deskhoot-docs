@@ -4,7 +4,11 @@ description: "Add, rename and delete widgets"
 icon: "square-plus"
 ---
 
-Each widget has its own look, routing and websites. One of them is your default. You can have as many as you need.
+Each widget has its own look, routing and websites. You can have as many as you need.
+
+<Info>
+  One widget is always your default. It is the one your install code opens when it names no widget.
+</Info>
 
 ## Add a widget
 
@@ -33,23 +37,39 @@ A new widget starts with:
 
 ## Install ID
 
-Each widget gets an Install ID from its first name, such as `billing`. It is the part of the code that picks the widget, and it never changes, also when you rename the widget.
+Each widget gets an Install ID from its first name, such as `billing`. It is the part of the code that picks the widget.
 
-## Rename a widget
+<Note>
+  An Install ID never changes, also when you rename the widget. Code already on your website keeps working.
+</Note>
 
-On its **Customize** page, select the pencil beside its name. Its install code stays the same.
+## Change a widget
 
-## Make a widget the default
+On its **Customize** page, select the pencil beside its name.
 
-Select the pencil beside its name, then **Make default**. The default widget is the one your install code opens when it names no widget. There is always one.
+<Columns cols={3}>
+  <Card title="Rename" icon="pencil">
+    Type a new name. Its install code stays the same.
+  </Card>
+  <Card title="Make default" icon="star">
+    Select **Make default**. The widget that was the default no longer is.
+  </Card>
+  <Card title="Delete" icon="trash">
+    Select **Delete widget**.
+  </Card>
+</Columns>
 
 ## Delete a widget
 
-Select the pencil beside its name, then **Delete widget**. This cannot be undone.
+<Danger>
+  Deleting a widget cannot be undone.
+</Danger>
 
-- To delete your default widget, make another one the default first.
-- A widget customers have chatted through cannot be deleted, because it keeps their history. Remove its code from your website instead.
-- A page that still has a deleted widget's code shows the chat button, and the chat says "This support widget is unavailable." It does not fall back to your default widget.
+| If the widget | Then |
+| --- | --- |
+| **Is your default** | Make another one the default first. |
+| **Has had chats** | It cannot be deleted, because it keeps their history. Remove its code from your website instead. |
+| **Is still on a page** | The chat button shows there, and the chat says "This support widget is unavailable." It does not fall back to your default widget. |
 
 ## Related
 

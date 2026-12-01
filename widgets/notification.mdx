@@ -6,11 +6,19 @@ icon: "bell"
 
 Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/channels?tab=widgets&page=notification), choose one, then select **Save**.
 
-| Choice | What the customer gets |
-| --- | --- |
-| **Full email conversations** | Your reply in the email. They can answer by email. This is the choice a widget starts with. |
-| **Notifications only** | A short note with an **Open chat** button. |
-| **Don't email** | Nothing. They see new replies when they come back to the chat. |
+<Columns cols={3}>
+  <Card title="Full email conversations" icon="mail">
+    Your reply in the email. They can answer by email.
+
+    <Badge color="blue">Default</Badge>
+  </Card>
+  <Card title="Notifications only" icon="bell">
+    A short note with an **Open chat** button.
+  </Card>
+  <Card title="Don't email" icon="bell-off">
+    Nothing. They see new replies when they come back to the chat.
+  </Card>
+</Columns>
 
 ## Who the email comes from
 
@@ -24,21 +32,30 @@ Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/ch
 
 Under **Send from**, choose one of your addresses, then select **Save**. To add another, select **Add an address**, which opens [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails).
 
-- **You have not chosen one:** it sends from the first address you added for your default inbox, or else the first one you added.
-- **You have not added one:** DeskHoot makes a free address for your project and sends from it.
-- **An address on your own domain:** you can choose it once the domain is connected.
-- **You delete the chosen address:** the widget goes back to the first address, as if you had not chosen one.
-- **Each widget has its own:** two widgets can send from two addresses.
-- **Don't email:** there is nothing to send, so **Send from** is hidden. Your choice is kept.
+| If you | The email is sent from |
+| --- | --- |
+| **Chose an address** | That address. One on your own domain can be chosen once the domain is connected. |
+| **Chose none** | The first address you added for your default inbox, or else the first one you added. |
+| **Added none** | A free address DeskHoot makes for your project. |
+| **Deleted the chosen one** | The first address again, as if you had not chosen one. |
 
-The code a customer gets to confirm their address comes from the same address.
+<Note>
+  Each widget has its own **Send from**, so two widgets can send from two addresses. The code a customer gets to confirm their address comes from the same one.
+</Note>
+
+<Info>
+  With **Don't email** there is nothing to send, so **Send from** is hidden. Your choice is kept.
+</Info>
 
 ## Which replies send an email
 
-- A reply from a teammate.
-- A reply from AutoPilot. The email says it was written by AI.
-
-Private notes, Smart routing's question and a Menu option's auto-reply never send one.
+| Reply | Sends an email |
+| --- | --- |
+| **A teammate's reply** | <Icon icon="check" color="#2c8065" /> Yes |
+| **AutoPilot's reply** | <Icon icon="check" color="#2c8065" /> Yes. The email says it was written by AI. |
+| **A private note** | <Icon icon="x" color="#c2413b" /> Never |
+| **Smart routing's question** | <Icon icon="x" color="#c2413b" /> Never |
+| **A Menu auto-reply** | <Icon icon="x" color="#c2413b" /> Never |
 
 ## Who gets an email
 
@@ -47,31 +64,65 @@ Only a customer with a verified email address:
 - A signed-in customer whose details from your website include `email_verified: true`. See [Verify users](/sdk/identify).
 - A customer who confirmed their address with a code.
 
-A guest gets no email, and cannot leave an address in the chat. Nothing shows in **Recent emails** for them.
+<Warning>
+  A guest gets no email, and cannot leave an address in the chat. Nothing shows in **Recent emails** for them.
+</Warning>
 
 ## When it is sent
 
-- 5 minutes after your reply, if the customer has not seen it. Seen means the chat is open with your reply on screen.
-- Not at all if they saw it or wrote back in those 5 minutes.
-- One email holds every reply they missed, up to 20.
-- A customer gets up to 6 emails a day. Your plan also sets a daily total for the project.
-- Resolving the conversation does not stop an email that is waiting.
-- With [Read receipts](/widgets/read-receipts) off, DeskHoot cannot tell what the customer has seen. The email is then sent after 5 minutes unless they wrote back.
+<Steps>
+  <Step title="You reply" icon="message">
+    A teammate or AutoPilot answers in the chat.
+  </Step>
+  <Step title="DeskHoot waits 5 minutes" icon="clock">
+    If the customer sees the reply or writes back in that time, no email is sent. Seen means the chat is open with your reply on screen.
+  </Step>
+  <Step title="The email goes out" icon="send">
+    One email holds every reply they missed.
+  </Step>
+</Steps>
+
+| Limit | How many |
+| --- | --- |
+| **Replies in one email** | Up to 20 |
+| **Emails to one customer** | Up to 6 a day |
+| **Emails from your project** | A daily total for the whole project |
+
+<Warning>
+  With [Read receipts](/widgets/read-receipts) off, DeskHoot cannot tell what the customer has seen. The email is then sent after 5 minutes unless they wrote back.
+</Warning>
+
+<Note>
+  Resolving the conversation does not stop an email that is waiting.
+</Note>
 
 ## When the customer replies by email
 
-- Their reply shows in the same conversation, as long as it comes from their own address.
-- It reopens a resolved conversation. If the conversation is archived, it starts a new one in the same inbox.
-- Up to 5 attachments come through: PNG, JPEG, WebP, PDF or text, 10 MB each.
-- Files you send in the chat are not attached to the email. The email links to them.
+Their reply shows in the same conversation, as long as it comes from their own address.
+
+| If the conversation is | Their reply |
+| --- | --- |
+| **Open** | Lands in it. |
+| **Resolved** | Reopens it. |
+| **Archived** | Starts a new conversation in the same inbox. |
+
+<Info>
+  Up to 5 attachments come through: PNG, JPEG, WebP, PDF or text, 10 MB each. Files you send in the chat are not attached to the email. The email links to them.
+</Info>
 
 ## Unsubscribing
 
-Every email has an unsubscribe link. It stops all reply emails from your project to that customer, in every conversation. Only the customer can turn them back on, by confirming their address again.
+Every email has an unsubscribe link. It stops all reply emails from your project to that customer, in every conversation.
+
+<Warning>
+  Only the customer can turn them back on, by confirming their address again.
+</Warning>
 
 ## Recent emails
 
-Select **Recent emails** for the last 100 emails in and out of your project, each with what happened: **Sent**, **Sending…** or **Failed** with the reason.
+Select **Recent emails** for the last 100 emails in and out of your project, each with what happened:
+
+<Badge color="green">Sent</Badge> <Badge color="blue">Sending…</Badge> <Badge color="red">Failed</Badge> with the reason.
 
 ## Related
 

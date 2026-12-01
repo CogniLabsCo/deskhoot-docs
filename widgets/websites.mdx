@@ -20,22 +20,43 @@ Your chat only works on the websites you allow. Every widget starts with the web
 
 ## What counts as a website
 
-- A website is the address without a page, such as `https://www.example.com`. Anything after it is dropped.
-- `https://example.com`, `https://www.example.com` and `https://shop.example.com` are three websites. There is no way to allow every subdomain at once.
-- A different port is a different website, such as `https://example.com:8443`.
-- A public website needs `https://`. If you leave it out, it is added for you.
-- `http://` only works for your own computer: `localhost` or `127.0.0.1`. An address on your office network does not.
-- A widget allows up to 20 websites. Two widgets can allow the same one.
+A website is the address without a page, such as `https://www.example.com`.
+
+| Rule | Example |
+| --- | --- |
+| **Pages are dropped** | `https://www.example.com/pricing` is saved as `https://www.example.com`. |
+| **Each subdomain is its own** | `https://example.com`, `https://www.example.com` and `https://shop.example.com` are three websites. |
+| **Each port is its own** | `https://example.com:8443` is a different website from `https://example.com`. |
+| **Public websites use https** | If you leave `https://` out, it is added for you. |
+| **http is for your computer** | `http://localhost` and `http://127.0.0.1` work. An address on your office network does not. |
+
+<Warning>
+  There is no way to allow every subdomain at once. Add each one.
+</Warning>
+
+<Info>
+  A widget allows up to 20 websites. Two widgets can allow the same one.
+</Info>
 
 ## On a website that is not allowed
 
-The chat button still shows, as a plain blue button without your design. When a visitor opens it, the chat says "Chat is unavailable."
+<Columns cols={2}>
+  <Card title="The chat button" icon="message-circle">
+    Still shows, as a plain blue button without your design.
+  </Card>
+  <Card title="The chat" icon="message-circle-off">
+    Opens and says "Chat is unavailable."
+  </Card>
+</Columns>
 
 ## Remove a website
 
 Select **×** beside it, then **Save**.
 
-- Chats open on that website end within seconds. The visitor sees "Your chat session expired."
+<Warning>
+  Chats open on that website end within seconds. The visitor sees "Your chat session expired."
+</Warning>
+
 - The conversations stay in your inbox.
 - Customers there no longer get [reply emails](/widgets/notification) if the widget has no website left.
 

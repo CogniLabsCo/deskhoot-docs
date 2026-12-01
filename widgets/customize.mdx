@@ -9,6 +9,10 @@ Open [**Channels › Widgets › Customize**](https://app.deskhoot.com/app/chann
 <img className="dh-shot block dark:hidden" src="/images/widgets/customize-light.png" alt="The Customize page: colour and theme on top, then the three previews with their tiles" />
 <img className="dh-shot hidden dark:block" src="/images/widgets/customize-dark.png" alt="The Customize page: colour and theme on top, then the three previews with their tiles" />
 
+<Check>
+  **Save** puts your changes live in one step. There is nothing to publish afterwards.
+</Check>
+
 ## Colour and theme
 
 | Setting | What it changes |
@@ -16,7 +20,9 @@ Open [**Channels › Widgets › Customize**](https://app.deskhoot.com/app/chann
 | **Colour** | The chat's colour. Pick one of five, or select **+** for any colour. |
 | **Theme** | **Light**, **Dark** or **Match device**, which follows each visitor's device. |
 
-Inside the chat, text on your colour turns white or dark by itself. The text on the chat button is always white, so pick a colour it shows on.
+<Tip>
+  The text on the chat button is always white, so pick a colour it shows on. Inside the chat, text on your colour turns white or dark by itself.
+</Tip>
 
 ## On your site
 
@@ -29,7 +35,9 @@ The chat button on your website.
 | **Icon side** | The icon sits left or right of the text. | |
 | **Position** | The button sits on the left or right of your website. | |
 
-On a phone the chat opens as a panel in the same corner, not full screen.
+<Info>
+  On a phone the chat opens as a panel in the same corner, not full screen.
+</Info>
 
 ## Welcome
 
@@ -43,27 +51,36 @@ What customers see when they open the chat.
 | **Reply expectations** | The line under the greeting. | 500 characters |
 | **Message box hint** | The grey text in the message box. | 100 characters |
 | **Alignment** | The greeting sits left or centre. | |
-| **Powered by** | Shows "Powered by DeskHoot", linked to DeskHoot's website. | |
-
-**Powered by** only goes away on the Growth or Scale plan. On other plans it keeps showing, even with the switch off.
+| **Powered by** | "Powered by DeskHoot" at the bottom of the chat, linked to DeskHoot's website. It always shows. | |
 
 ## First message
 
-How a chat starts.
+How a chat starts. Pick one.
 
-| Setting | What it changes | Limit |
-| --- | --- | --- |
-| **Typing right away** | Customers write their message straight away. | |
-| **Pressing a button** | Customers select a button first. You set its **Button label** and the **Opening message** they get. | 40 and 500 characters |
+<Columns cols={2}>
+  <Card title="Typing right away" icon="keyboard">
+    Customers write their message straight away.
+  </Card>
+  <Card title="Pressing a button" icon="pointer">
+    Customers select a button first. You set its **Button label**, up to 40 characters, and the **Opening message** they get, up to 500.
+  </Card>
+</Columns>
 
-A widget with [Menu routing](/widgets/routing#menu) always starts with the button.
+<Note>
+  A widget with [Menu routing](/widgets/routing#menu) always starts with the button.
+</Note>
 
 ## Saving
 
-- **Save** puts your changes live in one step. There is nothing to publish afterwards.
-- Your website shows them within a minute. A page that is already open keeps the old look until it is reloaded.
-- Each widget has its own look. A new widget starts as a copy of your default widget's.
-- If someone else saved the same widget meanwhile, you see "Widget settings changed. Refresh before saving."
+| | What happens |
+| --- | --- |
+| **On your website** | Changes show within a minute. |
+| **On a page already open** | It keeps the old look until it is reloaded. |
+| **On your other widgets** | Nothing. Each widget has its own look. A new widget starts as a copy of your default widget's. |
+
+<Warning>
+  If someone else saved the same widget meanwhile, you see "Widget settings changed. Refresh before saving." Reload the page, then make your change again.
+</Warning>
 
 ## Related
 
