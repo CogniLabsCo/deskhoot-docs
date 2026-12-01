@@ -1,0 +1,67 @@
+---
+title: "Tools AutoPilot can use"
+description: "Lookups, actions, forms and meetings"
+icon: "tool"
+---
+
+AutoPilot can do more than answer. Lookups, actions, Stripe actions and meetings are off for AutoPilot until an admin allows them on the tool's own page. A form is different: AutoPilot can send it as soon as the form is on, unless you set **AutoPilot** to **Off** on the form's page.
+
+| Tool | What AutoPilot can do | Allowed on |
+| --- | --- | --- |
+| **Look a customer up** | Read details from Stripe or your own API, for a signed-in customer. | The integration's page, in AutoPilot's row under **Who sees it**. See [Integrations](/tools/integrations). |
+| **Run one of your actions** | Send a request to your own system. | The action's page, under **Who can use it**. See [Actions](/tools/actions). |
+| **Run a Stripe action** | Refund, change a plan and more. Only inside a [procedure](/autopilot/procedures). For refunds and credit you can set a top amount. | [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions), on Stripe's page. See [Stripe](/tools/stripe). |
+| **Send a form** | Ask for details in the chat. | The form's page. See [Forms](/tools/forms). |
+| **Offer a meeting** | Send a card to pick a time. Not as a step of a procedure. | The calendar's page, for each kind of meeting. See [Cal.com and Calendly](/tools/calendars). |
+
+## What you choose for one of your actions
+
+| Choice | What it means |
+| --- | --- |
+| **Off** | AutoPilot cannot use it. |
+| **Only inside a procedure** | AutoPilot uses it only as a step of a procedure that names it. |
+| **Can run it** | AutoPilot runs it by itself. It reads the action's **When to use it** to decide when. |
+
+Stripe's actions have their own choices: **Off**, up to an amount, or inside a procedure.
+
+<Warning>
+  AutoPilot never asks for approval. When something is more than it may do, it changes nothing and hands the conversation to your team.
+</Warning>
+
+## Limits in one answer
+
+| | How many |
+| --- | --- |
+| **Lookups** | Up to 3 |
+| **Actions** | Up to 2, Stripe ones included, or 3 inside a procedure. The same action runs once in an answer. |
+| **Forms and meetings** | One card |
+
+AutoPilot does not run the same action with the same details twice in a conversation. The customer is told it is already done.
+
+## Chat and email
+
+| Tool | Chat | Email |
+| --- | --- | --- |
+| **Lookups and actions** | Yes | Yes |
+| **Forms and meetings** | Yes | No |
+
+Lookups only work for a customer who is signed in on your website, and anything from Stripe also needs their Stripe customer ID. An action that sends customer details needs a signed-in customer too. See [Verified customers](/customers/verified).
+
+A tool limited to some inboxes is only used in those inboxes.
+
+<Note>
+  [Try it](/autopilot/try#how-it-differs-from-a-real-conversation) does not use tools. Test them by chatting on a widget that has AutoPilot on.
+</Note>
+
+## What your team sees
+
+Every action AutoPilot runs leaves a private note in the conversation, marked **Done by AutoPilot**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Procedures" icon="list-check" href="/autopilot/procedures">Steps AutoPilot follows for one kind of request.</Card>
+  <Card title="Actions" icon="click" href="/tools/actions">Requests to your own systems.</Card>
+  <Card title="Integrations" icon="plug" href="/tools/integrations">Connect Stripe, calendars and your own API.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+</CardGroup>

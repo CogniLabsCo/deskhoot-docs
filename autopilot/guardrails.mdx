@@ -1,6 +1,68 @@
 ---
 title: "Guardrails"
+description: "Message limits and spam"
 icon: "shield"
 ---
 
-<Note>This guide is being written.</Note>
+Open [**AutoPilot › Guardrails**](https://app.deskhoot.com/app/ai?tab=guardrails), change a setting, then select **Save** in the **Unsaved changes** bar.
+
+<Columns cols={2}>
+  <Card title="Rate limit" icon="gauge" href="#rate-limit">
+    How many messages one customer can send in the chat.
+  </Card>
+  <Card title="Spam detection" icon="mail-off" href="#spam-detection">
+    Let AutoPilot mark spam conversations.
+  </Card>
+</Columns>
+
+<Note>
+  What the AI must never say or do is not set here. Write that in the **Guardrails** box on the [Instructions](/autopilot/instructions) page.
+</Note>
+
+## Rate limit
+
+Fill in the sentence "Each customer can send … messages every … seconds".
+
+| Setting | Starts at | Can be |
+| --- | --- | --- |
+| Messages | 20 | 1 to 100 |
+| Seconds | 240 | 10 to 3,600 |
+| **Message when the limit is hit** | "Too many messages in a row. Try again in a few minutes." | Up to 200 characters. Empty it to go back to this one. |
+
+| | The rate limit |
+| --- | --- |
+| **Counts** | Every message one customer sends in any of your widgets, added together. |
+| **Applies to** | Every chat, also on widgets where AutoPilot is off. |
+| **Does not count** | Emails. |
+| **Past the limit** | New messages are not sent, and the customer sees your message. The count starts over once the seconds have passed since their first counted message. |
+
+## Spam detection
+
+Turn the switch on to let AutoPilot check conversations for spam. It is off to begin with.
+
+Under **What counts as spam**, describe spam in your own words, up to 2,000 characters. It starts filled with a rule against rude or explicit words, advertising and scams, and nonsense such as random typing. The rule also says that a real question written rudely is not spam. Empty the box to go back to it.
+
+<Steps>
+  <Step title="AutoPilot checks" icon="search">
+    After the customer's 2nd, 4th, 8th and 16th message, in conversations AutoPilot is answering. There is no check after the 16th. If a check cannot run, the conversation carries on.
+  </Step>
+  <Step title="Spam is marked" icon="mail-off">
+    The conversation is marked as spam and leaves your queues. AutoPilot stops answering it. The customer is not told.
+  </Step>
+  <Step title="Your team can restore it" icon="arrow-back-up">
+    Select **Restore from spam**. If the customer is still waiting, AutoPilot answers them. The conversation is not checked a second time.
+  </Step>
+</Steps>
+
+<Info>
+  Spam detection only runs while AutoPilot is answering, in chats and emails. Your team finds marked conversations under **Spam**. See [Spam and block](/conversations/manage#spam-and-block).
+</Info>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Instructions" icon="notes" href="/autopilot/instructions">How AutoPilot should reply.</Card>
+  <Card title="Channels" icon="broadcast" href="/autopilot/channels">Where AutoPilot answers.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+</CardGroup>

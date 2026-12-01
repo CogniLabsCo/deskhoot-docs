@@ -1,6 +1,96 @@
 ---
 title: "Handing off to a person"
+description: "When AutoPilot passes a conversation to your team"
 icon: "arrows-exchange"
 ---
 
-<Note>This guide is being written.</Note>
+AutoPilot answers first. When it cannot help, it hands the conversation to your team and stops answering it for good.
+
+## When AutoPilot hands off
+
+| When | What the customer gets from AutoPilot |
+| --- | --- |
+| **The customer asks for a person** | A last answer saying it is passing them on. |
+| **Your [data sources](/autopilot/sources) do not have the answer** | What it could answer, then a line passing them on. |
+| **A [procedure](/autopilot/procedures) step says to hand off** | What the step tells it to say, or "I'll pass you to someone on the team who can help." |
+| **The AI declines, or has nothing to say** | "I'll pass you to someone on the team who can help." |
+| **It reached its limit for the conversation** | Nothing. |
+| **Your project's [monthly AI answers](/autopilot/start#limits) are used up** | Nothing. |
+| **The customer sent only files** | Nothing. AutoPilot does not read attachments. |
+| **AutoPilot was switched off for the channel, and the customer writes again** | Nothing. |
+| **The AI failed or took too long** | Nothing. |
+
+The limit is 25 AI answers in a chat and 8 in an email conversation. It is for the whole conversation, also after the customer keeps chatting.
+
+## What the customer sees
+
+<Columns cols={2}>
+  <Card title="In the chat" icon="message">
+    AutoPilot's last answer, if there is one. Then "An agent will connect with you soon.", or the name of the teammate who joined. The **Resolve** button is replaced by **This solved my issue**.
+  </Card>
+  <Card title="By email" icon="mail">
+    AutoPilot's last answer, if there is one. Your team's reply follows as the next email.
+  </Card>
+</Columns>
+
+## Which inbox gets it
+
+The conversation stays in the inbox it is already in. That inbox's [assignment](/team/assignment) then decides who gets it.
+
+<Note>
+  On a channel with Smart routing, when AutoPilot decides to hand off, it picks the inbox again from what the customer said. If it is not sure, the conversation stays where it is. See routing for a [widget](/widgets/routing#smart-routing) or an [email](/email/routing#smart-routing).
+</Note>
+
+## What your team sees
+
+| Where | What shows |
+| --- | --- |
+| **[Conversations › AutoPilot](https://app.deskhoot.com/app/conversations?tab=autopilot)** | Every conversation AutoPilot is handling, grouped as **Answering now** and **Waiting for customer**. |
+| **In the conversation** | **AutoPilot** in place of the status, and each AI answer with the sources it used. At handoff a line reads "AI assistant handed this to the team". It does not say why. |
+| **After a handoff** | The conversation in [**Needs reply**](/conversations/inbox#conversations), and in **Unassigned** or with its new owner. |
+
+While AutoPilot answers, your team is not notified about the customer's messages, and no [reply reminder](/team/reminders) runs. The wait starts at the handoff.
+
+<Warning>
+  Nobody is notified at the handoff itself. If [Auto-assign](/team/assignment) gives the conversation to someone, they are told it was assigned. Otherwise it waits in **Unassigned** until someone picks it up, or a reply reminder is due.
+</Warning>
+
+## Take over yourself
+
+Any teammate who can open the conversation can step in.
+
+<Columns cols={2}>
+  <Card title="Take over" icon="hand-stop">
+    Select **Take over** at the top of the conversation.
+  </Card>
+  <Card title="Just reply" icon="send">
+    Write a reply. The button reads **Take over and send**.
+  </Card>
+</Columns>
+
+- If nobody owned the conversation, it becomes yours, and the customer sees that you joined. You have to be a member of its inbox.
+- A [private note](/conversations/reply) does not take over.
+- An answer AutoPilot was writing at that moment is dropped. An action it already ran still happened, and its note is added.
+
+<Warning>
+  Once a teammate replies or takes over, AutoPilot does not answer that conversation again.
+</Warning>
+
+## Conversations that end without a handoff
+
+| How | What happens |
+| --- | --- |
+| **The customer selects Resolve in the chat** | The conversation is resolved. The button is only there while AutoPilot is answering. |
+| **A quiet day** | A conversation closes by itself 24 hours after AutoPilot's last answer, if the customer has not written back. The chat shows "This chat closed after a quiet day." |
+| **Marked as spam** | AutoPilot stops. If the conversation is restored, AutoPilot answers again. See [Guardrails](/autopilot/guardrails#spam-detection). |
+
+After the first two, a chat asks "How did we do?" with five faces, and offers **Not solved? Keep chatting**. If the customer keeps chatting, AutoPilot answers again. Email customers are not asked. See [Customer rating](/conversations/manage#customer-rating).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Turn it on" icon="toggle-right" href="/autopilot/start">Let AI answer your customers first.</Card>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+  <Card title="Channels" icon="broadcast" href="/autopilot/channels">Where AutoPilot answers.</Card>
+</CardGroup>

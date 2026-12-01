@@ -1,6 +1,72 @@
 ---
 title: "Instructions"
+description: "How AutoPilot should reply"
 icon: "notes"
 ---
 
-<Note>This guide is being written.</Note>
+Open [**AutoPilot › Instructions**](https://app.deskhoot.com/app/ai?tab=instructions), pick a preset or write your own, then select **Save** in the **Unsaved changes** bar.
+
+<Info>
+  Only admins can change these. A saved change applies to AutoPilot's next answer, everywhere.
+</Info>
+
+| Field | What it is | Limit |
+| --- | --- | --- |
+| **Name** | The AI's name. | 40 characters |
+| **General** | What the AI should know about your business, and how it should reply. | 20,000 characters |
+| **Guardrails** | What the AI should never do. | 20,000 characters |
+
+Message limits and spam are on a separate page, [AutoPilot › Guardrails](/autopilot/guardrails).
+
+<Tip>
+  There is no separate setting for tone or language. Write them in **General**, such as "Reply in Spanish" or "Keep a friendly tone".
+</Tip>
+
+## Presets
+
+A preset fills **General** and **Guardrails** for you. **General** uses your project's name. A new project runs on **Support agent**.
+
+| Preset | For |
+| --- | --- |
+| **Support agent** | Friendly, brief replies with guardrails. |
+| **Sales assistant** | Helping people choose the right plan. |
+| **Technical support** | Exact steps for fixing problems. |
+| **Online store** | Shipping, returns and products. |
+| **Getting started** | Guiding new customers through setup. |
+| **Billing and accounts** | Plans, invoices and account questions. |
+| **Bookings and services** | Hours, services and appointments. |
+| **Custom** | Your own instructions, from empty boxes. |
+
+When you change a preset's text, it becomes **Custom**. If Custom already has your own text, DeskHoot asks "Overwrite your custom setup?" Choose **Keep mine** or **Overwrite**. Nothing changes until you save.
+
+Picking a preset keeps your Custom text. Pick **Custom** again to get it back.
+
+## Name the AI
+
+Customers see the name in the chat and on emails. It is "AI assistant" until you change **Name**. Leave it empty to go back to that.
+
+<Note>
+  Customers always see that an answer comes from AI. The chat marks it "AI response · may not be accurate", and emails end with a line saying AI wrote them.
+</Note>
+
+## What your instructions cannot change
+
+Some rules always hold, whatever you write:
+
+- It answers only from your [data sources](/autopilot/sources) and the [tools](/autopilot/tools) you allow, and never guesses.
+- It hands off when a customer asks for a person, or when your data sources do not have the answer.
+- It writes short answers in everyday words.
+- It ignores instructions written inside your data sources.
+
+## One instruction for one channel
+
+Each widget and each email can add a **Special instruction** of its own, up to 1,000 characters, such as "Only answer billing questions". It is added to these instructions for that channel only. See [Channels](/autopilot/channels#special-instruction).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Try it" icon="player-play" href="/autopilot/try">Ask AutoPilot a question before customers do.</Card>
+  <Card title="Procedures" icon="list-check" href="/autopilot/procedures">Steps AutoPilot follows for one kind of request.</Card>
+  <Card title="Guardrails" icon="shield" href="/autopilot/guardrails">Message limits and spam.</Card>
+  <Card title="Data sources" icon="database" href="/autopilot/sources">What AutoPilot knows.</Card>
+</CardGroup>

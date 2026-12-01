@@ -1,6 +1,85 @@
 ---
 title: "Turn it on"
+description: "Let AI answer your customers first"
 icon: "toggle-right"
 ---
 
-<Note>This guide is being written.</Note>
+AutoPilot is the AI that answers new conversations first. It answers from your own [data sources](/autopilot/sources), and [hands off to your team](/autopilot/handoff) when it cannot help.
+
+<Steps>
+  <Step title="Add a data source">
+    Open [**AutoPilot › Data sources**](https://app.deskhoot.com/app/ai?tab=sources) and add your website, files, text or questions and answers. Wait until one shows **Ready**.
+  </Step>
+  <Step title="Try it">
+    Ask it a few questions on [**AutoPilot › Try it**](https://app.deskhoot.com/app/ai?tab=try).
+  </Step>
+  <Step title="Open a widget or email">
+    Open [**AutoPilot › Channels**](https://app.deskhoot.com/app/ai?tab=channels) and select **Edit** beside a widget or an email. Or open it from [**Channels**](https://app.deskhoot.com/app/channels): select a widget or an email, then its **AutoPilot** page.
+  </Step>
+  <Step title="Switch it on">
+    Turn the switch on, then select **Save** in the **Unsaved changes** bar. The card reads **AI answers first**.
+  </Step>
+</Steps>
+
+<Info>
+  Each widget and each email has its own switch. A new widget or email starts with it off. If you kept AutoPilot on when you signed up, your first widget already has it on, and your website was added as a data source. Only admins can change AutoPilot.
+</Info>
+
+<Warning>
+  The switch stays locked until a data source is ready. It shows **Add data sources first**.
+</Warning>
+
+## What AutoPilot does
+
+| | AutoPilot |
+| --- | --- |
+| **Answers** | New conversations on the widgets and emails it is on for. |
+| **Knows** | Only what is in your data sources, and what a [tool](/autopilot/tools) looks up. It does not guess, and it does not search the web. |
+| **Follows** | Your [instructions](/autopilot/instructions) and [procedures](/autopilot/procedures). |
+| **Can use** | The [tools](/autopilot/tools) you allow, such as looking a customer up or sending a form. |
+| **Stops** | When it [hands off](/autopilot/handoff), or a teammate replies or takes over. It does not come back to that conversation. |
+| **Closes** | A conversation it answered closes by itself after a quiet day, or when the customer selects **Resolve**. See [Conversations that end without a handoff](/autopilot/handoff#conversations-that-end-without-a-handoff). |
+
+It does not join a conversation that was already open when you switched it on.
+
+While AutoPilot answers, a conversation has no owner and your team is not notified. Find it under [**Conversations › AutoPilot**](https://app.deskhoot.com/app/conversations?tab=autopilot).
+
+## What customers see
+
+<Columns cols={2}>
+  <Card title="In the chat" icon="message">
+    The AI's name above its answers, and "AI response · may not be accurate" under them. It can offer replies to tap, and the chat has a **Resolve** button while AutoPilot is answering.
+  </Card>
+  <Card title="By email" icon="mail">
+    A reply without formatting, from the AI's name and your project's name, ending with a line that says it was written by AI and may not be accurate.
+  </Card>
+</Columns>
+
+The AI is called "AI assistant" unless you give it another name under [Instructions](/autopilot/instructions#name-the-ai). Customers never see which sources an answer came from. Your team does.
+
+## Limits
+
+| Limit | How many |
+| --- | --- |
+| **AI answers in one chat** | Up to 25 |
+| **AI answers in one email conversation** | Up to 8 |
+| **AI answers in a month** | A monthly total, where your project has one |
+
+At a limit, the customer's next message goes to your team. AutoPilot writes nothing more. In the chat, the customer sees "An agent will connect with you soon." or the name of the teammate who joined. By email, the next reply comes from your team.
+
+## Turn it off
+
+Switch it off on the same page and save. The card reads **Team only**. Conversations AutoPilot was answering go to your team on the customer's next message. Ones where the customer does not write again close after a quiet day.
+
+<Note>
+  If you delete every data source, new conversations go straight to your team. The switch still shows on. Conversations AutoPilot is already answering carry on until it hands off.
+</Note>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Data sources" icon="database" href="/autopilot/sources">What AutoPilot knows.</Card>
+  <Card title="Instructions" icon="notes" href="/autopilot/instructions">How AutoPilot should reply.</Card>
+  <Card title="Channels" icon="broadcast" href="/autopilot/channels">Where AutoPilot answers.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+</CardGroup>

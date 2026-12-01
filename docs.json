@@ -133,10 +133,11 @@
               "autopilot/start",
               "autopilot/sources",
               "autopilot/instructions",
-              "autopilot/procedures",
-              "autopilot/guardrails",
-              "autopilot/channels",
               "autopilot/try",
+              "autopilot/channels",
+              "autopilot/procedures",
+              "autopilot/tools",
+              "autopilot/guardrails",
               "autopilot/handoff"
             ]
           },

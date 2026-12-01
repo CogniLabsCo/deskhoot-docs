@@ -1,6 +1,68 @@
 ---
 title: "Channels"
+description: "Where AutoPilot answers"
 icon: "broadcast"
 ---
 
-<Note>This guide is being written.</Note>
+Each widget and each email has its own AutoPilot switch. [**AutoPilot › Channels**](https://app.deskhoot.com/app/ai?tab=channels) shows them all in one list.
+
+| On the list | What it shows |
+| --- | --- |
+| **Widgets** and **Emails** | Each group, with how many are on. |
+| A row | The name, the widget's website (or **Not installed**) or the email's address, its special instruction, and **On** or **Off**. |
+| **Edit** | Opens that channel's own AutoPilot page. |
+
+## A channel's AutoPilot page
+
+Each widget and each email has an **AutoPilot** page beside its other pages. Turn the switch on or off, then select **Save** in the **Unsaved changes** bar.
+
+| Switch | The card reads | What happens |
+| --- | --- | --- |
+| On | **AI answers first** | AutoPilot answers each new conversation, then hands off to your team. |
+| Off | **Team only** | Every conversation goes to your team. |
+
+The page draws the path a new conversation takes: from the channel, to AutoPilot, to your team.
+
+<Warning>
+  The switch stays locked, with **Add data sources first**, until a [data source](/autopilot/sources) is ready. The Special instruction box shows once it is unlocked.
+</Warning>
+
+It is off to begin with, and only admins can change it. See [Turn it off](/autopilot/start#turn-it-off) for what happens when you switch it off.
+
+## Special instruction
+
+Write one instruction for this channel only, up to 1,000 characters, such as "Only answer billing questions, and reply in Spanish."
+
+It is added to your [instructions](/autopilot/instructions) for conversations on this channel. It does not replace them.
+
+## Widget or email
+
+| | Widget | Email |
+| --- | --- | --- |
+| **AI answers in one conversation** | Up to 25 | Up to 8 |
+| **How it writes** | For a chat | As a plain-text email |
+| **Replies to tap, forms and meetings** | Yes | No |
+| **Resolve button and rating for the customer** | Yes | No |
+| **[Rate limit](/autopilot/guardrails#rate-limit)** | Counted | Not counted |
+| **A message with only files** | Goes to your team | Goes to your team |
+
+At a limit, the customer's next message goes to your team. See [Handing off to a person](/autopilot/handoff).
+
+## With routing
+
+Routing goes first, then AutoPilot answers.
+
+- The conversation sits in its inbox with nobody assigned, under **AutoPilot**, and your team is not notified.
+- On a channel with Smart routing, AutoPilot picks the inbox again when it decides to hand off. If it is not sure, the conversation stays where it is.
+- On a widget with a Menu, AutoPilot knows which option the customer picked, and the option's auto-reply is not sent.
+
+See routing for a [widget](/widgets/routing#with-autopilot) or an [email](/email/routing#with-autopilot).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Turn it on" icon="toggle-right" href="/autopilot/start">Let AI answer your customers first.</Card>
+  <Card title="Instructions" icon="notes" href="/autopilot/instructions">How AutoPilot should reply.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+  <Card title="Guardrails" icon="shield" href="/autopilot/guardrails">Message limits and spam.</Card>
+</CardGroup>
