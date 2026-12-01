@@ -1,6 +1,104 @@
 ---
 title: "Cal.com and Calendly"
+description: "Offer a meeting in the chat"
 icon: "calendar"
 ---
 
-<Note>This guide is being written.</Note>
+Connect your calendar, and a customer can pick a time for a meeting without leaving the chat.
+
+<Steps>
+  <Step title="Open Integrations">
+    Open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) and select **Connect** on Cal.com or Calendly.
+  </Step>
+  <Step title="Connect your account">
+    Approve DeskHoot, or paste a key if DeskHoot asks for one.
+  </Step>
+  <Step title="Choose who can offer what">
+    The calendar's page opens. Agents can already offer every kind of meeting. Turn off the ones they should not offer, or turn some on for AutoPilot, then select **Save** in the **Unsaved changes** bar.
+  </Step>
+</Steps>
+
+| If DeskHoot asks for a key | Where to get it |
+| --- | --- |
+| **Cal.com** | In Cal.com, open Settings, then Developer, then API keys, and add a key that never expires. |
+| **Calendly** | In Calendly, open Integrations & apps, then API and webhooks, and create a personal access token. |
+
+<Info>
+  Only admins can connect a calendar or change its page. A project connects one Cal.com account and one Calendly account, and both can be connected at once. Each counts toward the [10 integrations](/tools/integrations#limits) a project can have.
+</Info>
+
+## The calendar's page
+
+| Part | What it does |
+| --- | --- |
+| **Who can offer it** | One column for each kind of meeting, with a row for **Agents** and a row for **AutoPilot**. A new kind of meeting starts on for agents and off for AutoPilot. |
+| **What the customer gets** | The message sent when a teammate offers the selected kind of meeting, up to 500 characters. Left empty, it reads "Pick a time that suits you." AutoPilot writes its own words. |
+| **Refresh** | Fetches your kinds of meeting again, after you change them in the calendar. |
+| Inboxes | **All inboxes**, or only the ones you pick. The card, `/book` and AutoPilot only offer this calendar's meetings in those inboxes. |
+
+<Warning>
+  Switching a kind of meeting off for **Agents** stops everyone from offering it, leaders and admins too.
+</Warning>
+
+Some kinds of meeting cannot be booked in the chat. They open the calendar's own page instead: ones that take a payment, repeat, ask their own questions, or ask where to meet.
+
+## Offer a meeting
+
+In a conversation, type `/book`, or use the calendar's card in [**Conversation details**](/conversations/reply#the-customer-beside-the-conversation).
+
+| Conversation | What is sent |
+| --- | --- |
+| **Chat** | Your message and a card with **Pick a time**. |
+| **Email** | Your message and a link to the calendar's own booking page, with their name and email filled in. A meeting with no page of its own can only be offered in a chat. |
+
+## What the customer does
+
+<Steps>
+  <Step title="They select Pick a time" icon="pointer">
+    Free days and times show three weeks at a time, in their own timezone, up to 180 days ahead. A meeting that is booked on the calendar's own page opens there instead.
+  </Step>
+  <Step title="They give a name and email" icon="user">
+    Only if DeskHoot does not already know them.
+  </Step>
+  <Step title="They book" icon="calendar-check">
+    The chat shows the date, time and place, with links to reschedule or cancel.
+  </Step>
+</Steps>
+
+Their choice is posted as their own message, such as "Monday 23 November, 10:30 (GMT+1)".
+
+<Note>
+  A name and email typed here are not treated as verified, and are not saved to the customer.
+</Note>
+
+## What your team sees
+
+| Where | What shows |
+| --- | --- |
+| **The calendar's card** | The customer's latest 5 meetings, marked **Booked**, **Past** or **Cancelled**. Meetings booked elsewhere show only for a customer whose email DeskHoot trusts. See [Verified customers](/customers/verified). |
+| **The conversation** | In a chat, the offer changes to **Booked** with the time. A line is added when a meeting is moved or cancelled, or booked on the calendar's own page. |
+
+To cancel, select the **×** on a meeting, add a reason if you like, then select **Cancel meeting**. It works for a meeting booked through DeskHoot that is still ahead. The customer gets the calendar's own cancellation email, and sees "Your meeting was cancelled." in the chat.
+
+## With AutoPilot
+
+AutoPilot offers a meeting only for the kinds you turned on for it, and only in chats. See [Tools AutoPilot can use](/autopilot/tools).
+
+## Disconnect a calendar
+
+Select **Disconnect** on the calendar's page. Your team and AutoPilot can no longer offer its meetings, and its card leaves every conversation. Meetings already booked stay on the calendar.
+
+<Warning>
+  DeskHoot forgets the meetings it booked through that calendar, so they can no longer be cancelled from a conversation. Meeting cards a customer has not used yet stop working. Connecting again starts with fresh choices.
+</Warning>
+
+If DeskHoot is removed on the calendar's side, the page shows **Disconnected**. **Connect again** with the same account keeps your choices.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Integrations" icon="plug" href="/tools/integrations">Connect Stripe, calendars and your own API.</Card>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Tools AutoPilot can use" icon="tool" href="/autopilot/tools">Lookups, actions, forms and meetings.</Card>
+  <Card title="Forms" icon="forms" href="/tools/forms">Ask for details in the chat.</Card>
+</CardGroup>

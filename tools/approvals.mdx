@@ -1,0 +1,73 @@
+---
+title: "Approvals"
+description: "Ask a leader or admin before an action runs"
+icon: "circle-check"
+---
+
+Some actions need a yes from a leader or an admin before they run. The steps are the same for [Stripe's actions](/tools/stripe#actions) and [your own](/tools/actions).
+
+## When an action needs approval
+
+| When | Example |
+| --- | --- |
+| Its rule is **Needs approval** | An agent cancels a subscription. |
+| It is above your limit, for Stripe | An agent refunds more than their limit. |
+| There is no exchange rate for the currency, for Stripe | A refund in a currency DeskHoot cannot convert that day. |
+
+An admin sets these rules. See [Change who can do what](/tools/stripe#change-who-can-do-what) for Stripe, and [Who can use it](/tools/actions#who-can-use-it) for your own actions.
+
+## Ask for approval
+
+<Steps>
+  <Step title="Open the action" icon="click">
+    Fill it in as usual. The button reads **Ask for approval**.
+  </Step>
+  <Step title="Ask" icon="send">
+    Select it. A private note marked **Needs approval** is added to the conversation.
+  </Step>
+  <Step title="Tell the customer" icon="message">
+    For a Stripe action, DeskHoot offers a message saying you asked your team and will update them.
+  </Step>
+</Steps>
+
+Nothing has changed yet. The action runs only when it is approved. A request does not expire, and it cannot be withdrawn.
+
+## Approve or decline
+
+The inbox's leaders, and admins, get "An action needs your approval" in the [bell](/conversations/notifications#the-bell). Open the conversation and select **Approve** or **Decline** on the note.
+
+| Choice | What happens |
+| --- | --- |
+| **Approve** | The action runs straight away, against the latest details. The note shows the result and who approved. |
+| **Decline** | Nothing runs. The note shows **Declined**, and who declined. |
+
+<Note>
+  The teammate who asked is not notified. They see the result on the note. For Stripe, the approved note has the message for the customer ready to copy.
+</Note>
+
+<Warning>
+  A leader can approve only what their own rule lets them run themselves. A refund of 600 needs an admin when leaders are limited to 500. The message reads "This is beyond what you can approve. An admin has to."
+</Warning>
+
+## If it cannot be approved
+
+| Message | Why |
+| --- | --- |
+| "Someone already answered this request." | Another leader or admin got there first. |
+| A message from Stripe, such as "That payment has $20.00 left to refund." | Things changed since it was asked. |
+| "This action isn't turned on." | One of your own actions was switched off in the meantime. |
+| "This integration no longer exists." | Stripe was disconnected in the meantime. |
+| "Only this inbox's leaders and admins can answer this." | You are not a leader of the conversation's inbox. |
+
+## AutoPilot never asks
+
+AutoPilot has no approval step. When something is more than it may do, it changes nothing and [hands off](/autopilot/handoff) to your team.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Stripe" icon="brand-stripe" href="/tools/stripe">Plans, invoices and payments beside the conversation.</Card>
+  <Card title="Actions" icon="click" href="/tools/actions">Requests to your own systems.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Notifications" icon="bell-ringing" href="/conversations/notifications">The bell, sounds, email and browser alerts.</Card>
+</CardGroup>

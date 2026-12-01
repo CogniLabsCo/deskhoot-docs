@@ -1,6 +1,88 @@
 ---
 title: "Integrations"
+description: "Connect Stripe, calendars and your own API"
 icon: "plug"
 ---
 
-<Note>This guide is being written.</Note>
+An integration brings details from another system into DeskHoot, so your team sees them beside the conversation. Open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations).
+
+<Columns cols={2}>
+  <Card title="Stripe" icon="brand-stripe" href="/tools/stripe">
+    Plans, invoices and payments, with refunds and more.
+  </Card>
+  <Card title="Cal.com and Calendly" icon="calendar" href="/tools/calendars">
+    Offer a meeting in the chat.
+  </Card>
+  <Card title="Your own API" icon="api" href="/tools/custom-source">
+    Show details from your own system.
+  </Card>
+  <Card title="Actions" icon="click" href="/tools/actions">
+    Let your team and AutoPilot do things in your systems.
+  </Card>
+</Columns>
+
+<Info>
+  Only admins can connect or change an integration. Your team meets them inside conversations.
+</Info>
+
+## The Integrations page
+
+| Group | What is in it |
+| --- | --- |
+| **Apps** | Stripe, Cal.com and Calendly. Select **Connect** on one. |
+| **Your own APIs** | Integrations you build yourself. Select **Add**, or **New API** once you have one. |
+
+| Status | Meaning |
+| --- | --- |
+| **Not connected** | Not set up yet. Select **Connect**. |
+| **Live** or **Test mode** | Stripe is connected, to a live or a test account. |
+| **Connected** | A calendar is connected. |
+| **Working** | Your own API is answering. |
+| **Not responding** | Your own API or a calendar stopped answering. For your own API it shows since when. |
+| **Disconnected** | The other side removed DeskHoot. Connect it again. |
+| **Needs an address**, **Needs a test or an example answer**, **Needs a name** or **Not added yet** | A draft of your own API. Your team cannot see it yet. |
+
+Cards on this page show example values, marked **Example**.
+
+## Where a connected integration shows up
+
+| Where | What your team sees |
+| --- | --- |
+| **Beside a conversation** | A card with the customer's details, in **Conversation details**. |
+| **A slash command** | Stripe's command, `/stripe`, and your own API's command post the card as a private note. A calendar's `/book` offers a meeting to the customer. See [Slash commands](/conversations/reply#slash-commands). |
+| **AutoPilot** | AutoPilot can look a customer up in Stripe or your own API, using only the details you turned on for it. See [Tools AutoPilot can use](/autopilot/tools). |
+
+Cards fill only for customers who are signed in on your website. See [Verify users](/sdk/identify).
+
+Stripe and your own API keep a customer's answer for 5 minutes, for the whole team. Select **Refresh** on the card to ask again.
+
+## Settings each integration has
+
+| Setting | Your own API | Stripe | Calendars |
+| --- | --- | --- | --- |
+| Who sees what | **Who sees it**: each detail, for Agents, Leaders and AutoPilot | **What they see**: six groups of details, for Agents, Leaders and AutoPilot | **Who can offer it**: each kind of meeting, for Agents and AutoPilot |
+| Inboxes | **All inboxes**, or the ones you pick | The same | The same |
+| When it loads | **Loads with the conversation** or **Loads when asked** | The same | Not there |
+| Command | You choose it | `/stripe` | `/book` |
+
+**Loads when asked** shows a **Load** button on the card. AutoPilot starts with nothing turned on. Changes are saved with the **Unsaved changes** bar.
+
+<Note>
+  A teammate sees an integration's card only if they may see at least one of its details. A card posted with a command only holds details agents may see.
+</Note>
+
+## Limits
+
+| Limit | How many |
+| --- | --- |
+| **Integrations in a project** | Up to 10. Stripe, each calendar, and each of your own APIs count, drafts included. Actions and forms do not count. |
+| **Accounts** | One Stripe account, one Cal.com account and one Calendly account. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Stripe" icon="brand-stripe" href="/tools/stripe">Plans, invoices and payments beside the conversation.</Card>
+  <Card title="Your own API" icon="api" href="/tools/custom-source">Show details from your own system.</Card>
+  <Card title="Actions" icon="click" href="/tools/actions">Requests to your own systems.</Card>
+  <Card title="Tools AutoPilot can use" icon="tool" href="/autopilot/tools">Lookups, actions, forms and meetings.</Card>
+</CardGroup>

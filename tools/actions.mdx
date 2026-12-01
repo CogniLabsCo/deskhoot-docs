@@ -1,6 +1,126 @@
 ---
 title: "Actions"
+description: "Requests to your own systems"
 icon: "click"
 ---
 
-<Note>This guide is being written.</Note>
+An action is a request DeskHoot sends to your own system, such as "Cancel order". Your team runs it from a conversation, and AutoPilot can run it too, if you allow it.
+
+[**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions) lists everything your team can do from a conversation.
+
+| Group | What is in it |
+| --- | --- |
+| **Apps** | Stripe's actions, once [Stripe](/tools/stripe) is connected. |
+| **Your own** | Actions you build. This page is about these. |
+| **Built in** | Your [forms](/tools/forms). |
+
+<Note>
+  An action needs a developer to add an address to your system that does the work. Only admins can make or change actions.
+</Note>
+
+## Make an action
+
+<Steps>
+  <Step title="Add it">
+    Under **Your own**, select **Add**, or **New action** once you have one. It is created straight away. To drop it, use **Delete action**.
+  </Step>
+  <Step title="Name it">
+    Type a name, such as "Cancel order". Its command follows the name, such as `/cancel-order`.
+  </Step>
+  <Step title="Say what it needs">
+    Under **What it needs**, add what the person running it has to fill in, such as an order number. Typing `{{order_id}}` in the request adds it here for you.
+  </Step>
+  <Step title="Set the request">
+    Choose the method and type the address, such as `https://api.yoursite.com/orders/{{order_id}}/cancel`.
+  </Step>
+  <Step title="Try it">
+    Fill in test values and select **Send test**. It sends a real request for a made-up customer, so use values that are safe to change.
+  </Step>
+  <Step title="Turn it on">
+    Select **Turn on**. A new action is off, and it needs an address before it can be on.
+  </Step>
+</Steps>
+
+## The parts of an action
+
+| Part | What it is | Limit |
+| --- | --- | --- |
+| **When to use it** | Tells AutoPilot when to run it. Your team does not see it. | 600 characters |
+| **What it needs** | The things to fill in. Each has a **Name**, a **Type** (Text, Number, Yes or no, or List), **What it is**, and is required or optional. | Up to 12 |
+| **The request** | The method (GET, POST, PUT, PATCH or DELETE) and the address. It has to start with `https://`. | |
+| **Headers** | Such as an Authorization header. A saved value is never shown again. | Up to 10 |
+| **Body** | JSON to send, with the things it needs put in. Not for GET. | 8,000 characters |
+| **The team sees** | **The team sees everything** from the answer, or **Only the fields you pick**. You pick after a test. AutoPilot is told only these fields. | The note shows up to 12 |
+| **Command** | The slash command that runs it. Lowercase letters, numbers and dashes. It cannot match a built-in command, another action, an integration or a form. | 30 characters |
+| Inboxes | **All inboxes**, or only the ones you pick. | |
+
+Everything an action needs has to appear in the request. Customer details, such as their ID, are filled in by DeskHoot.
+
+## Who can use it
+
+| For | Choices | Starts on |
+| --- | --- | --- |
+| **Agents** and **Leaders** | **Can run it**, **Needs approval** or **Off** | Can run it |
+| **AutoPilot** | **Off**, **Only inside a procedure** or **Can run it** | Off |
+
+Admins can always run it. See [Approvals](/tools/approvals) and [Tools AutoPilot can use](/autopilot/tools).
+
+## Run an action
+
+In a conversation, type the action's command, or select it on the **Actions** card in **Conversation details**.
+
+<Steps>
+  <Step title="Fill it in" icon="forms">
+    A box asks for what the action needs.
+  </Step>
+  <Step title="Select Run" icon="player-play">
+    That is the confirmation. If it needs approval, the button reads **Ask for approval**.
+  </Step>
+  <Step title="See the result" icon="note">
+    A private note is added, marked **Done**, with what was filled in and the answer.
+  </Step>
+</Steps>
+
+| | Running an action |
+| --- | --- |
+| **The customer** | Always the conversation's customer. An action that needs a customer detail does not run for a customer without it, such as a guest. |
+| **When your system refuses** | Its message is passed on, such as "Your endpoint answered 409: Order already shipped". |
+| **Your system has to** | Answer within 10 seconds, without a redirect. |
+| **Record** | Every run adds a line to the activity log, and can send an "Action ran" [webhook](/tools/webhooks). |
+
+## With AutoPilot
+
+| Choice | What AutoPilot does |
+| --- | --- |
+| **Can run it** | Runs it by itself while answering, without asking the customer first. The note is marked **Done by AutoPilot**. |
+| **Only inside a procedure** | Runs it only as a step of a [procedure](/autopilot/procedures) that names it. |
+
+AutoPilot runs up to 2 actions in one answer, never repeats one with the same details, and hands off if an action fails. See [Limits in one answer](/autopilot/tools#limits-in-one-answer).
+
+<Warning>
+  With **Can run it**, AutoPilot decides when to run the action from **When to use it**. Write that carefully, and use **Only inside a procedure** for anything that changes money or orders.
+</Warning>
+
+## The signing secret
+
+DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once. Select **Copy secret** and give it to your developer. **Replace secret** makes the old one stop working straight away.
+
+## Limits
+
+| Limit | How many |
+| --- | --- |
+| **Your own actions** | Up to 50 |
+| **Runs** | Up to 30 a minute for each person |
+
+## Delete an action
+
+Select **Delete action**. Your team and AutoPilot can no longer use it. Notes from past runs stay in their conversations. Procedures that use it stop until you fix them.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Approvals" icon="circle-check" href="/tools/approvals">Ask a leader or admin before an action runs.</Card>
+  <Card title="Procedures" icon="list-check" href="/autopilot/procedures">Steps AutoPilot follows for one kind of request.</Card>
+  <Card title="Your own API" icon="api" href="/tools/custom-source">Show details from your own system.</Card>
+  <Card title="Forms" icon="forms" href="/tools/forms">Ask for details in the chat.</Card>
+</CardGroup>

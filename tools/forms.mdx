@@ -1,6 +1,120 @@
 ---
 title: "Forms"
+description: "Ask for details in the chat"
 icon: "forms"
 ---
 
-<Note>This guide is being written.</Note>
+A form asks a customer for details inside the chat, such as their contact details or an order number.
+
+<Columns cols={2}>
+  <Card title="Collect leads" icon="user-plus">
+    Asks for name, email and phone. A project has one.
+  </Card>
+  <Card title="Collect data" icon="list-details">
+    Asks for anything else. You can have several.
+  </Card>
+</Columns>
+
+<Steps>
+  <Step title="Add a form">
+    Open [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions). Under **Built in**, select **Add** on Collect leads or Collect data. For another Collect data form, select **New form**. It is created straight away.
+  </Step>
+  <Step title="Write the message">
+    Under **Message**, write what you ask the customer. Up to 500 characters.
+  </Step>
+  <Step title="Set the fields">
+    Give each field a label and a type, and make it required or optional. Select **Add a field** for more.
+  </Step>
+  <Step title="Turn it on">
+    Select **Turn on**. A new form is off.
+  </Step>
+</Steps>
+
+<Info>
+  Only admins can make or change forms. A preview on the page shows the form as the customer will see it.
+</Info>
+
+## Fields and limits
+
+| | Choices and limits |
+| --- | --- |
+| **Field types** | Text, Number, Email, Phone, Date, or Yes or no |
+| **Fields in a form** | 1 to 20 |
+| **A field's label** | Up to 60 characters |
+| **Forms in a project** | Up to 20 |
+| **Command** | Up to 30 characters. It cannot match a built-in command, another form, an action or an integration. |
+| **Name** | A Collect data form can be renamed, up to 60 characters. Collect leads keeps its name. |
+
+## Who can send it
+
+| For | Choices | Starts on |
+| --- | --- | --- |
+| **Agents** | **Can send it** or **Off** | Can send it |
+| **AutoPilot** | **Sends it when it's needed** or **Off** | Sends it when it's needed |
+
+<Warning>
+  Setting **Agents** to **Off** stops everyone on your team from sending the form, leaders and admins too.
+</Warning>
+
+## Send a form
+
+In a chat, type the form's command, such as `/collect-lead`. The form goes straight to the customer. The command is not offered once the conversation is closed or the customer is blocked.
+
+<Warning>
+  A form is filled in inside the chat, so it cannot be sent in an email conversation. Its command does not show there.
+</Warning>
+
+AutoPilot sends a form by itself in chats, when a conversation calls for it: one form in an answer, under its message. A form can also be a step of a [procedure](/autopilot/procedures). Set **AutoPilot** to **Off** to keep it out of both.
+
+## What the customer sees
+
+<Steps>
+  <Step title="The form shows in the chat" icon="forms">
+    Your message, the fields, and a **Send** button.
+  </Step>
+  <Step title="They fill it in" icon="pencil">
+    The chat checks each field, such as "Email doesn't look like an email address." They have to fill in at least one.
+  </Step>
+  <Step title="Their answers are posted" icon="message">
+    As their own message, one line for each field they filled in. The form then shows **Sent**.
+  </Step>
+</Steps>
+
+- A form takes one answer. A second try shows "You've already answered this."
+- A form already sent does not change when you change the form later.
+- Answers are not treated as verified, and are not saved to the customer.
+
+## Where the answers go
+
+| Form | Listed under |
+| --- | --- |
+| **Collect leads** | [**Customers › Leads**](https://app.deskhoot.com/app/customers?tab=leads) |
+| **Collect data** | [**Customers › Collected data**](https://app.deskhoot.com/app/customers?tab=data) |
+
+Each list has a column for each field, the customer, and when it was received. Select a row to open its conversation. With several forms, pick one or **All forms**.
+
+| | How many |
+| --- | --- |
+| **On the page** | The newest 200 |
+| **Export CSV** | Up to 5,000, for the form you picked |
+
+Only admins can see these lists. Your team sees each answer in its conversation. See [Customers](/customers/list).
+
+A filled-in form can also tell your own system, with the **Lead collected** and **Data collected** [webhooks](/tools/webhooks).
+
+## Delete a form
+
+Select **Delete form**.
+
+<Danger>
+  Deleting a form also deletes the leads or answers it collected from these lists. This cannot be undone. The answers stay in their conversations.
+</Danger>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customers" icon="address-book" href="/customers/list">Customers, leads and collected data.</Card>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Tools AutoPilot can use" icon="tool" href="/autopilot/tools">Lookups, actions, forms and meetings.</Card>
+  <Card title="Webhooks" icon="webhook" href="/tools/webhooks">Tell your systems when a lead comes in.</Card>
+</CardGroup>

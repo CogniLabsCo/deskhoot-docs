@@ -1,6 +1,115 @@
 ---
-title: "Custom source"
+title: "Your own API"
+description: "Show details from your own system"
 icon: "api"
 ---
 
-<Note>This guide is being written.</Note>
+Show details from your own system beside a conversation, such as a customer's orders. DeskHoot asks an address on your server about the signed-in customer, and turns the answer into a card.
+
+<Note>
+  This needs a developer to add an address to your system that answers with the customer's details. **Copy setup prompt** on the page gives them a ready brief.
+</Note>
+
+<Steps>
+  <Step title="Add it">
+    Open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations). Under **Your own APIs**, select **Add**.
+  </Step>
+  <Step title="Name it">
+    Type a name, such as "Orders". Up to 60 characters.
+  </Step>
+  <Step title="Enter the address">
+    Choose GET or POST and type the address DeskHoot should ask, such as `https://api.yoursite.com/customers/{customer.id}`. With POST, DeskHoot sends the customer's ID, email and billing ID for you. With GET, add the customer to the address with the buttons under it, such as **Customer ID**.
+  </Step>
+  <Step title="Build the card">
+    Select **Send a test request**, type a real customer's ID under **Test customer**, then select **Send test request**. Or select **Paste an example answer**, paste it, then select **Build the card**.
+  </Step>
+  <Step title="Save">
+    Select **Add source**, or **Save** in the **Unsaved changes** bar. Your team sees the card in conversations from then on.
+  </Step>
+</Steps>
+
+Until it is added, it is a draft that your team cannot see. Adding needs a name, an address and a card. Two integrations cannot share a name.
+
+## The address
+
+| Rule | Detail |
+| --- | --- |
+| **Secure** | It has to start with `https://`, be on the public internet, and not redirect. |
+| **Customer details** | Put a detail such as `{customer.id}` or `{customer.email}` after the host name. DeskHoot fills it in for each customer. |
+| **Headers** | Up to 10, such as an Authorization header. A saved value is never shown again. |
+| **Answer** | A JSON object, within 10 seconds, up to 256 KB. |
+
+<Warning>
+  The card only fills for customers who are signed in on your website. Details come only from what your website signed or your server sent. A teammate cannot type them in. See [Verify users](/sdk/identify).
+</Warning>
+
+## Build the card
+
+<Columns cols={2}>
+  <Card title="Send a test request" icon="send">
+    DeskHoot calls your address once and builds the card from the answer. It asks about a made-up customer unless you type a real one under **Test customer**.
+  </Card>
+  <Card title="Paste an example answer" icon="clipboard">
+    Paste what your address answers. Nothing is sent.
+  </Card>
+</Columns>
+
+DeskHoot puts the first 6 values on the card and offers the rest under **Also sent**. A list shows as how many items it holds.
+
+| For each row | You can |
+| --- | --- |
+| Order | Drag the row by its grip. |
+| Label | Select the pencil and rename it, up to 40 characters. |
+| **Show as** | Text, Number, Badge, Date, Time ago or Link. |
+| Hide | Leave it off the card. A hidden row is hidden from everyone, AutoPilot too. |
+
+A card reads up to 40 fields from an answer.
+
+## Who sees it
+
+Under **Who sees it**, show or hide each detail for **Agents**, **Leaders** and **AutoPilot**. Your team starts with every detail, and AutoPilot with none. Admins always see every detail.
+
+The command follows the name, such as `/orders`, and can be up to 30 characters. See [Integrations](/tools/integrations#settings-each-integration-has) for inboxes and loading.
+
+## The signing secret
+
+DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once, on the page that opens when you add the integration. Select **Copy secret** and give it to your developer. If you leave before copying it, replace it.
+
+<Warning>
+  **Replace secret** makes the old one stop working straight away. Until your server uses the new one, its requests are refused and the card shows an error.
+</Warning>
+
+## What DeskHoot keeps
+
+| | Kept |
+| --- | --- |
+| **The secret and header values** | Encrypted, and never shown again. |
+| **Answers** | Only the values DeskHoot read, for 5 minutes. |
+| **The last test** | Its values, encrypted, until you test again. |
+| **A log of each request** | Its time, status and any error. |
+
+## When it fails
+
+| The card says | What to check |
+| --- | --- |
+| **Your endpoint took longer than 10 seconds** | Make the address answer faster. |
+| **We couldn't reach this address** | The address, and that your server is up and on the public internet. |
+| **Your endpoint refused the request (401)** | The signing secret on your server, or your Authorization header. |
+| **Your endpoint answered 404** | Whether your system knows this customer. The made-up test customer usually gets this. |
+| **Your endpoint redirects** | Use its final address. |
+| **Your endpoint didn't answer with JSON** | It has to answer with a JSON object, up to 256 KB. |
+
+Admins see the real error on the card. Everyone else sees "This couldn't be loaded just now."
+
+## Remove it
+
+Select **Remove integration**. Its card leaves every conversation. Nothing changes on your side.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Integrations" icon="plug" href="/tools/integrations">Connect Stripe, calendars and your own API.</Card>
+  <Card title="Actions" icon="click" href="/tools/actions">Requests to your own systems.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: tell DeskHoot who the customer is.</Card>
+  <Card title="Webhooks" icon="webhook" href="/tools/webhooks">Tell your systems when something happens.</Card>
+</CardGroup>

@@ -149,6 +149,7 @@
               "tools/calendars",
               "tools/custom-source",
               "tools/actions",
+              "tools/approvals",
               "tools/forms",
               "tools/webhooks"
             ]
