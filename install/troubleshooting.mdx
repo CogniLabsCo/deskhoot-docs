@@ -17,6 +17,8 @@ icon: "lifebuoy"
   </Accordion>
   <Accordion title="Why is the button plain blue, without my design?">
     This website is not in **Allow your websites**. Add it under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), written exactly as in the browser, then select **Save**.
+
+    If the website is already allowed, check that the project ID and any `data-inbox` in the code match your **Install** page.
   </Accordion>
   <Accordion title="Why does it show on some pages and not others?">
     The code has to be on every page. Paste it into your site-wide footer, not into one page.
@@ -45,18 +47,18 @@ icon: "lifebuoy"
     On Wix, also add the code again: Wix removes custom code when the domain changes.
   </Accordion>
   <Accordion title='Why does the chat say "This support widget is unavailable"?'>
-    The code names a widget that no longer exists. Copy the code again from the **Install** page of the widget you want.
+    The code names a widget that no longer exists, or one whose inbox is archived. Copy the code again from the **Install** page of the widget you want.
   </Accordion>
   <Accordion title='Why does the chat say "Support could not connect"?'>
-    The chat could not load within 20 seconds. Check that your website is in **Allow your websites** and that nothing on the visitor's network or browser blocks `widget.deskhoot.com`.
+    The chat could not load within 20 seconds. Usually the website is not in **Allow your websites**. Add it.
 
-    The visitor can still select **Open support** to chat in a new tab.
+    Otherwise something on the visitor's network or browser blocks `widget.deskhoot.com`. They can then select **Open support** to chat in a new tab.
   </Accordion>
   <Accordion title='Why does the chat say "Your chat session expired"?'>
-    The website was removed from **Allow your websites** while the chat was open. Add it back, and the visitor reloads the page.
+    Most often the website was removed from **Allow your websites** while the chat was open. Add it back, and the visitor reloads the page. It can also show after a long time away, and reloading fixes that.
   </Accordion>
   <Accordion title="Why does the chat open in a separate window?">
-    The visitor's browser blocks storage inside embedded chats. They can carry on in the window that opens.
+    The visitor's browser blocks storage inside embedded chats. The chat shows **Open chat**, and selecting it carries on in a new window.
   </Accordion>
   <Accordion title="Why don't customers see their earlier conversations?">
     A guest's conversations stay in the browser they used. For history on every device, [verify your signed-in customers](/sdk/identify).
@@ -102,13 +104,13 @@ icon: "lifebuoy"
     Your code ran before the chat loaded. [Queue the call](/sdk/install#call-deskhoot-before-it-loads) and it runs once the chat is ready.
   </Accordion>
   <Accordion title="Why is my signed-in customer still a guest?">
-    The signature was refused. The browser console shows the reason; see the [Verify users errors](/sdk/identify#errors).
+    The signature was refused. The reason is in the browser console, or in the error `setUser()` returns. See the [Verify users errors](/sdk/identify#errors).
   </Accordion>
   <Accordion title="Why does my Content Security Policy block the chat?">
     Allow `https://widget.deskhoot.com` in your policy. See [Content Security Policy](/sdk/install#content-security-policy).
   </Accordion>
   <Accordion title='Why do I get "A DeskHoot client name cannot be reused"?'>
-    Two different widgets are on the same page. Give each its own `data-client` name. See [Attributes](/sdk/install#attributes).
+    Two different widgets are on the same page. Give each its own `data-client` name. See [A second widget](/sdk/install#a-second-widget).
   </Accordion>
 </AccordionGroup>
 

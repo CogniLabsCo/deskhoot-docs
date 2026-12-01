@@ -8,7 +8,7 @@ Your chat only works on the websites you allow. Every widget starts with the web
 
 <Steps>
   <Step title="Open Install">
-    Open [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+    Open [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install). With several widgets, pick the one you want from the widget's name at the top. Each widget has its own list.
   </Step>
   <Step title="Add your website">
     Under **Allow your websites**, type the address and select **Add**.
@@ -28,7 +28,7 @@ A website is the address without a page, such as `https://www.example.com`.
 | **Each subdomain is its own** | `https://example.com`, `https://www.example.com` and `https://shop.example.com` are three websites. |
 | **Each port is its own** | `https://example.com:8443` is a different website from `https://example.com`. |
 | **Public websites use https** | If you leave `https://` out, it is added for you. |
-| **http is for your computer** | `http://localhost` and `http://127.0.0.1` work. An address on your office network does not. |
+| **http is for your computer** | Type it in full, with the port, such as `http://localhost:3000` or `http://127.0.0.1:8000`. An `http` address on your office network does not work. |
 
 <Warning>
   There is no way to allow every subdomain at once. Add each one.
@@ -45,7 +45,7 @@ A website is the address without a page, such as `https://www.example.com`.
     Still shows, as a plain blue button without your design.
   </Card>
   <Card title="The chat" icon="message-circle-off">
-    Opens and says "Chat is unavailable."
+    Opens and says "Chat is unavailable.", with a line telling you to add the website. After about 20 seconds it also says "Support could not connect."
   </Card>
 </Columns>
 
@@ -54,11 +54,11 @@ A website is the address without a page, such as `https://www.example.com`.
 Select **×** beside it, then **Save**.
 
 <Warning>
-  Chats open on that website end within seconds. The visitor sees "Your chat session expired."
+  Chats open on that website end within seconds. The visitor sees "Your chat session expired." After a reload, the chat says "Chat is unavailable."
 </Warning>
 
 - The conversations stay in your inbox.
-- Customers there no longer get [reply emails](/widgets/notification) if the widget has no website left.
+- If the widget has no website left, it loads nowhere, and its customers stop getting [reply emails](/widgets/notification), because the link back to the chat has nowhere to open.
 
 ## Related
 

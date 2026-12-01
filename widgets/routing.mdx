@@ -4,13 +4,13 @@ description: "Choose which inbox gets each new chat"
 icon: "route"
 ---
 
-Open [**Channels › Widgets › Routing**](https://app.deskhoot.com/app/channels?tab=widgets&page=routing), pick one of the three, then select **Save**.
+Open [**Channels › Widgets › Routing**](https://app.deskhoot.com/app/channels?tab=widgets&page=routing), pick one of the three, then select **Save** in the **Unsaved changes** bar. With several widgets, pick the one you want from the widget's name at the top.
 
 <img className="dh-shot block dark:hidden" src="/images/how-it-works/routing-light.png" alt="The Routing page: One inbox, Smart routing and Menu, with a map of where chats go" />
 <img className="dh-shot hidden dark:block" src="/images/how-it-works/routing-dark.png" alt="The Routing page: One inbox, Smart routing and Menu, with a map of where chats go" />
 
 <Note>
-  A change applies to new chats. Chats already open stay in their inbox.
+  Each widget has its own routing. A new widget starts on **One inbox**, sending to your default inbox. A change applies to new chats: chats already open stay in their inbox. Only admins can change routing.
 </Note>
 
 ## One inbox
@@ -22,7 +22,7 @@ Every chat goes to the same inbox. Choose it under **Send every chat to**.
 AI reads the customer's first message and picks the inbox.
 
 <Info>
-  Smart routing needs at least two inboxes.
+  Smart routing needs at least two different inboxes between **Pick from these inboxes** and **Not sure? Send to**. With only one, every chat stays in it.
 </Info>
 
 | Setting | What it does |
@@ -56,6 +56,7 @@ AI reads the customer's first message and picks the inbox.
 | **No answer in 15 minutes** | Stays in the **Not sure? Send to** inbox. |
 | **AI is not sure** | Stays in that inbox too. |
 | **A teammate got there first** | Stays where it is. Smart routing leaves a chat a teammate replied to or took. |
+| **AutoPilot is on for the widget** | There is no 15-minute limit. The question waits, under **AutoPilot**. If the customer never answers, the chat closes after a quiet day. |
 
 ## Menu
 
@@ -98,19 +99,21 @@ Routing goes first, then AutoPilot answers.
 
 | Routing | What AutoPilot does |
 | --- | --- |
-| **Smart routing** | When it decides to hand off, it picks the inbox again from your list. |
+| **Smart routing** | When it decides to hand off, it picks the inbox again from your list. If it is not sure, the chat stays where it is. |
 | **Menu** | It knows which option the customer picked. The option's auto-reply is not sent. |
 
 <Note>
   While AutoPilot answers, the chat is in its inbox with nobody assigned, under **AutoPilot**. Your team is not notified.
 </Note>
 
+See [AutoPilot on your channels](/autopilot/channels).
+
 ## After routing
 
 The chat lands in the inbox. That inbox's [assignment](/team/assignment) decides who gets it.
 
 <Warning>
-  An inbox that a widget sends chats to cannot be archived or deleted. Change the routing first.
+  An inbox that a widget sends chats to cannot be archived or deleted. Change the routing first. For a widget on **Menu**, the inbox under **One inbox › Send every chat to** still counts too.
 </Warning>
 
 ## Related

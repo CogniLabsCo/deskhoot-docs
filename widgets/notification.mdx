@@ -4,13 +4,13 @@ description: "Email customers when they miss a reply"
 icon: "bell"
 ---
 
-Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/channels?tab=widgets&page=notification), choose one, then select **Save**.
+Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/channels?tab=widgets&page=notification), choose one, then select **Save**. Each widget has its own choice, and only admins can change it.
 
 <Columns cols={3}>
   <Card title="Full email conversations" icon="mail">
     Your reply in the email. They can answer by email.
 
-    <Badge color="blue">Default</Badge>
+    <Badge color="blue">Recommended</Badge>
   </Card>
   <Card title="Notifications only" icon="bell">
     A short note with an **Open chat** button.
@@ -29,7 +29,7 @@ Open [**Channels › Widgets › Notification**](https://app.deskhoot.com/app/ch
 | --- | --- | --- |
 | **From name** | The name of whoever replied, then "from" and your project's name. | Your project's name. |
 | **Subject** | "Re:" and the customer's first message. | "New reply from" and your project's name. |
-| **Replies go to** | A private address for that conversation, so they land in the chat. | Nowhere. The customer answers in the chat. |
+| **Replies go to** | A private address for that conversation, so they land in the chat. | Your **Send from** address. The email asks the customer to answer in the chat. |
 
 ## Choose the address it is sent from
 
@@ -38,9 +38,11 @@ Under **Send from**, choose one of your addresses, then select **Save**. To add 
 | If you | The email is sent from |
 | --- | --- |
 | **Chose an address** | That address. One on your own domain can be chosen once the domain is connected. |
-| **Chose none** | The first address you added for your default inbox, or else the first one you added. |
-| **Added none** | A free address DeskHoot makes for your project. |
-| **Deleted the chosen one** | The first address again, as if you had not chosen one. |
+| **Left it as it was** | Your main address: the first one you added for your default inbox, or else the first one you added. |
+| **Deleted the chosen one** | Your main address again. |
+| **Chose one that can no longer send** | Your main address, until its domain is connected again. |
+
+A project always has at least one address: the free one it starts with.
 
 <Note>
   Each widget has its own **Send from**, so two widgets can send from two addresses. The code a customer gets to confirm their address comes from the same one.
@@ -62,13 +64,12 @@ Under **Send from**, choose one of your addresses, then select **Save**. To add 
 
 ## Who gets an email
 
-Only a customer with a verified email address:
+Only a customer with a verified email address.
 
-- A signed-in customer whose details from your website include `email_verified: true`. See [Verify users](/sdk/identify).
-- A customer who confirmed their address with a code.
+A signed-in customer whose details from your website include `email_verified: true`. See [Verify users](/sdk/identify).
 
 <Warning>
-  A guest gets no email, and cannot leave an address in the chat. Nothing shows in **Recent emails** for them.
+  A guest gets no email, and cannot leave an address in the chat. Nothing shows in **Recent emails** for them. A blocked customer, one who unsubscribed, and a conversation marked as spam get none either.
 </Warning>
 
 ## When it is sent
@@ -88,7 +89,7 @@ Only a customer with a verified email address:
 | Limit | How many |
 | --- | --- |
 | **Replies in one email** | Up to 20 |
-| **Emails to one customer** | Up to 6 a day |
+| **Emails to one customer** | Up to 6 in 24 hours. Past that, nothing tells you. |
 | **Emails from your project** | A daily total for the whole project |
 
 <Warning>
@@ -96,7 +97,7 @@ Only a customer with a verified email address:
 </Warning>
 
 <Note>
-  Resolving the conversation does not stop an email that is waiting.
+  Resolving the conversation does not stop an email that is waiting. The widget needs at least one [allowed website](/widgets/websites), because the email links back to the chat there.
 </Note>
 
 ## When the customer replies by email
@@ -107,10 +108,10 @@ Their reply shows in the same conversation, as long as it comes from their own a
 | --- | --- |
 | **Open** | Lands in it. |
 | **Resolved** | Reopens it, within your [reopen window](/email/conversations#new-conversation-or-the-same-one). |
-| **Archived** | Starts a new conversation in the same inbox. |
+| **Archived** | Starts a new conversation in the same inbox. With Smart routing, AI may then move it. |
 
 <Info>
-  Up to 5 attachments come through: PNG, JPEG, WebP, PDF or text, 10 MB each. Files you send in the chat are not attached to the email. The email links to them.
+  Up to 5 attachments come through: PNG, JPEG, WebP, PDF or text, 10 MB each. Files you send in the chat are not attached to the email. The email names each file, with a link to view it in the chat.
 </Info>
 
 ## Unsubscribing
@@ -118,7 +119,7 @@ Their reply shows in the same conversation, as long as it comes from their own a
 Every chat reply email has an unsubscribe link. It stops all reply emails from your project to that customer, in every conversation.
 
 <Warning>
-  Only the customer can turn them back on, by confirming their address again.
+  Only the customer can turn them back on, by opening the chat from one of your emails and confirming their address with the code they are sent.
 </Warning>
 
 ## Recent emails
@@ -126,6 +127,8 @@ Every chat reply email has an unsubscribe link. It stops all reply emails from y
 Select **Recent emails** for the last 100 emails in and out of your project, each with what happened:
 
 <Badge color="green">Sent</Badge> <Badge color="blue">Sending…</Badge> <Badge color="red">Failed</Badge> with the reason.
+
+Emails that came in are in the same list. See [Recent emails](/email/conversations#recent-emails).
 
 ## Related
 

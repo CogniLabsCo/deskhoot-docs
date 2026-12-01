@@ -257,19 +257,19 @@
     },
     {
       "source": "/guides/react-nextjs",
-      "destination": "/install/other"
+      "destination": "/sdk/install"
     },
     {
       "source": "/install/react",
-      "destination": "/install/other"
+      "destination": "/sdk/install"
     },
     {
       "source": "/guides/web-frameworks",
-      "destination": "/install/other"
+      "destination": "/sdk/install"
     },
     {
       "source": "/guides/server-templates",
-      "destination": "/install/other"
+      "destination": "/sdk/install"
     },
     {
       "source": "/guides/wordpress",

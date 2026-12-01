@@ -15,6 +15,8 @@ icon: "code"
       data-project="YOUR_PROJECT_ID"
     ></script>
     ```
+
+    Have more than one widget? Copy the code from that widget's own **Install** page. It carries one more line, `data-inbox`.
   </Step>
   <Step title="Paste it into your website">
     Paste it before `</body>` on every page.
@@ -30,6 +32,9 @@ icon: "code"
       </div>
     </div>
   </Step>
+  <Step title="Check your website is allowed">
+    On [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), your website has to be under **Allow your websites**, written as in your browser. `https://www.example.com` and `https://example.com` are two websites. See [Allowed websites](/widgets/websites).
+  </Step>
   <Step title="Check it's live">
     Open your website and select the chat button. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
   </Step>
@@ -40,9 +45,9 @@ For React, attributes and more, see [Install with code](/sdk/install) in the dev
 ## How it behaves
 
 - The code is the same on every page. Having it twice on a page still gives one chat button.
-- It loads after the rest of your page. The chat itself loads when a visitor opens it.
+- It does not slow your page down. The chat itself loads when a visitor opens it, or straight away for a visitor who has chatted before.
 - It only works on the websites under [**Allow your websites**](https://app.deskhoot.com/app/channels?tab=widgets&page=install). On any other website the button is plain blue and the chat says "Chat is unavailable."
-- Your widget counts as installed the first time someone opens the chat on your website.
+- Your widget counts as installed the first time the chat loads on an allowed website, usually when someone opens it.
 - On a phone the chat opens as a panel in the corner, not full screen.
 - To remove the chat, delete the code from your website.
 
@@ -52,8 +57,8 @@ For React, attributes and more, see [Install with code](/sdk/install) in the dev
   <Accordion title="The chat button doesn't show" icon="eye-off">
     - The code is on the page, before `</body>`.
     - Your site is published, and its cache is cleared.
-    - The project ID in the code matches your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page.
     - Your ad blocker is off for your website.
+    - The project ID in the code matches your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page.
   </Accordion>
 </AccordionGroup>
 

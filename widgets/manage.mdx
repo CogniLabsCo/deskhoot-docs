@@ -20,7 +20,7 @@ Each widget has its own look, routing and websites. You can have as many as you 
     Change its [look](/widgets/customize) and [routing](/widgets/routing).
   </Step>
   <Step title="Install it">
-    Copy its own code from its **Install** page and [add it to your website](/install/website).
+    Copy its own code from its **Install** page and [add it to your website](/install/website). Putting it on another website? Add that website under [Allowed websites](/widgets/websites) first.
   </Step>
 </Steps>
 
@@ -37,7 +37,9 @@ A new widget starts with:
 
 ## Install ID
 
-Each widget gets an Install ID from its first name, such as `billing`. It is the part of the code that picks the widget.
+Each widget gets an Install ID from its first name, in lower case with dashes, such as `billing-help`. It shows under the code on the widget's **Install** page.
+
+Your default widget's code has no Install ID. Every other widget's code names it with `data-inbox`.
 
 <Note>
   An Install ID never changes, also when you rename the widget. Code already on your website keeps working.
@@ -49,15 +51,19 @@ On its **Customize** page, select the pencil beside its name.
 
 <Columns cols={3}>
   <Card title="Rename" icon="pencil">
-    Type a new name. Its install code stays the same.
+    Type a new name, up to 60 characters, then select **Save**. Its install code stays the same, and customers still see the Support title from Customize.
   </Card>
   <Card title="Make default" icon="star">
-    Select **Make default**. The widget that was the default no longer is.
+    Select **Make default**. Only on a widget that is not your default.
   </Card>
   <Card title="Delete" icon="trash">
-    Select **Delete widget**.
+    Select **Delete widget**, then confirm. Only on a widget that is not your default.
   </Card>
 </Columns>
+
+<Warning>
+  Websites whose code names no widget open your default widget. When you make another widget the default, those websites switch to it straight away, with its look, routing and allowed websites. Add those websites to it first, or the chat there says "Chat is unavailable."
+</Warning>
 
 ## Delete a widget
 
@@ -68,8 +74,8 @@ On its **Customize** page, select the pencil beside its name.
 | If the widget | Then |
 | --- | --- |
 | **Is your default** | Make another one the default first. |
-| **Has had chats** | It cannot be deleted, because it keeps their history. Remove its code from your website instead. |
-| **Is still on a page** | The chat button shows there, and the chat says "This support widget is unavailable." It does not fall back to your default widget. |
+| **Has had chats** | It cannot be deleted, because it keeps their history. Remove its code from your website instead. To stop it everywhere, also remove its allowed websites. |
+| **Is still on a page** | A plain blue chat button shows there, and the chat says "Chat is unavailable." with "This support widget is unavailable." under it. It does not fall back to your default widget. |
 
 ## Related
 
