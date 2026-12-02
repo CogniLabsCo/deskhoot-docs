@@ -15,35 +15,19 @@ A form asks a customer for details inside the chat, such as their contact detail
   </Card>
 </Columns>
 
-<Steps>
-  <Step title="Add a form">
-    Open [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions). Under **Built in**, select **Add** on Collect leads or Collect data. For another Collect data form, select **New form**. It is created straight away.
-  </Step>
-  <Step title="Write the message">
-    Under **Message**, write what you ask the customer. Up to 500 characters.
-  </Step>
-  <Step title="Set the fields">
-    Give each field a label and a type, and make it required or optional. Select **Add a field** for more.
-  </Step>
-  <Step title="Turn it on">
-    Select **Turn on**. A new form is off.
-  </Step>
-</Steps>
+To add one, open [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions) and select **Add** under **Built in**. A new form is off until you select **Turn on**.
 
 <Info>
-  Only admins can make or change forms. A preview on the page shows the form as the customer will see it.
+  Only admins can make or change forms.
 </Info>
 
 ## Fields and limits
 
 | | Choices and limits |
 | --- | --- |
-| **Field types** | Text, Number, Email, Phone, Date, or Yes or no |
+| **Field types** | Text, Number, Email, Phone, Date, or Yes or no. Each field is required or optional. |
 | **Fields in a form** | 1 to 20 |
-| **A field's label** | Up to 60 characters |
 | **Forms in a project** | Up to 20 |
-| **Command** | Up to 30 characters. It cannot match a built-in command, another form, an action or an integration. |
-| **Name** | A Collect data form can be renamed, up to 60 characters. Collect leads keeps its name. |
 
 ## Who can send it
 
@@ -91,8 +75,6 @@ AutoPilot sends a form by itself in chats, when a conversation calls for it: one
 | **Collect leads** | [**Customers › Leads**](https://app.deskhoot.com/app/customers?tab=leads) |
 | **Collect data** | [**Customers › Collected data**](https://app.deskhoot.com/app/customers?tab=data) |
 
-Each list has a column for each field, the customer, and when it was received. Select a row to open its conversation. With several forms, pick one or **All forms**.
-
 | | How many |
 | --- | --- |
 | **On the page** | The newest 200 |
@@ -104,7 +86,7 @@ A filled-in form can also tell your own system, with the **Lead collected** and 
 
 ## Delete a form
 
-Select **Delete form**.
+A deleted form can no longer be sent.
 
 <Danger>
   Deleting a form also deletes the leads or answers it collected from these lists. This cannot be undone. The answers stay in their conversations.

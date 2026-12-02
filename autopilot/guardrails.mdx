@@ -4,7 +4,7 @@ description: "Message limits and spam"
 icon: "shield"
 ---
 
-Open [**AutoPilot › Guardrails**](https://app.deskhoot.com/app/ai?tab=guardrails), change a setting, then select **Save** in the **Unsaved changes** bar.
+Admins set message limits and spam checks on [**AutoPilot › Guardrails**](https://app.deskhoot.com/app/ai?tab=guardrails).
 
 <Columns cols={2}>
   <Card title="Rate limit" icon="gauge" href="#rate-limit">
@@ -21,26 +21,20 @@ Open [**AutoPilot › Guardrails**](https://app.deskhoot.com/app/ai?tab=guardrai
 
 ## Rate limit
 
-Fill in the sentence "Each customer can send … messages every … seconds".
-
-| Setting | Starts at | Can be |
-| --- | --- | --- |
-| Messages | 20 | 1 to 100 |
-| Seconds | 240 | 10 to 3,600 |
-| **Message when the limit is hit** | "Too many messages in a row. Try again in a few minutes." | Up to 200 characters. Empty it to go back to this one. |
+It starts at 20 messages every 240 seconds for each customer. A customer past the limit sees "Too many messages in a row. Try again in a few minutes." You can change all three. Empty the message to go back to this one.
 
 | | The rate limit |
 | --- | --- |
 | **Counts** | Every message one customer sends in any of your widgets, added together. |
 | **Applies to** | Every chat, also on widgets where AutoPilot is off. |
 | **Does not count** | Emails. |
-| **Past the limit** | New messages are not sent, and the customer sees your message. The count starts over once the seconds have passed since their first counted message. |
+| **Past the limit** | New messages are not sent, and the customer sees the limit message. The count starts over once the seconds have passed since their first counted message. |
 
 ## Spam detection
 
-Turn the switch on to let AutoPilot check conversations for spam. It is off to begin with.
+Spam detection lets AutoPilot check conversations for spam. It is off to begin with.
 
-Under **What counts as spam**, describe spam in your own words, up to 2,000 characters. It starts filled with a rule against rude or explicit words, advertising and scams, and nonsense such as random typing. The rule also says that a real question written rudely is not spam. Empty the box to go back to it.
+Under **What counts as spam**, describe spam in your own words. It starts filled with a rule against rude or explicit words, advertising and scams, and nonsense such as random typing. The rule also says that a real question written rudely is not spam. Empty the box to go back to it.
 
 <Steps>
   <Step title="AutoPilot checks" icon="search">

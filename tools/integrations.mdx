@@ -25,25 +25,6 @@ An integration brings details from another system into DeskHoot, so your team se
   Only admins can connect or change an integration. Your team meets them inside conversations.
 </Info>
 
-## The Integrations page
-
-| Group | What is in it |
-| --- | --- |
-| **Apps** | Stripe, Cal.com and Calendly. Select **Connect** on one. |
-| **Your own APIs** | Integrations you build yourself. Select **Add**, or **New API** once you have one. |
-
-| Status | Meaning |
-| --- | --- |
-| **Not connected** | Not set up yet. Select **Connect**. |
-| **Live** or **Test mode** | Stripe is connected, to a live or a test account. |
-| **Connected** | A calendar is connected. |
-| **Working** | Your own API is answering. |
-| **Not responding** | Your own API or a calendar stopped answering. For your own API it shows since when. |
-| **Disconnected** | The other side removed DeskHoot. Connect it again. |
-| **Needs an address**, **Needs a test or an example answer**, **Needs a name** or **Not added yet** | A draft of your own API. Your team cannot see it yet. |
-
-Cards on this page show example values, marked **Example**.
-
 ## Where a connected integration shows up
 
 | Where | What your team sees |
@@ -58,14 +39,12 @@ Stripe and your own API keep a customer's answer for 5 minutes, for the whole te
 
 ## Settings each integration has
 
-| Setting | Your own API | Stripe | Calendars |
-| --- | --- | --- | --- |
-| Who sees what | **Who sees it**: each detail, for Agents, Leaders and AutoPilot | **What they see**: six groups of details, for Agents, Leaders and AutoPilot | **Who can offer it**: each kind of meeting, for Agents and AutoPilot |
-| Inboxes | **All inboxes**, or the ones you pick | The same | The same |
-| When it loads | **Loads with the conversation** or **Loads when asked** | The same | Not there |
-| Command | You choose it | `/stripe` | `/book` |
-
-**Loads when asked** shows a **Load** button on the card. AutoPilot starts with nothing turned on. Changes are saved with the **Unsaved changes** bar.
+| Setting | What it does |
+| --- | --- |
+| Who sees what | Show or hide each detail for Agents, Leaders and AutoPilot. For a calendar, it is each kind of meeting, for Agents and AutoPilot. AutoPilot starts with nothing turned on. |
+| Inboxes | **All inboxes**, or only the ones you pick. |
+| When it loads | **Loads with the conversation**, or **Loads when asked**, which shows a **Load** button on the card. Not for calendars. |
+| Command | `/stripe` for Stripe and `/book` for calendars. For your own API, it follows the name until you change it. |
 
 <Note>
   A teammate sees an integration's card only if they may see at least one of its details. A card posted with a command only holds details agents may see.

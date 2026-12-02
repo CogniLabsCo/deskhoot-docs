@@ -6,19 +6,9 @@ icon: "users"
 
 Open [**People › Members**](https://app.deskhoot.com/app/people?tab=members). Only admins can open it.
 
-| Column | What it shows |
-| --- | --- |
-| **Person** | Name and email. |
-| **Role** | **Admin**, **Agent** or **Owner**. |
-| **Inboxes** | The inboxes they answer, or **No inbox**. Admins are in every inbox, and usually show **All inboxes**. |
-| **Workload** | Their active conversations, out of their limit. |
-| **Status** | **Available**, **Away** or **Offline**. See [Away and Available](/conversations/availability). |
-
-Filter by inbox with the pills at the top, or search with `/`.
-
 ## Change a role
 
-Select the **Role** of a person and pick **Admin** or **Agent**. See [Roles and access](/team/roles).
+A person is an **Admin** or an **Agent**. See [Roles and access](/team/roles).
 
 | Change | What happens |
 | --- | --- |
@@ -33,19 +23,17 @@ The owner's role is fixed. See [Transfer ownership](#transfer-ownership). You ca
 
 ## Change their inboxes
 
-Select a person's **Inboxes**, tick the ones they answer, and save.
+Pick the inboxes each agent answers. Admins are in every inbox, so changing an admin's inboxes has no effect.
 
 <Warning>
   Leaving an inbox sends their open conversations there back to Unassigned. A person in no inbox receives no conversations.
 </Warning>
 
-Admins are in every inbox, so changing an admin's inboxes has no effect.
-
 To make someone a leader of an inbox, use that inbox's [Members page](/team/inboxes#members).
 
 ## Set a conversation limit
 
-Select the pencil beside a person to open **Manage teammate**, change **Active conversation limit**, then select **Save changes**.
+Each person has an **Active conversation limit**. Change it from the pencil beside them.
 
 | | The limit |
 | --- | --- |
@@ -56,15 +44,9 @@ Select the pencil beside a person to open **Manage teammate**, change **Active c
 
 ## Set their status
 
-Select a person's **Status**. Pick **Available**, or pick **Off for the day** or **Away** and select **Set away**. See [Set the status of a teammate](/conversations/availability#set-the-status-of-a-teammate).
-
-## Change several people at once
-
-Tick several rows. A bar offers **Inboxes**, **Role**, **Chat limit** and **Remove**, plus a button to add them to an inbox while you filter by one. The owner and you cannot be ticked.
+An admin can set anyone's status from the list. See [Set the status of a teammate](/conversations/availability#set-the-status-of-a-teammate).
 
 ## Remove a teammate
-
-Select the bin beside a person, then **Remove teammate**. Or select the pencil, open **Access controls**, and select **Remove teammate** there.
 
 | What | After removing |
 | --- | --- |
@@ -78,7 +60,7 @@ The owner cannot be removed. Transfer ownership first.
 
 ## Leave a project
 
-Open the account menu and select **Profile**. Select **Projects** in the list on the left, then **Leave** beside the project, and confirm. Leaving does the same as being removed.
+Open the account menu, select **Profile**, then **Projects**, and select **Leave** beside the project. Leaving does the same as being removed.
 
 An owner has to transfer ownership first, and sees **Transfer** in place of **Leave**.
 
@@ -86,20 +68,7 @@ An owner has to transfer ownership first, and sees **Transfer** in place of **Le
 
 Only the owner can do this, and only to someone who is already an admin.
 
-<Steps>
-  <Step title="Open the admin">
-    Select the pencil beside them to open **Manage teammate**.
-  </Step>
-  <Step title="Select Make owner">
-    It is under **Access controls**.
-  </Step>
-  <Step title="Confirm it is you">
-    Type your password and select **Confirm identity**. If you sign in with Google, select **Continue with Google**, then start again.
-  </Step>
-  <Step title="Confirm the transfer">
-    Select the button that names the new owner.
-  </Step>
-</Steps>
+Select the pencil beside the admin, open **Access controls**, then select **Make owner**. DeskHoot asks for your password first. If you sign in only with Google, [set a password](/account/you#sign-in-methods) first.
 
 The new owner takes over billing and the other [owner-only controls](/team/roles#owner-only). You stay an admin.
 

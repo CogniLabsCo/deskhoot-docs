@@ -10,20 +10,7 @@ A webhook tells your own system when something happens in DeskHoot, such as a ne
   This needs a developer to add an address to your system that receives the messages.
 </Note>
 
-<Steps>
-  <Step title="Open Webhooks">
-    Open [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) and select **New webhook**.
-  </Step>
-  <Step title="Enter the address">
-    Under **Send to**, type an address that starts with `https://`, such as `https://api.yoursite.com/hooks/deskhoot`. DeskHoot does not follow redirects.
-  </Step>
-  <Step title="Choose the events">
-    Under **When**, select the events to send.
-  </Step>
-  <Step title="Create it">
-    Select **Create webhook**, then copy the signing secret for your developer.
-  </Step>
-</Steps>
+To add one, open [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) and select **New webhook**. The address has to start with `https://`, and DeskHoot does not follow redirects.
 
 <Warning>
   Every event is selected to begin with, but the three meeting events cannot be saved yet. Unselect **Meeting booked**, **Meeting moved** and **Meeting cancelled** before you create or save a webhook. Otherwise you see "Check the highlighted fields."
@@ -52,7 +39,7 @@ Each message carries the event, when it happened, the conversation with its inbo
 
 ## The signing secret
 
-DeskHoot signs every message, so your server can check that it really came from DeskHoot. The secret is shown once, when the webhook is made. Select **Copy** and give it to your developer.
+DeskHoot signs every message, so your server can check that it really came from DeskHoot. The secret is shown once, when the webhook is made. Copy it for your developer.
 
 <Warning>
   **Replace** makes the old secret stop working straight away. Until your server uses the new one, it cannot check what DeskHoot sends.
@@ -66,18 +53,11 @@ DeskHoot signs every message, so your server can check that it really came from 
 | **Retries** | A failed message is tried up to 6 times in all, over about five minutes, then given up. |
 | **Recent deliveries** | The latest 20, each with the event and what happened. |
 
-## Test, pause and delete
+## Test and pause
 
-| Action | What it does |
-| --- | --- |
-| **Send test event** | Sends a test message. It shows under **Recent deliveries** in a moment. |
-| **Pause** | Stops sending, including retries already waiting. Events that happen while paused are not sent later, and a test event is not sent until you resume. |
-| **Resume** | Starts sending again. |
-| **Delete** | DeskHoot stops sending to this address. Nothing changes on your side. |
-
-Select a webhook to change its address or events, then select **Save**. Its secret stays the same.
-
-A webhook's row shows **Paused**, when it last delivered, or since when it has been failing.
+- **Send test event** sends a test message. It shows under **Recent deliveries** in a moment.
+- **Pause** stops sending, including retries already waiting. Events that happen while paused are not sent later, and a test event is not sent until you resume.
+- Changing a webhook's address or events keeps its secret.
 
 ## Related
 

@@ -4,9 +4,9 @@ description: "Change how your chat looks and what it says"
 icon: "palette"
 ---
 
-Open [**Channels › Widgets › Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize). Type straight onto the previews, pick from the tiles under them, then select **Save**. **Discard** undoes your edits.
+Open [**Channels › Widgets › Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize).
 
-With more than one widget, pick the one you want from the widget's name at the top of the page.
+Each widget has its own look. A new widget starts as a copy of your default widget's.
 
 <img className="dh-shot block dark:hidden" src="/images/widgets/customize-light.png" alt="The Customize page: colour and theme on top, then the three previews with their tiles" />
 <img className="dh-shot hidden dark:block" src="/images/widgets/customize-dark.png" alt="The Customize page: colour and theme on top, then the three previews with their tiles" />
@@ -15,74 +15,49 @@ With more than one widget, pick the one you want from the widget's name at the t
   **Save** puts your changes live in one step. There is nothing to publish afterwards.
 </Check>
 
-## Colour and theme
-
-| Setting | What it changes |
-| --- | --- |
-| **Colour** | The chat's colour. Pick one of five, or select **+** for any colour. |
-| **Theme** | **Light**, **Dark** or **Match device**, which follows each visitor's device. |
-
-<Tip>
-  The text on the chat button is always white, so pick a colour it shows on. Inside the chat, text on your colour turns white or dark by itself.
-</Tip>
-
 ## On your site
 
 The chat button on your website.
 
-| Setting | What it changes | Limit |
-| --- | --- | --- |
-| **Button text** | The words on the chat button. Leave it empty for a round button with only the icon. | 80 characters |
-| **Icon** | Chat bubble, Message, Help, Headset, Sparkle, Mail, or no icon. No icon needs button text. | |
-| **Icon side** | The icon sits left or right of the text. | |
-| **Position** | The button sits on the left or right of your website. | |
+Leave **Button text** empty for a round button with only the icon.
+
+<Tip>
+  The text on the chat button is always white, so pick a colour it shows on. Inside the chat, text on your colour turns white or dark by itself. **Match device** follows each visitor's device, not yours.
+</Tip>
 
 <Info>
-  On a phone the chat fills nearly the whole screen, with a small margin, and the button hides while it is open.
+  On a phone the chat fills nearly the whole screen, with a small margin. The chat button hides while the chat is open.
 </Info>
 
 ## Welcome
 
 What customers see when they open the chat.
 
-| Setting | What it changes | Limit |
-| --- | --- | --- |
-| **Logo** | Your picture at the top. Without one, customers see your project's logo, from [project settings](/account/projects#project-settings). Select **×** to remove yours. | PNG, JPEG or WebP, 2 MB |
-| **Support title** | The name at the top of the chat. It cannot be empty. | 80 characters |
-| **Welcome headline** | The greeting. Left empty, it says "Hi! How can we help?" | 500 characters |
-| **Reply expectations** | The line under the greeting. Left empty, it says "Send a message and our team will get back to you here." | 500 characters |
-| **Message box hint** | The grey text in the message box. Left empty, it says "Write a message…" | 100 characters |
-| **Alignment** | The greeting sits left or centre. | |
-| **Powered by** | "Powered by DeskHoot" at the bottom of the chat, linked to DeskHoot's website. It always shows. | |
+| Setting | Left empty |
+| --- | --- |
+| Logo | Customers see your project's logo, from [project settings](/account/projects#project-settings). A logo is a PNG, JPEG or WebP up to 2 MB. |
+| **Support title** | Not allowed. It is the name at the top of the chat. |
+| **Welcome headline** | It says "Hi! How can we help?" |
+| **Reply expectations** | The line under the greeting says "Send a message and our team will get back to you here." |
+
+<Note>
+  "Powered by DeskHoot" always shows at the bottom of the chat, linked to DeskHoot's website.
+</Note>
 
 ## First message
 
-How a chat starts. Pick one.
-
-<Columns cols={2}>
-  <Card title="Typing right away" icon="keyboard">
-    Customers write their message straight away.
-  </Card>
-  <Card title="Pressing a button" icon="pointer">
-    Customers select a button first. You set its **Button label**, up to 40 characters, and the **Opening message** they get, up to 500. An empty label reads "Start a conversation".
-  </Card>
-</Columns>
+A chat starts with the customer typing, or with a button they select first.
 
 <Note>
   A widget with [Menu routing](/widgets/routing#menu) always starts with the button.
 </Note>
 
-## Saving
+## When changes show
 
 | | What happens |
 | --- | --- |
 | **On your website** | Changes show within a minute. |
 | **On a page already open** | It keeps the old look until it is reloaded. |
-| **On your other widgets** | Nothing. Each widget has its own look. A new widget starts as a copy of your default widget's. |
-
-<Warning>
-  If someone else saved the same widget meanwhile, you see "Widget settings changed. Refresh before saving." Reload the page, then make your change again.
-</Warning>
 
 ## Related
 

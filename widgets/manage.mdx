@@ -12,19 +12,7 @@ Each widget has its own look, routing and websites. You can have as many as you 
 
 ## Add a widget
 
-<Steps>
-  <Step title="Create it">
-    Open [**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets), select **New widget**, name it, then select **Create widget**.
-  </Step>
-  <Step title="Set it up">
-    Change its [look](/widgets/customize) and [routing](/widgets/routing).
-  </Step>
-  <Step title="Install it">
-    Copy its own code from its **Install** page and [add it to your website](/install/website). Putting it on another website? Add that website under [Allowed websites](/widgets/websites) first.
-  </Step>
-</Steps>
-
-A new widget starts with:
+Open [**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets) and select **New widget**. It starts with:
 
 | | Starts as |
 | --- | --- |
@@ -35,11 +23,13 @@ A new widget starts with:
 | **Notification** | Full email conversations. |
 | **Read receipts** | The same as your default widget. |
 
+<Note>
+  A new widget has its own install code, on its **Install** page. [Add that code to your website](/install/website). Putting it on another website? Add that website under [Allowed websites](/widgets/websites) first.
+</Note>
+
 ## Install ID
 
-Each widget gets an Install ID from its first name, in lower case with dashes, such as `billing-help`. It shows under the code on the widget's **Install** page.
-
-Your default widget's code has no Install ID. Every other widget's code names it with `data-inbox`.
+Each widget gets an Install ID from its first name, in lower case with dashes, such as `billing-help`. A widget's install code uses it to open that widget. Your default widget's code needs none.
 
 <Note>
   An Install ID never changes, also when you rename the widget. Code already on your website keeps working.
@@ -47,19 +37,9 @@ Your default widget's code has no Install ID. Every other widget's code names it
 
 ## Change a widget
 
-On its **Customize** page, select the pencil beside its name.
+To rename a widget, make it the default or delete it, open its [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize) page and select the pencil beside its name.
 
-<Columns cols={3}>
-  <Card title="Rename" icon="pencil">
-    Type a new name, up to 60 characters, then select **Save**. Its install code stays the same, and customers still see the Support title from Customize.
-  </Card>
-  <Card title="Make default" icon="star">
-    Select **Make default**. Only on a widget that is not your default.
-  </Card>
-  <Card title="Delete" icon="trash">
-    Select **Delete widget**, then confirm. Only on a widget that is not your default.
-  </Card>
-</Columns>
+Renaming changes nothing for customers. They still see the **Support title** from [Customize](/widgets/customize#welcome).
 
 <Warning>
   Websites whose code names no widget open your default widget. When you make another widget the default, those websites switch to it straight away, with its look, routing and allowed websites. Add those websites to it first, or the chat there says "Chat is unavailable."

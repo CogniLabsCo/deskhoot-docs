@@ -6,30 +6,9 @@ icon: "chart-bar"
 
 Open [**Analytics**](https://app.deskhoot.com/app/analytics?tab=summary) to see how many customers reached out, how fast they heard back, and how they rated the help. Only admins can open it.
 
-<Columns cols={3}>
-  <Card title="Summary" icon="layout-dashboard" href="#summary">
-    The headline numbers, and what needs attention now.
-  </Card>
-  <Card title="Conversations" icon="messages" href="#conversations">
-    How many reached out, and how many got help.
-  </Card>
-  <Card title="Response times" icon="clock" href="#response-times">
-    How quickly customers hear back.
-  </Card>
-  <Card title="Satisfaction" icon="mood-smile" href="#satisfaction">
-    How customers rate the help.
-  </Card>
-  <Card title="Team" icon="users" href="#team">
-    Who handled the work.
-  </Card>
-</Columns>
-
 ## Choose the period
 
-| Control | Choices |
-| --- | --- |
-| Period | **Last 7 days**, **Last 30 days** or **Last 90 days**. It starts on 30 days, and counts back from now. |
-| Clock | **Elapsed time** or **Business hours**, on Summary and Response times. |
+A period is the last 7, 30 or 90 days, counted back from now. On Summary and Response times you also choose the clock: **Elapsed time** or **Business hours**.
 
 With **Business hours**, only the hours you are open count. Each session uses the [business hours](/team/hours) that were set when it opened. Sessions from before any hours were saved are left out, and counted as **Excluded**.
 
@@ -67,9 +46,7 @@ Days on the charts are counted in UTC.
 | **Resolution time** | The median time from a session opening to it being resolved. |
 | **Customer satisfaction** | The share of ratings that were positive. |
 
-**Right now** shows what is waiting at this moment: **Needs reply**, **Unassigned** and **Open conversations**. Select **Needs reply** or **Unassigned** to open that [queue](/conversations/inbox#conversations). **Unassigned** here also counts conversations AutoPilot is answering.
-
-Below the numbers, **Your team** shows each teammate's replies, sessions helped and resolutions.
+**Right now** shows what is waiting at this moment: **Needs reply**, **Unassigned** and **Open conversations**. **Needs reply** and **Unassigned** open that [queue](/conversations/inbox#conversations). **Unassigned** here also counts conversations AutoPilot is answering.
 
 ## Conversations
 
@@ -103,8 +80,6 @@ Each shows the median, the **Average**, **Samples** (sessions, or replies for Re
 Customers are asked to rate after a chat is [resolved](/conversations/manage#resolve). A rating counts in the period its session was resolved, also for chats AutoPilot closed. See [Customer rating](/conversations/manage#customer-rating).
 
 ## Team
-
-Bars show each teammate's **Replies**, **Helped** and **Resolved**. A table below shows the rest.
 
 | For each teammate | How it is counted |
 | --- | --- |

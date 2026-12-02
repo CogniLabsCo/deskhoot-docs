@@ -10,23 +10,7 @@ Show details from your own system beside a conversation, such as a customer's or
   This needs a developer to add an address to your system that answers with the customer's details. **Copy setup prompt** on the page gives them a ready brief.
 </Note>
 
-<Steps>
-  <Step title="Add it">
-    Open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations). Under **Your own APIs**, select **Add**.
-  </Step>
-  <Step title="Name it">
-    Type a name, such as "Orders". Up to 60 characters.
-  </Step>
-  <Step title="Enter the address">
-    Choose GET or POST and type the address DeskHoot should ask, such as `https://api.yoursite.com/customers/{customer.id}`. With POST, DeskHoot sends the customer's ID, email and billing ID for you. With GET, add the customer to the address with the buttons under it, such as **Customer ID**.
-  </Step>
-  <Step title="Build the card">
-    Select **Send a test request**, type a real customer's ID under **Test customer**, then select **Send test request**. Or select **Paste an example answer**, paste it, then select **Build the card**.
-  </Step>
-  <Step title="Save">
-    Select **Add source**, or **Save** in the **Unsaved changes** bar. Your team sees the card in conversations from then on.
-  </Step>
-</Steps>
+To add one, open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) and select **Add** under **Your own APIs**.
 
 Until it is added, it is a draft that your team cannot see. Adding needs a name, an address and a card. Two integrations cannot share a name.
 
@@ -35,7 +19,7 @@ Until it is added, it is a draft that your team cannot see. Adding needs a name,
 | Rule | Detail |
 | --- | --- |
 | **Secure** | It has to start with `https://`, be on the public internet, and not redirect. |
-| **Customer details** | Put a detail such as `{customer.id}` or `{customer.email}` after the host name. DeskHoot fills it in for each customer. |
+| **Customer details** | With POST, DeskHoot also sends the customer's ID, email and billing ID in the body. With GET, which has no body, put a detail such as `{customer.id}` or `{customer.email}` in the address, after the host name, as in `https://api.yoursite.com/customers/{customer.id}`. A detail in the address or a header is filled in for each customer. |
 | **Headers** | Up to 10, such as an Authorization header. A saved value is never shown again. |
 | **Answer** | A JSON object, within 10 seconds, up to 256 KB. |
 
@@ -56,12 +40,7 @@ Until it is added, it is a draft that your team cannot see. Adding needs a name,
 
 DeskHoot puts the first 6 values on the card and offers the rest under **Also sent**. A list shows as how many items it holds.
 
-| For each row | You can |
-| --- | --- |
-| Order | Drag the row by its grip. |
-| Label | Select the pencil and rename it, up to 40 characters. |
-| **Show as** | Text, Number, Badge, Date, Time ago or Link. |
-| Hide | Leave it off the card. A hidden row is hidden from everyone, AutoPilot too. |
+You can reorder, rename and hide the rows, and show each value as Text, Number, Badge, Date, Time ago or Link. A hidden row is hidden from everyone, AutoPilot too.
 
 A card reads up to 40 fields from an answer.
 
@@ -69,11 +48,11 @@ A card reads up to 40 fields from an answer.
 
 Under **Who sees it**, show or hide each detail for **Agents**, **Leaders** and **AutoPilot**. Your team starts with every detail, and AutoPilot with none. Admins always see every detail.
 
-The command follows the name, such as `/orders`, and can be up to 30 characters. See [Integrations](/tools/integrations#settings-each-integration-has) for inboxes and loading.
+The command follows the name, such as `/orders`. See [Integrations](/tools/integrations#settings-each-integration-has) for inboxes and loading.
 
 ## The signing secret
 
-DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once, on the page that opens when you add the integration. Select **Copy secret** and give it to your developer. If you leave before copying it, replace it.
+DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once, on the page that opens when you select **Add**. Copy it for your developer. If you leave before copying it, replace it.
 
 <Warning>
   **Replace secret** makes the old one stop working straight away. Until your server uses the new one, its requests are refused and the card shows an error.
@@ -103,7 +82,7 @@ Admins see the real error on the card. Everyone else sees "This couldn't be load
 
 ## Remove it
 
-Select **Remove integration**. Its card leaves every conversation. Nothing changes on your side.
+After **Remove integration**, its card leaves every conversation. Nothing changes on your side.
 
 ## Related
 

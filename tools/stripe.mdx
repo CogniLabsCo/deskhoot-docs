@@ -7,14 +7,11 @@ icon: "brand-stripe"
 Connect Stripe to see a customer's subscription, invoices and payments beside their conversation, and to refund or change things without leaving DeskHoot.
 
 <Steps>
-  <Step title="Open Integrations">
+  <Step title="Select Connect">
     Open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) and select **Connect** on Stripe.
   </Step>
   <Step title="Approve it in Stripe">
     Stripe opens. Choose your account and approve DeskHoot. You are sent back when it is done.
-  </Step>
-  <Step title="Choose what your team sees">
-    On Stripe's page, set **What they see**, then select **Save** in the **Unsaved changes** bar.
   </Step>
 </Steps>
 
@@ -32,41 +29,28 @@ DeskHoot does not look a customer up by email. It uses the Stripe customer ID yo
 
 ## The card beside a conversation
 
-| On the card | In **Full details**, under Details |
-| --- | --- |
-| Plan, status, renewal date, next retry, card, balance, and how many invoices and payments | Last payment, customer since, paid so far, discount and billing email |
-
-Select **Full details** for the customer's subscriptions, invoices and payments, with the actions you may use. It shows the latest 100 invoices and 100 payments. Older ones are in Stripe.
+The card shows the customer's plan, invoices and payments. **Full details** shows the latest 100 invoices and 100 payments. Older ones are in Stripe.
 
 Type `/stripe` in a reply to post the card as a private note. It can also post the customer's invoices or payments. A posted card only holds details agents may see. See [Slash commands](/conversations/reply#slash-commands).
 
 ## What they see
 
-On Stripe's page, the **What they see** grid sets which details **Agents**, **Leaders** and **AutoPilot** see: **Subscription**, **Invoices**, **Payments**, **Payment method**, **Balance and discounts** and **Billing details**. Agents and Leaders start seeing everything. AutoPilot starts seeing nothing.
+On Stripe's page, **What they see** sets which details **Agents**, **Leaders** and **AutoPilot** see. Agents and Leaders start seeing everything. AutoPilot starts seeing nothing.
 
 Stripe's page also sets the inboxes its card shows in, and when it loads. See [Integrations](/tools/integrations#settings-each-integration-has).
 
 ## Actions
 
-Your team runs an action from **Full details**. Each action opens a box to fill in, and running it there is the confirmation. A private note records what was done.
+Your team runs an action from **Full details**. Running it there is the confirmation, and a private note records what was done.
 
-| Action | Agents start with | Leaders start with |
+| Starts as | For agents | For leaders |
 | --- | --- | --- |
-| **Refund** | Up to 50 | Up to 500 |
-| **Retry payment** | Free to use | Free to use |
-| **Resend invoice** | Free to use | Free to use |
-| **Void invoice** | Off | Free to use |
-| **Credit note** | Off | Up to 200 |
-| **Change plan** | Needs approval | Free to use |
-| **Pause** | Free to use | Free to use |
-| **Cancel** | Needs approval | Free to use |
-| **Apply coupon** | Off | Free to use |
-| **Add credit** | Up to 20 | Up to 200 |
-| **Extend trial** | Needs approval | Free to use |
-| **Billing details** | Free to use | Free to use |
-| **Portal link** | Free to use | Free to use |
+| **Free to use** | Retry payment, Resend invoice, Pause, Billing details, Portal link | Every other action |
+| **Up to** an amount | Refund up to 50, Add credit up to 20 | Refund up to 500, Credit note up to 200, Add credit up to 200 |
+| **Needs approval** | Change plan, Cancel, Extend trial | None |
+| **Off** | Void invoice, Credit note, Apply coupon | None |
 
-Amounts are in the currency under **Limits in**. Admins can always use every action. AutoPilot starts with every action off. A leader's rules apply in the inboxes they lead.
+Admins can always use every action. AutoPilot starts with every action off. A leader's rules apply in the inboxes they lead.
 
 An action only shows when it makes sense for the customer. There is no **Refund** without a payment that can be refunded.
 
@@ -93,7 +77,7 @@ For AutoPilot the choices are **Off**, **Up to** an amount for Refund, Credit no
 
 ## One currency for every limit
 
-On Stripe's page under **Tools › Actions**, choose the currency your limits are in under **Limits in**. It starts as your Stripe account's currency.
+Every limit is in one currency, chosen under **Limits in** on Stripe's page in [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions). It starts as your Stripe account's currency.
 
 - A payment in another currency is compared after converting it with the day's exchange rate. That is an estimate.
 - If there is no rate for a currency, the action asks for approval.
@@ -101,14 +85,14 @@ On Stripe's page under **Tools › Actions**, choose the currency your limits ar
 
 ## The message for the customer
 
-After an action runs, DeskHoot offers a message for the customer, with **Put in reply** and **Copy message**. To change the wording, select a cell in the grid, then the pencil. Each action has one message, under **Message for the customer**, up to 600 characters. Empty it to go back to the original.
+After an action runs, DeskHoot offers a message for the customer, ready to put in your reply. Each action has one message, and you can change its wording under **Message for the customer**, in the box that opens when you select one of the action's cells on Stripe's page in **Tools › Actions**. Empty it to go back to the original.
 
 ## Disconnect Stripe
 
-Select **Disconnect** on Stripe's page.
+Disconnecting removes the card from every conversation. Nothing changes in Stripe itself.
 
 <Warning>
-  Disconnecting removes the card from every conversation. It resets what your team sees, who can use each action and their amounts, the limit currency, the inboxes and the customer messages. Requests still waiting for approval can no longer be answered. Nothing changes in Stripe itself. To take DeskHoot off your Stripe account's list of apps too, uninstall it in Stripe.
+  Disconnecting resets what your team sees, who can use each action and their amounts, the limit currency, the inboxes and the customer messages. Requests still waiting for approval can no longer be answered. To take DeskHoot off your Stripe account's list of apps too, uninstall it in Stripe.
 </Warning>
 
 If DeskHoot is removed on Stripe's side, the integration shows **Disconnected**. **Connect again** brings it back with your settings.

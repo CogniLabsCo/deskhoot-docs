@@ -20,28 +20,11 @@ A verified customer is one your own website vouches for. When a customer is sign
 
 This needs a developer. They follow [Verify users](/sdk/identify) in the developer docs, with a signing key from you.
 
-<Steps>
-  <Step title="Open User identity">
-    Open [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity).
-  </Step>
-  <Step title="Create a key">
-    Select **Create signing key** and confirm it is you.
-  </Step>
-  <Step title="Copy the secret">
-    Select **Copy secret**. It is shown only once.
-  </Step>
-  <Step title="Give it to your developer">
-    They keep it on your server and use it to sign each customer.
-  </Step>
-</Steps>
+Create the key under [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Only admins can create or revoke keys, and DeskHoot asks you to confirm it is you. The secret is shown only once, so copy it then.
 
 <Warning>
   Keep the signing secret on your server. Never put it in your website's code, where visitors could read it.
 </Warning>
-
-<Info>
-  Only admins can create or revoke signing keys.
-</Info>
 
 ## What verified customers get
 
@@ -74,7 +57,7 @@ There is no single button to swap a key. Do it in three steps, so nothing breaks
     Your developer puts the new secret in place.
   </Step>
   <Step title="Revoke the old key" icon="trash">
-    Select **Revoke** beside the older key, then **Revoke key**, and confirm it is you. Each key shows when it was created.
+    Once your server no longer uses it.
   </Step>
 </Steps>
 

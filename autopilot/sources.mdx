@@ -27,17 +27,7 @@ AutoPilot answers only from your data sources. Open [**AutoPilot › Data source
 
 ## Add a website
 
-<Steps>
-  <Step title="Enter your address">
-    Type your website's address and select **Find pages**. To use a sitemap, select **Add a sitemap instead**.
-  </Step>
-  <Step title="Pick the pages">
-    The pages found are ticked to begin with, up to 200. Untick any AutoPilot should not read. To add more than 200, add the rest as a second website.
-  </Step>
-  <Step title="Add them">
-    Select the add button. It shows how many pages you picked, such as **Add 12 pages**.
-  </Step>
-</Steps>
+Give your website's address, or a sitemap's, then pick the pages AutoPilot should read. The pages found are ticked to begin with, up to 200. To add more than 200, add the rest as a second website.
 
 | | How pages are found and read |
 | --- | --- |
@@ -53,8 +43,6 @@ If no pages are found, or the site may have more than are shown, try **Add a sit
 
 ## Add files
 
-Drop files in, or choose them, then add.
-
 | Limit | Detail |
 | --- | --- |
 | **Types** | PDF, Word (.docx), text or Markdown |
@@ -68,57 +56,33 @@ Only the text of a file is kept. The file itself is deleted once it has been rea
 
 ## Add text
 
-Give it a **Title**, up to 200 characters, and paste the **Text**, up to 500,000 characters.
+Write or paste anything AutoPilot should know that your website and files do not cover.
 
 ## Add questions and answers
 
-Type each question and its answer in the sheet. Each pair becomes its own source. Rows missing a question or an answer are not added, and stay in the sheet to fix.
+Each question and answer pair becomes its own source. Rows missing a question or an answer are not added, and stay in the sheet to fix.
 
-| Way | How |
-| --- | --- |
-| **Type** | One question and one answer per row. |
-| **Paste** | Copy two columns from a spreadsheet and paste them in. |
-| **Import CSV** | A file of up to 5 MB, with questions in the first column and answers in the second. A heading row is skipped. |
+- **Paste:** copy two columns from a spreadsheet and paste them in.
+- **Import CSV:** a file of up to 5 MB, with questions in the first column and answers in the second. A heading row is skipped.
 
-| Limit | How many |
-| --- | --- |
-| **Rows at a time** | Up to 200 |
-| **Question** | Up to 500 characters |
-| **Answer** | Up to 20,000 characters |
-
-## Statuses
-
-| Status | Meaning |
-| --- | --- |
-| **Queued** | Waiting to be read. |
-| **Reading**, such as "Reading 3 of 20" | A website's pages are being read. |
-| **Preparing** | Being made ready for AutoPilot. |
-| **Ready** | AutoPilot can use it. |
-| **Failed** | It never worked. The source says why. |
-| **Couldn't refresh** or **Couldn't update** | A new version failed. AutoPilot still has the last one. |
+<Info>
+  Up to 200 rows at a time. A question holds up to 500 characters, and an answer up to 20,000.
+</Info>
 
 ## The Library
 
-The **Library** panel shows how much of your space is used, and how much each kind takes.
-
-| Limit | How many |
-| --- | --- |
-| **Space** | Shown in the Library panel. It counts the text of your sources. |
-| **Sources** | Up to 2,000 |
-
-The Data sources page lists your newest 500 sources.
+Your sources share one space, shown in the **Library** panel. It counts the text of your sources. A project holds up to 2,000 sources, and the Data sources page lists your newest 500.
 
 When the Library is full, new sources and bigger edits are refused until you remove some. A file that does not fit shows **Failed**. A website that reaches the limit part way keeps the pages that fitted, and says "Stopped at your limit."
 
 ## Change or delete a source
 
-Select a source to open it.
-
 | Kind | What you can do |
 | --- | --- |
-| **Text** and **Q&A** | Change it and select **Save changes**. AutoPilot uses the new version once it is ready. |
-| **Website** | See its pages and select **Read again**. |
-| **File** | See its type, size and when it was added. To change it, or if it shows **Failed**, delete it and add the file again. |
+| **Text** and **Q&A** | Change it. AutoPilot uses the new version once it is ready. |
+| **File** | It cannot be edited. To change it, delete it and add the new file. If it shows **Failed**, select **Try again**. If the file was not kept, add it again. |
+
+A source that shows **Failed** never worked, and says why. One that shows **Couldn't refresh** or **Couldn't update** failed on a new version, and AutoPilot still has the last one.
 
 <Warning>
   When you delete a source, AutoPilot stops using it straight away. This cannot be undone. If you delete every source, new conversations go straight to your team.

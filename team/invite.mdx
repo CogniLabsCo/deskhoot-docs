@@ -4,27 +4,9 @@ description: "Bring teammates into your project"
 icon: "user-plus"
 ---
 
-<Steps>
-  <Step title="Open People">
-    Open [**People › Members**](https://app.deskhoot.com/app/people?tab=members) and select **Invite**.
-  </Step>
-  <Step title="Add their email addresses">
-    Type or paste one or more under **Email addresses**. Separate them with a comma or a space. Addresses marked in red are not sent.
-  </Step>
-  <Step title="Choose a role">
-    Pick **Agent** or **Admin**. See [Roles and access](/team/roles).
-  </Step>
-  <Step title="Choose their inboxes">
-    Tick the inboxes an agent answers. The default inbox is ticked to begin with, and an agent needs at least one. An admin gets every inbox.
-  </Step>
-  <Step title="Send">
-    Select the send button. It shows how many invitations go out.
-  </Step>
-</Steps>
+Open [**People › Members**](https://app.deskhoot.com/app/people?tab=members) and select **Invite**. You can invite several people at once. Only admins can.
 
-<Info>
-  Only admins can invite people.
-</Info>
+An admin is in every inbox. An agent answers only the inboxes you tick. See [Roles and access](/team/roles).
 
 ## What the invited person does
 
@@ -32,14 +14,11 @@ icon: "user-plus"
   <Step title="Open the email" icon="mail">
     It is titled "You’re invited to", then your project's name, then "on DeskHoot". If it has not arrived in a few minutes, it is worth a look in the spam folder.
   </Step>
-  <Step title="Select Accept invitation" icon="pointer">
-    The link works for 7 days.
+  <Step title="Accept within 7 days" icon="pointer">
+    After that the link stops working.
   </Step>
   <Step title="Sign in or create an account" icon="login">
-    With the same email address the invitation was sent to. A new account confirms its email with a code first.
-  </Step>
-  <Step title="Join" icon="check">
-    Select **Join project**. Someone who already has an account joins as soon as they sign in.
+    With the same email address the invitation was sent to. A new account confirms its email with a code first. They join as soon as they are signed in. Someone who was already signed in selects **Join project**.
   </Step>
 </Steps>
 
@@ -49,25 +28,20 @@ icon: "user-plus"
 
 ## Seats
 
-The bottom of the invite panel shows how many seats are left. Every member and every invitation still waiting uses a seat. An expired invitation frees its seat.
+Every member and every invitation still waiting uses a seat. An expired invitation frees its seat.
 
 ## Follow up on an invitation
 
 Open [**People › Invitations**](https://app.deskhoot.com/app/people?tab=invitations).
-
-| Status | Meaning |
-| --- | --- |
-| **Pending** | Sent and waiting. It shows how many days are left. |
-| **Expired** | 7 days passed without it being accepted. |
-| **Accepted** | They joined. |
-| **Revoked** | An admin cancelled it, **Resend** replaced it, or the person who sent it is no longer an admin. |
 
 | Action | What it does |
 | --- | --- |
 | **Resend** | For a pending or expired invitation. Sends a new one with a new 7 days. The old link stops working and shows as **Revoked**. It needs a free seat. |
 | **Revoke** | Cancels a pending invitation and frees its seat. |
 
-Tick several rows to resend or revoke them together.
+<Note>
+  An invitation also shows as **Revoked** when the admin who sent it becomes an agent or leaves the project.
+</Note>
 
 ## Limits
 
@@ -91,7 +65,7 @@ Tick several rows to resend or revoke them together.
     Ask an admin to select **Resend** on [**People › Invitations**](https://app.deskhoot.com/app/people?tab=invitations).
   </Accordion>
   <Accordion title='"This invitation is revoked"'>
-    An admin has to invite them again with **Invite**. An invitation is also revoked when the admin who sent it becomes an agent or leaves the project.
+    An admin has to invite them again with **Invite**.
   </Accordion>
   <Accordion title='"This project has no available seats"'>
     There are more people than seats. An admin has to remove a member or revoke another invitation. Then select **Join project** again on the same link.

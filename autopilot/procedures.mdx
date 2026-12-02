@@ -6,23 +6,11 @@ icon: "list-check"
 
 A procedure is the steps AutoPilot follows for one kind of request, such as a refund or a cancelled order.
 
-<Steps>
-  <Step title="Open Procedures">
-    Open [**AutoPilot › Procedures**](https://app.deskhoot.com/app/ai?tab=procedures) and select **New procedure**, or start from **Templates**. It is created straight away. To drop it, use **Delete procedure**.
-  </Step>
-  <Step title="Name it">
-    Type a name, such as "Cancel an order". Up to 60 characters.
-  </Step>
-  <Step title="Say when to use it">
-    Fill in **When to use**, up to 1,000 characters. Say when it fits, and when it does not.
-  </Step>
-  <Step title="Write the steps">
-    Write each step in plain words. Type `@` to use a tool.
-  </Step>
-  <Step title="Switch it on">
-    Turn its switch on. A new procedure is off.
-  </Step>
-</Steps>
+Open [**AutoPilot › Procedures**](https://app.deskhoot.com/app/ai?tab=procedures) and select **New procedure**, or start from **Templates**. Say when to use it, write the steps, then switch it on.
+
+<Info>
+  A new procedure is created straight away, and it is off until you switch it on.
+</Info>
 
 <Tip>
   AutoPilot reads **When to use** to decide when to start a procedure. "The customer wants to cancel an order they placed. Not for cancelling a subscription." works well.
@@ -30,19 +18,17 @@ A procedure is the steps AutoPilot follows for one kind of request, such as a re
 
 ## Templates
 
-The **Templates** tab has four to start from: **Cancel an order**, **Refund a payment**, **Change plan** and **Collect a lead**. Select **Use this template**, then fill in any gaps marked **+**. Gaps DeskHoot can fill from what you already have, such as Stripe or your lead form, are filled in for you.
+There are four to start from: **Cancel an order**, **Refund a payment**, **Change plan** and **Collect a lead**. Gaps DeskHoot can fill from what you already have, such as Stripe or your lead form, are filled in for you. Fill in the rest, marked **+**.
 
 ## Steps and decisions
 
 | In a step | What it does |
 | --- | --- |
-| **Plain words** | What AutoPilot should do or say. Up to 1,000 characters. |
+| **Plain words** | What AutoPilot should do or say. |
 | `@` | Uses a tool: a lookup, one of your actions, a Stripe action, a form, or **Hand off to a person**. |
 | `{{` | Puts in a detail about the customer, or whether someone in the conversation's inbox is [available](/conversations/availability). |
 
-Select **+** to add a **Step** or a **Decision**. A decision has one or more **If** paths and an **Otherwise** path. AutoPilot follows the first **If** that is true, or else **Otherwise**. Each path is set to **Ends here** or **Goes on to the next step**. A path cannot hold another decision.
-
-Drag a step by its grip to move it. Steps run in order.
+Steps run in order. A **Decision** has one or more **If** paths and an **Otherwise** path. AutoPilot follows the first **If** that is true, or else **Otherwise**. Each path is set to **Ends here** or **Goes on to the next step**. A path cannot hold another decision.
 
 | Limit | How many |
 | --- | --- |
@@ -50,26 +36,21 @@ Drag a step by its grip to move it. Steps run in order.
 | **Steps in a procedure** | Up to 15. A decision counts as one. |
 | **If paths in a decision** | Up to 5, plus Otherwise |
 | **Steps in a path** | Up to 5 |
-| **An If condition** | Up to 300 characters |
 
 ## Switch one on
 
-A procedure can be on only when it is complete.
+A procedure can be on only when it is complete. If it is not, switching it on says what is missing. It needs:
 
-| It needs | Otherwise it shows |
-| --- | --- |
-| **When to use** | "Say when to use it." |
-| **At least one step** | "Add at least one step." |
-| **Every gap filled** | "Choose what to use for", then the gap's name. |
-| **Every tool working and allowed for AutoPilot** | The tool and what is wrong, such as "Cancel order: It is off for AutoPilot." |
-| **Stripe connected, when a step uses it** | "Connect Stripe to use its actions." |
-| **Every tool still there** | "A step uses something that no longer exists." |
+- **When to use**, and at least one step
+- Every gap filled
+- Every tool it uses still there, working, and allowed for AutoPilot
+- Stripe connected, when a step uses it
 
 <Warning>
   A procedure does not give AutoPilot new permissions. Each tool a step uses must already be allowed for AutoPilot on that tool's own page. See [Tools AutoPilot can use](/autopilot/tools).
 </Warning>
 
-A card shows **On**, **Off** or **Needs attention**, and how many times it started this month. If a tool breaks later, AutoPilot skips the procedure until it is fixed.
+If a tool breaks later, the procedure shows **Needs attention**, and AutoPilot skips it until it is fixed.
 
 While a procedure is on, a change that leaves it incomplete is not saved. Fix it, or switch it off first.
 
@@ -78,12 +59,12 @@ While a procedure is on, a change that leaves it incomplete is not saved. Fix it
 - It starts a procedure when a customer's request matches **When to use**.
 - It never mentions procedures or steps to the customer.
 - A conversation follows one procedure at a time, until it is done or the customer wants something else.
-- A procedure is left out of a conversation where one of its tools cannot work, such as a form in an email conversation, a lookup or Stripe action for a guest, or a tool limited to other inboxes. The card still shows **On**.
+- A procedure is left out of a conversation where one of its tools cannot work, such as a form in an email conversation, a lookup or Stripe action for a guest, or a tool limited to other inboxes. It still shows **On**.
 - A [handoff](/autopilot/handoff), or a teammate taking over, ends it.
 
 ## Change or delete one
 
-Edits are saved with the **Unsaved changes** bar. The switch saves at once, and on a procedure's own page it saves your edits with it.
+The switch saves at once, and on a procedure's own page it saves your edits with it.
 
 A conversation that is in the middle of a procedure carries on with the steps it started with, also when you change or delete the procedure. If a tool it uses has been turned off since, AutoPilot hands the conversation to your team at that step.
 

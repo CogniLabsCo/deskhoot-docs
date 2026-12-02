@@ -6,13 +6,7 @@ icon: "click"
 
 An action is a request DeskHoot sends to your own system, such as "Cancel order". Your team runs it from a conversation, and AutoPilot can run it too, if you allow it.
 
-[**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions) lists everything your team can do from a conversation.
-
-| Group | What is in it |
-| --- | --- |
-| **Apps** | Stripe's actions, once [Stripe](/tools/stripe) is connected. |
-| **Your own** | Actions you build. This page is about these. |
-| **Built in** | Your [forms](/tools/forms). |
+[**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions) also lists Stripe's actions, once [Stripe](/tools/stripe) is connected, and your [forms](/tools/forms). This page is about the actions you build yourself, under **Your own**.
 
 <Note>
   An action needs a developer to add an address to your system that does the work. Only admins can make or change actions.
@@ -20,41 +14,27 @@ An action is a request DeskHoot sends to your own system, such as "Cancel order"
 
 ## Make an action
 
-<Steps>
-  <Step title="Add it">
-    Under **Your own**, select **Add**, or **New action** once you have one. It is created straight away. To drop it, use **Delete action**.
-  </Step>
-  <Step title="Name it">
-    Type a name, such as "Cancel order". Its command follows the name, such as `/cancel-order`.
-  </Step>
-  <Step title="Say what it needs">
-    Under **What it needs**, add what the person running it has to fill in, such as an order number. Typing `{{order_id}}` in the request adds it here for you.
-  </Step>
-  <Step title="Set the request">
-    Choose the method and type the address, such as `https://api.yoursite.com/orders/{{order_id}}/cancel`.
-  </Step>
-  <Step title="Try it">
-    Fill in test values and select **Send test**. It sends a real request for a made-up customer, so use values that are safe to change.
-  </Step>
-  <Step title="Turn it on">
-    Select **Turn on**. A new action is off, and it needs an address before it can be on.
-  </Step>
-</Steps>
+Under **Your own**, select **Add**.
+
+- It is created straight away, switched off. It needs an address before you can **Turn on**.
+- Its command follows its name, such as `/cancel-order` for "Cancel order".
+- Typing `{{order_id}}` in the request adds it under **What it needs** for you.
+
+<Warning>
+  **Send test** sends a real request for a made-up customer. Use values that are safe to change.
+</Warning>
 
 ## The parts of an action
 
-| Part | What it is | Limit |
-| --- | --- | --- |
-| **When to use it** | Tells AutoPilot when to run it. Your team does not see it. | 600 characters |
-| **What it needs** | The things to fill in. Each has a **Name**, a **Type** (Text, Number, Yes or no, or List), **What it is**, and is required or optional. | Up to 12 |
-| **The request** | The method (GET, POST, PUT, PATCH or DELETE) and the address. It has to start with `https://`. | |
-| **Headers** | Such as an Authorization header. A saved value is never shown again. | Up to 10 |
-| **Body** | JSON to send, with the things it needs put in. Not for GET. | 8,000 characters |
-| **The team sees** | **The team sees everything** from the answer, or **Only the fields you pick**. You pick after a test. AutoPilot is told only these fields. | The note shows up to 12 |
-| **Command** | The slash command that runs it. Lowercase letters, numbers and dashes. It cannot match a built-in command, another action, an integration or a form. | 30 characters |
-| Inboxes | **All inboxes**, or only the ones you pick. | |
-
-Everything an action needs has to appear in the request. Customer details, such as their ID, are filled in by DeskHoot.
+| Part | What it is |
+| --- | --- |
+| **When to use it** | Tells AutoPilot when to run it. Your team does not see it. |
+| **What it needs** | What the person running it has to fill in, such as an order number: Text, Number, Yes or no, or List, each required or optional. Everything here has to appear in the request. |
+| **The request** | GET, POST, PUT, PATCH or DELETE, to an address that starts with `https://`, such as `https://api.yoursite.com/orders/{{order_id}}/cancel`. Customer details, such as their ID, are filled in by DeskHoot. |
+| **Headers** | Such as an Authorization header. A saved value is never shown again. |
+| **Body** | JSON to send, with the things it needs put in. Not for GET. |
+| **The team sees** | **The team sees everything** from the answer, or **Only the fields you pick**. You pick after a test. AutoPilot is told only these fields. The note shows up to 12. |
+| Inboxes | **All inboxes**, or only the ones you pick. |
 
 ## Who can use it
 
@@ -69,17 +49,8 @@ Admins can always run it. See [Approvals](/tools/approvals) and [Tools AutoPilot
 
 In a conversation, type the action's command, or select it on the **Actions** card in **Conversation details**.
 
-<Steps>
-  <Step title="Fill it in" icon="forms">
-    A box asks for what the action needs.
-  </Step>
-  <Step title="Select Run" icon="player-play">
-    That is the confirmation. If it needs approval, the button reads **Ask for approval**.
-  </Step>
-  <Step title="See the result" icon="note">
-    A private note is added, marked **Done**, with what was filled in and the answer.
-  </Step>
-</Steps>
+- Selecting **Run** is the confirmation. If it needs approval, the button reads **Ask for approval**.
+- A private note is added, marked **Done**, with what was filled in and the answer.
 
 | | Running an action |
 | --- | --- |
@@ -103,18 +74,20 @@ AutoPilot runs up to 2 actions in one answer, never repeats one with the same de
 
 ## The signing secret
 
-DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once. Select **Copy secret** and give it to your developer. **Replace secret** makes the old one stop working straight away.
+DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once. Copy it for your developer. **Replace secret** makes the old one stop working straight away.
 
 ## Limits
 
 | Limit | How many |
 | --- | --- |
 | **Your own actions** | Up to 50 |
+| **Things an action needs** | Up to 12 |
+| **Headers** | Up to 10 |
 | **Runs** | Up to 30 a minute for each person |
 
 ## Delete an action
 
-Select **Delete action**. Your team and AutoPilot can no longer use it. Notes from past runs stay in their conversations. Procedures that use it stop until you fix them.
+After **Delete action**, your team and AutoPilot can no longer use it. Notes from past runs stay in their conversations. Procedures that use it stop until you fix them.
 
 ## Related
 

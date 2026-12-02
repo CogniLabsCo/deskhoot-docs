@@ -7,14 +7,11 @@ icon: "world-www"
 Connect a domain once, then make as many addresses on it as you need. You add a few records at your DNS provider, and DeskHoot checks them.
 
 <Steps>
-  <Step title="Open Domains">
+  <Step title="Add your domain">
     Open [**Settings › Domains**](https://app.deskhoot.com/app/settings?tab=domains) and select **Add domain**.
   </Step>
-  <Step title="Enter your domain">
-    Leave **Subdomain** as `help` or type your own, type **Your domain**, such as `yourcompany.com`, then select **Connect domain**.
-  </Step>
   <Step title="Add the DNS records">
-    Add each record shown at your DNS provider. Select a name or value to copy it.
+    Add each record shown at your DNS provider.
   </Step>
   <Step title="Check them">
     Select **Check now**. When every record is found, the domain shows **Connected**.
@@ -25,12 +22,12 @@ Connect a domain once, then make as many addresses on it as you need. You add a 
 </Steps>
 
 <Info>
-  Only admins can connect a domain. The same steps open from **Connect a domain first** when you add an email.
+  Only admins can connect a domain.
 </Info>
 
 ## Use a subdomain
 
-A subdomain such as `help.yourcompany.com` keeps your current email working.
+A subdomain keeps your current email working. DeskHoot suggests `help`, which gives `help.yourcompany.com`.
 
 <Warning>
   If you leave **Subdomain** blank, DeskHoot receives email for `yourcompany.com` itself. Its MX record takes over from your current one, so email to every address you already have there, such as `you@yourcompany.com`, arrives in DeskHoot and not in your mailbox.
@@ -48,15 +45,12 @@ There are usually four. Copy the names and values from the panel, because yours 
 
 For an MX record, also type the priority shown under **MX**.
 
-Each record has a mark: a tick when it is found, a dotted ring while DeskHoot waits for it, and a cross when it failed. Under the records, the panel counts them, such as "2 of 4 found".
-
 ## How long it takes
 
 A few minutes after you add the records, sometimes a few hours. It depends on your DNS provider.
 
 | When | DeskHoot checks |
 | --- | --- |
-| **The page is open** | The page shows the latest result every few seconds, and turns to **Connected** without a reload. |
 | **The first hour** | Every 3 minutes. |
 | **The first 3 days** | Every hour. |
 | **Up to 30 days** | Once a day. |
@@ -69,16 +63,10 @@ The times count from when you added the domain. A connected domain is checked ag
 | Status | Meaning |
 | --- | --- |
 | **Connected** | Your addresses on this domain receive and send. |
-| **Waiting for DNS** | Not every record is found yet. It shows how many are, such as "2 of 4 records". |
+| **Waiting for DNS** | Not every record is found yet. |
 | **Needs a fix** | A record has a different value, or DeskHoot stopped waiting for one that is still not there. The panel says which one. |
 
-## Before and after it is connected
-
-| | Before | After |
-| --- | --- | --- |
-| **Custom domain** when you add an email | Cannot be picked | Can be picked |
-| **Addresses on the domain** | Cannot be made | Receive and send |
-| **Your free addresses** | Keep working | Keep working |
+Your free addresses keep working before and after a domain is connected.
 
 <Warning>
   If a connected domain later stops passing its check, it shows **Waiting for DNS** or **Needs a fix**. Email sent to its addresses is not received. Your replies go out from another of your addresses, and if you have no other address, they are not sent until it is fixed.
@@ -86,11 +74,9 @@ The times count from when you added the domain. A connected domain is checked ag
 
 ## How many domains
 
-Once you have a domain, the Domains page shows how many your project can have, such as "1 of 1 domain". A domain that is still waiting counts too. A domain can be connected to one DeskHoot project only.
+Once you have a domain, the Domains page shows how many your project can have. A domain that is still waiting counts too. A domain can be connected to one DeskHoot project only.
 
 ## Remove a domain
-
-Open the domain and select **Remove domain**.
 
 | If | Then |
 | --- | --- |
@@ -98,8 +84,6 @@ Open the domain and select **Remove domain**.
 | **No email uses it** | It is removed. New emails cannot use addresses on it. |
 
 If that email is your only one, it cannot be deleted, so move it to a free address.
-
-You can delete the DNS records afterwards. Connecting the domain again needs them back.
 
 ## Troubleshooting
 

@@ -10,49 +10,21 @@ Open [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?ta
   Several steps here ask for your password. If you sign in only with Google, set a password first under [Sign-in methods](/account/you#sign-in-methods).
 </Info>
 
-<Columns cols={2}>
-  <Card title="Activity log" icon="history" href="#activity-log">
-    Who changed what, and when.
-  </Card>
-  <Card title="Data exports" icon="download" href="#data-exports">
-    A copy of your project's conversations.
-  </Card>
-  <Card title="Deleted customers" icon="user-x" href="#delete-customer-data">
-    Delete a customer's data, or bring it back.
-  </Card>
-  <Card title="API keys" icon="key" href="#api-keys">
-    Let your server send customer details.
-  </Card>
-</Columns>
-
 ## Activity log
 
 The log records changes to your project: settings, widgets, inboxes, teammates, customers, tools, keys and more.
 
-| Part | What it does |
-| --- | --- |
-| **Search activity** | Finds text in the rows already loaded. |
-| **All changes** | Filters to one area, such as People or Security. |
-| **Load older activity** | Loads 100 more rows. It also loads when you scroll to the bottom. |
-| The details button on a row | Shows what changed, who did it, and where it came from. |
+**Search activity** only looks through the rows already loaded. **Load older activity** brings in 100 more.
 
 Changes DeskHoot made by itself, or that were made with an API key, show **System** as who did it.
 
 ## Data exports
 
-Only the project owner can export.
+Only the project owner can export. DeskHoot asks for your password first.
 
-<Steps>
-  <Step title="Ask for an export" icon="download">
-    Select **New export** and confirm your password.
-  </Step>
-  <Step title="Wait" icon="clock">
-    It shows **Preparing…**. Reload the page to see **Ready**, or **Failed**.
-  </Step>
-  <Step title="Download it" icon="file-zip">
-    Select **Download** within 15 minutes of confirming your password. Later than that, sign out and back in first. The file stays for 24 hours.
-  </Step>
-</Steps>
+- While it shows **Preparing…**, reload the page to see **Ready** or **Failed**.
+- Download it within 15 minutes of confirming your password. Later than that, sign out and back in first.
+- The file stays for 24 hours.
 
 | | An export |
 | --- | --- |
@@ -69,17 +41,7 @@ Only the project owner can export.
 
 In the dashboard, only the project owner can do this, from a conversation. A server with an [API key](#api-keys) that can delete customers can do it too.
 
-<Steps>
-  <Step title="Open a conversation with the customer" icon="message">
-    Open [**Conversation details**](/conversations/reply#the-customer-beside-the-conversation).
-  </Step>
-  <Step title="Select Delete customer data" icon="trash">
-    It is under **Moderation**. Confirm your password.
-  </Step>
-  <Step title="Confirm" icon="check">
-    Type DELETE CUSTOMER and select **Schedule deletion**.
-  </Step>
-</Steps>
+Open a conversation with the customer, then [**Conversation details**](/conversations/reply#the-customer-beside-the-conversation), and select **Delete customer data**. DeskHoot asks for your password.
 
 | When | What happens |
 | --- | --- |
@@ -96,23 +58,13 @@ To bring a customer back within the 30 days, select **Restore** beside them unde
 
 An API key lets your own server send customer details to DeskHoot. A key cannot read conversations.
 
-<Steps>
-  <Step title="Create a key" icon="plus">
-    Select **Create key** and confirm your password.
-  </Step>
-  <Step title="Name it" icon="tag">
-    Type a **Key name**, such as "Production backend". Tick **Can also delete customers** only if your server needs it. Then select **Create key**.
-  </Step>
-  <Step title="Copy it" icon="copy">
-    Select **Copy key**. It is shown only once.
-  </Step>
-</Steps>
+Creating a key asks for your password. Tick **Can also delete customers** only if your server needs it. The key is shown only once, so copy it then.
 
 | | An API key |
 | --- | --- |
 | **Can** | Create and update customers and their details. Delete customers, if you ticked the box. |
 | **Cannot** | Read anything: conversations, customers or settings. Change roles. |
-| **Revoke** | Select **Revoke** beside it, then **Revoke key**. Anything using the key loses access. |
+| **Once revoked** | Anything using the key loses access. |
 
 A customer deleted with a key can be restored here within 30 days, like any other.
 

@@ -19,24 +19,19 @@ Open a conversation, write in the box at the bottom, then select **Send reply** 
   A message cannot be edited or deleted after you send it.
 </Warning>
 
-After your first reply in a conversation nobody owns, DeskHoot asks if you want it. Select **Assign to me** or **Not now**.
-
-## The reply box
-
-| Tool | What it does |
-| --- | --- |
-| **Attach files** | Adds files to your message. |
-| **Quick reply** | Opens your [quick replies](/conversations/quick-replies). Or type `/`. |
-| **Ask the customer** | Sends a question with answers to tap. Only in a reply. |
-| **Mention a teammate** | Mentions someone in a private note. Or type `@`. While you write a reply, your text moves into a note. |
+After your first reply in a conversation nobody owns, DeskHoot asks if you want it.
 
 <Info>
   A message is plain text, up to 10,000 characters. Your text is saved as a draft by itself, one for the reply and one for the private note. Files and questions are not saved with it.
 </Info>
 
+<Note>
+  **Mention a teammate** always writes a private note. If you select it while you write a reply, your text moves into a note.
+</Note>
+
 ## Attachments
 
-Add files with **Attach files**, by pasting, or by dragging them onto the reply box.
+Attach files with the button, by pasting, or by dragging them onto the reply box.
 
 | Limit | How many |
 | --- | --- |
@@ -52,44 +47,20 @@ Each file shows **Checking…** while it is scanned. Wait for that to finish bef
 
 ## Slash commands
 
-Type `/` in the reply box to act without leaving it. You only see the commands you are allowed to use.
+Type `/` in the reply box to act without leaving it: [assign](/conversations/manage#assign), [move](/conversations/manage#move-to-another-inbox), [snooze](/conversations/manage#snooze), [escalate](/conversations/escalations#escalate-a-conversation), [resolve](/conversations/manage#resolve) and more. You only see the commands you are allowed to use.
 
-| Command | What it does |
-| --- | --- |
-| `/note`, `/reply` | Switch between a private note and a reply. |
-| `/assign-me`, `/assign`, `/unassign` | Change the [owner](/conversations/manage#assign). |
-| `/transfer` | [Move to another inbox](/conversations/manage#move-to-another-inbox). |
-| `/priority`, `/tag` | Set the [priority or tags](/conversations/manage#priority-and-tags). |
-| `/snooze` | [Snooze](/conversations/manage#snooze) it. |
-| `/escalate` | [Escalate to a leader](/conversations/escalations#escalate-a-conversation). |
-| `/claim`, `/handled` | Claim an [escalation](/conversations/escalations#handle-an-escalation) or mark it handled, for leaders and admins. |
-| `/resolve`, `/reopen` | [Resolve](/conversations/manage#resolve) or reopen. |
-| `/follow`, `/unfollow` | [Follow updates](/conversations/escalations#follow-a-conversation), for leaders and admins. |
-| `/link` | Copy the conversation's link. |
-| `/spam`, `/block` | [Mark as spam](/conversations/manage#spam-and-block). Block the customer, for admins. |
-
-Your [integrations](/tools/integrations), [actions](/tools/actions) and quick replies add commands of their own. A connected [calendar](/tools/calendars) adds `/book` to offer a meeting. [Forms](/tools/forms) add one each, but a form is filled in inside the chat, so its command does not show in an email conversation.
+Your [integrations](/tools/integrations), [actions](/tools/actions) and [quick replies](/conversations/quick-replies) add commands of their own. A connected [calendar](/tools/calendars) adds `/book` to offer a meeting. [Forms](/tools/forms) add one each, but a form is filled in inside the chat, so its command does not show in an email conversation.
 
 ## Ask the customer
 
-<Steps>
-  <Step title="Pick a kind">
-    Select **Ask the customer** and pick **Options** or **Slider**.
-  </Step>
-  <Step title="Write your question">
-    Write it in the reply box.
-  </Step>
-  <Step title="Add the answers">
-    Add the options, or set the scale, then select **Send question**.
-  </Step>
-</Steps>
+Select **Ask the customer** to send a question with answers to tap. Your question is what you write in the reply box.
 
 <Columns cols={2}>
   <Card title="Options" icon="list-check">
-    They tap one of 2 to 8 answers, each up to 60 characters. **Let them type their own answer** is on to begin with.
+    They tap one of 2 to 8 answers. They can also type their own, unless you switch that off.
   </Card>
   <Card title="Slider" icon="adjustments-horizontal">
-    They pick a whole number on a scale. It starts as 1 to 10 and can run from 0 to 100, with a label of up to 40 characters at each end.
+    They pick a whole number on a scale. It starts as 1 to 10 and can run from 0 to 100.
   </Card>
 </Columns>
 
@@ -110,7 +81,7 @@ The customer sees that you are typing while you write a reply, not while you wri
 
 ## When AutoPilot is answering
 
-Select **Take over**, or just send a reply. The button reads **Take over and send**. A private note does not take over.
+Select **Take over**, or just send a reply. A private note does not take over.
 
 <Warning>
   Taking over stops AutoPilot in that conversation for good. If nobody owned it, it becomes yours.
@@ -129,16 +100,13 @@ See [Resolve](/conversations/manage#resolve).
 
 ## The customer beside the conversation
 
-Select **Conversation details** to see who you are talking to.
+**Conversation details** shows who you are talking to, with what DeskHoot knows about them.
 
-| Part | What it shows |
+| Part | What it means |
 | --- | --- |
-| **Customer** | Name and email, then plan, company, when they signed up, phone, local time and when they were last seen, where known. |
 | **Identity** | **Verified** for a customer signed in on your website, **Email** for one who wrote in by email, or **Guest**. |
 | **From your website** | What your website sent with the chat. Values marked **Verified** were confirmed by your server. See [Verified customers](/customers/verified). |
 | **Earlier conversations** | Their other conversations. Admins only. |
-
-Above it, **Conversation** holds the owner, inbox, priority and tags. See [Assign, move and resolve](/conversations/manage). Below it are your integrations' cards and **Moderation**.
 
 ## Related
 

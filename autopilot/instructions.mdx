@@ -4,19 +4,13 @@ description: "How AutoPilot should reply"
 icon: "notes"
 ---
 
-Open [**AutoPilot › Instructions**](https://app.deskhoot.com/app/ai?tab=instructions), pick a preset or write your own, then select **Save** in the **Unsaved changes** bar.
+Open [**AutoPilot › Instructions**](https://app.deskhoot.com/app/ai?tab=instructions) and pick a preset or write your own.
 
 <Info>
   Only admins can change these. A saved change applies to AutoPilot's next answer, everywhere.
 </Info>
 
-| Field | What it is | Limit |
-| --- | --- | --- |
-| **Name** | The AI's name. | 40 characters |
-| **General** | What the AI should know about your business, and how it should reply. | 20,000 characters |
-| **Guardrails** | What the AI should never do. | 20,000 characters |
-
-Message limits and spam are on a separate page, [AutoPilot › Guardrails](/autopilot/guardrails).
+**General** holds what the AI should know about your business, and how it should reply. **Guardrails** holds what the AI should never do. Message limits and spam are on a separate page, [AutoPilot › Guardrails](/autopilot/guardrails).
 
 <Tip>
   There is no separate setting for tone or language. Write them in **General**, such as "Reply in Spanish" or "Keep a friendly tone".
@@ -26,20 +20,9 @@ Message limits and spam are on a separate page, [AutoPilot › Guardrails](/auto
 
 A preset fills **General** and **Guardrails** for you. **General** uses your project's name. A new project runs on **Support agent**.
 
-| Preset | For |
-| --- | --- |
-| **Support agent** | Friendly, brief replies with guardrails. |
-| **Sales assistant** | Helping people choose the right plan. |
-| **Technical support** | Exact steps for fixing problems. |
-| **Online store** | Shipping, returns and products. |
-| **Getting started** | Guiding new customers through setup. |
-| **Billing and accounts** | Plans, invoices and account questions. |
-| **Bookings and services** | Hours, services and appointments. |
-| **Custom** | Your own instructions, from empty boxes. |
-
-When you change a preset's text, it becomes **Custom**. If Custom already has your own text, DeskHoot asks "Overwrite your custom setup?" Choose **Keep mine** or **Overwrite**. Nothing changes until you save.
-
-Picking a preset keeps your Custom text. Pick **Custom** again to get it back.
+- When you change a preset's text, it becomes **Custom**. If Custom already has your own text, DeskHoot asks before it overwrites it.
+- Picking a preset keeps your Custom text. Pick **Custom** again to get it back.
+- Nothing changes until you save.
 
 ## Name the AI
 
@@ -60,7 +43,7 @@ Some rules always hold, whatever you write:
 
 ## One instruction for one channel
 
-Each widget and each email can add a **Special instruction** of its own, up to 1,000 characters, such as "Only answer billing questions". It is added to these instructions for that channel only. See [Channels](/autopilot/channels#special-instruction).
+Each widget and each email can add a **Special instruction** of its own, such as "Only answer billing questions". It is added to these instructions for that channel only. See [Channels](/autopilot/channels#special-instruction).
 
 ## Related
 

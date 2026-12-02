@@ -4,24 +4,20 @@ description: "Choose which inbox gets each new email"
 icon: "arrows-split-2"
 ---
 
-Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select an email to open its **Routing** page. Pick one of the two, then select **Save** in the **Unsaved changes** bar.
+Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select an email to open its **Routing** page. There are two ways to route.
 
 <Columns cols={2}>
-  <Card title="One inbox" icon="inbox" href="#one-inbox">
+  <Card title="One inbox" icon="inbox">
     Every email goes to the same inbox.
   </Card>
-  <Card title="Smart routing" icon="sparkles" href="#smart-routing">
+  <Card title="Smart routing" icon="sparkles">
     AI reads the first email and picks the inbox.
   </Card>
 </Columns>
 
 <Note>
-  Each email has its own routing. A new email starts on **One inbox**, sending to your default inbox. A change applies to new emails: conversations already open stay in their inbox. Only admins can change routing.
+  Each email has its own routing. A new email starts on **One inbox**, sending to your default inbox. The Emails list shows **One inbox** as **Direct**. A change applies to new emails: conversations already open stay in their inbox. Only admins can change routing.
 </Note>
-
-## One inbox
-
-Every email goes to the same inbox. Choose it under **Send every email to**. The Emails list shows this as **Direct**.
 
 ## Smart routing
 
@@ -29,7 +25,7 @@ AI reads the customer's first email and picks the inbox.
 
 | Setting | What it does |
 | --- | --- |
-| **Pick from these inboxes** | The inboxes AI may choose from. It starts with all your inboxes. Select **Add** to add one. At least one has to stay. |
+| **Pick from these inboxes** | The inboxes AI may choose from. It starts with all your inboxes. |
 | **Not sure? Send to** | The inbox for emails AI cannot place. It can be any inbox, and AI also picks it when nothing else fits. |
 
 <Tip>
@@ -76,7 +72,7 @@ See [New conversation or the same one](/email/conversations#new-conversation-or-
 
 ## With AutoPilot
 
-Each email has its own **AutoPilot** page, beside **Routing**. It is off to begin with.
+AutoPilot is set for each email, and is off to begin with.
 
 - Routing goes first, then AutoPilot answers.
 - When AutoPilot decides to hand off on a Smart routing email, it picks the inbox again from your list.
