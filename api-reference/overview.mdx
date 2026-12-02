@@ -1,6 +1,87 @@
 ---
 title: "Overview and keys"
+description: "Set up and run a DeskHoot project from code"
 icon: "book"
 ---
 
-<Note>This guide is being written.</Note>
+The API does what the dashboard does, for one project. It is built so an AI agent can set DeskHoot up from start to finish.
+
+```bash
+curl https://app.deskhoot.com/v1/project \
+  -H "Authorization: Bearer dhk_your_key"
+```
+
+## The basics
+
+<ResponseField name="Base address" type="URL">
+  `https://app.deskhoot.com/v1`
+</ResponseField>
+
+<ResponseField name="Authorization" type="header" required post={["Bearer dhk_…"]}>
+  Your API key. A key belongs to one project, so no request names the project.
+</ResponseField>
+
+<ResponseField name="Format" type="JSON">
+  Requests and answers are JSON. Times are ISO 8601 in UTC. A project's `id` is its public ID, starting with `prj_`.
+</ResponseField>
+
+<ResponseField name="Limit" type="rate" post={["600 per minute", "per key"]}>
+  Past it, calls answer `429` with a `Retry-After` header in seconds.
+</ResponseField>
+
+## Get a key
+
+<Columns cols={2}>
+  <Card title="An agent asks for one" icon="robot" href="/api-reference/agents">
+    The agent shows a link, a person approves it, and the agent gets a key that can set the project up.
+  </Card>
+  <Card title="Make one in the dashboard" icon="key" href="/account/data#api-keys">
+    For your own server. These keys send customer details and can delete customers.
+  </Card>
+</Columns>
+
+<Warning>
+  A key is shown once. Keep it on a server or in your agent's secrets, never in a web page or an app.
+</Warning>
+
+## What a key may do
+
+Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read.
+
+| Area | Covers |
+| --- | --- |
+| `project` | Project settings, business hours and the setup checklist |
+| `team` | Teammates and invitations |
+| `inboxes` | Inboxes, their members and assignment |
+| `widgets` | Widgets: look, websites, routing and customer emails |
+| `email` | Email addresses, domains and email routing |
+| `autopilot` | AutoPilot: data sources, instructions, guardrails and procedures |
+| `tools` | Integrations, actions, forms and webhooks |
+| `conversations` | Conversations and messages |
+| `customers` | Customers, leads and collected data |
+| `reports` | Analytics and the activity log. Read only. |
+
+<Note>
+  A key an agent was let in with has every setup area, from `project` to `tools`. It cannot read customers, conversations or reports, and it stops working after 30 days.
+</Note>
+
+[`GET /v1/project`](/api-reference/project/get-the-project) tells you which scopes your key has.
+
+## What the API never does
+
+These stay with a person, in the dashboard:
+
+- Signing in, passwords and account settings
+- Choosing a plan and paying
+- Transferring or deleting a project
+
+When a call needs one of them first, it answers with an error that carries a `url`. Pass the link to the person, wait, then try again. See [Errors](/api-reference/errors#steps-only-a-person-can-take).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Let an agent in" icon="robot" href="/api-reference/agents">Get a key through an approval link.</Card>
+  <Card title="Errors" icon="bug" href="/api-reference/errors">What each error means and what to do.</Card>
+  <Card title="Get the project" icon="building" href="/api-reference/project/get-the-project">Check that a key works.</Card>
+  <Card title="Get what is left to set up" icon="list-check" href="/api-reference/project/get-what-is-left-to-set-up">The setup checklist.</Card>
+</CardGroup>

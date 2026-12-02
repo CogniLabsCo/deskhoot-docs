@@ -1,0 +1,769 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "DeskHoot API",
+  "description": "Set up and run a DeskHoot project from code. Every request carries a project API key.",
+  "version": "1"
+ },
+ "servers": [
+  {
+   "url": "https://app.deskhoot.com"
+  }
+ ],
+ "paths": {
+  "/v1/agent/authorize": {
+   "post": {
+    "tags": [
+     "Agents"
+    ],
+    "summary": "Ask a person for access",
+    "description": "Start here when you have no API key. Show the person `verification_url` and `user_code`,\nthen call `/v1/agent/token` every `interval` seconds until they have answered.",
+    "operationId": "authorize_v1_agent_authorize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Authorize"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The link and code to show, and your secret for collecting the key.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Authorized"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/v1/agent/token": {
+   "post": {
+    "tags": [
+     "Agents"
+    ],
+    "summary": "Collect the key",
+    "description": "Ask whether the person has answered. Once they approve, this returns the API key, one time.",
+    "operationId": "collect_v1_agent_token_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Collect"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Whether the person has answered, and the key once they allow it.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Collected"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/v1/project": {
+   "get": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Get the project",
+    "description": "The project this key belongs to. A good first call: it tells you the key works, what it\nmay do, and whether the project is ready to be used.",
+    "operationId": "get_project_v1_project_get",
+    "responses": {
+     "200": {
+      "description": "The project, whether it can be used, and the key you called with.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/setup": {
+   "get": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Get what is left to set up",
+    "description": "The setup checklist, from what the project has really done. Call it to decide what to do\nnext, and again to confirm a step took.",
+    "operationId": "get_setup_v1_setup_get",
+    "responses": {
+     "200": {
+      "description": "The checklist and what each step is waiting for.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Setup"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Access": {
+    "properties": {
+     "allowed": {
+      "type": "boolean",
+      "title": "Allowed",
+      "description": "Whether the project can be used. When false, most calls answer 402."
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan",
+      "description": "The plan the project is on, if any."
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url",
+      "description": "Where the owner chooses a plan. Only set while `allowed` is false."
+     }
+    },
+    "type": "object",
+    "required": [
+     "allowed",
+     "plan",
+     "url"
+    ],
+    "title": "Access"
+   },
+   "Authorize": {
+    "properties": {
+     "agent_name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Agent Name",
+      "description": "What the person sees asking for access, such as \"Claude Code\". Use the name they know you by."
+     },
+     "project": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ProjectIdea"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A project to offer to create, for someone who has no DeskHoot project yet."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "agent_name"
+    ],
+    "title": "Authorize",
+    "example": {
+     "agent_name": "Claude Code",
+     "project": {
+      "name": "Acme",
+      "website_url": "https://www.acme.com"
+     }
+    }
+   },
+   "Authorized": {
+    "properties": {
+     "device_code": {
+      "type": "string",
+      "title": "Device Code",
+      "description": "Your secret for collecting the key. Never show it to anyone."
+     },
+     "user_code": {
+      "type": "string",
+      "title": "User Code",
+      "description": "The code to show the person, so they can check it against the page."
+     },
+     "verification_url": {
+      "type": "string",
+      "title": "Verification Url",
+      "description": "The link for the person to open. It already carries the code."
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In",
+      "description": "Seconds until this request expires."
+     },
+     "interval": {
+      "type": "integer",
+      "title": "Interval",
+      "description": "Seconds to wait between calls to /v1/agent/token."
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_code",
+     "user_code",
+     "verification_url",
+     "expires_in",
+     "interval"
+    ],
+    "title": "Authorized",
+    "example": {
+     "device_code": "dhd_4mXw\u2026",
+     "expires_in": 900,
+     "interval": 5,
+     "user_code": "BCDF-GHJK",
+     "verification_url": "https://app.deskhoot.com/connect/BCDF-GHJK"
+    }
+   },
+   "Collect": {
+    "properties": {
+     "device_code": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 10,
+      "title": "Device Code",
+      "description": "The `device_code` from /v1/agent/authorize.",
+      "examples": [
+       "dhd_4mXw\u2026"
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "device_code"
+    ],
+    "title": "Collect"
+   },
+   "Collected": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "pending: not answered yet, ask again after `interval`. approved: `api_key` is here, this once. denied: the person said no. expired: the request ran out or was already collected; start again."
+     },
+     "interval": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Interval",
+      "description": "Seconds to wait before asking again, while pending."
+     },
+     "api_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Api Key",
+      "description": "The key, shown only in this answer. Keep it secret."
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At",
+      "description": "When the key stops working."
+     },
+     "scopes": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scopes"
+     },
+     "project": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ProjectRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "Collected",
+    "example": {
+     "api_key": "dhk_9fQ2\u2026",
+     "expires_at": "2027-01-01T09:39:54Z",
+     "project": {
+      "id": "prj_baVDTmYQBHqAR_QxGyPC6va1",
+      "name": "Acme"
+     },
+     "scopes": [
+      "project:read",
+      "project:write",
+      "widgets:read",
+      "widgets:write"
+     ],
+     "status": "approved"
+    }
+   },
+   "KeyInfo": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "prefix": {
+      "type": "string",
+      "title": "Prefix",
+      "description": "The first characters of the key, as the dashboard lists it."
+     },
+     "scopes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Scopes"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At",
+      "description": "When the key stops working. Null: it does not expire."
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "prefix",
+     "scopes",
+     "expires_at"
+    ],
+    "title": "KeyInfo"
+   },
+   "Project": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "The project's public ID, starting with prj_. The install code uses it."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "website_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Website Url",
+      "description": "The website the project was set up for."
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone",
+      "description": "An IANA timezone, such as Europe/Berlin."
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "access": {
+      "$ref": "#/components/schemas/Access"
+     },
+     "key": {
+      "$ref": "#/components/schemas/KeyInfo",
+      "description": "The key this request was made with."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "website_url",
+     "timezone",
+     "created_at",
+     "access",
+     "key"
+    ],
+    "title": "Project",
+    "example": {
+     "access": {
+      "allowed": true,
+      "plan": "free"
+     },
+     "created_at": "2026-12-02T09:39:54Z",
+     "id": "prj_baVDTmYQBHqAR_QxGyPC6va1",
+     "key": {
+      "expires_at": "2027-01-01T09:39:54Z",
+      "name": "Claude Code",
+      "prefix": "dhk_9fQ2aB7c",
+      "scopes": [
+       "project:read",
+       "project:write",
+       "widgets:read",
+       "widgets:write"
+      ]
+     },
+     "name": "Acme",
+     "timezone": "Europe/Berlin",
+     "website_url": "https://www.acme.com"
+    }
+   },
+   "ProjectIdea": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "description": "The business's name."
+     },
+     "website_url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2048
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Website Url",
+      "description": "The website the chat will be on, such as https://www.example.com."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "ProjectIdea",
+    "description": "The project the agent would like made, if the person has none yet. The person can change it."
+   },
+   "ProjectRef": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "The project's public ID, starting with prj_."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "ProjectRef"
+   },
+   "Setup": {
+    "properties": {
+     "complete": {
+      "type": "boolean",
+      "title": "Complete"
+     },
+     "next_step": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Step",
+      "description": "The first step that is not done."
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/Step"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "widget": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SetupWidget"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "autopilot": {
+      "$ref": "#/components/schemas/SetupAutopilot"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SetupEmail"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "tools": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Tools",
+      "description": "Which integrations are connected: stripe, calcom, calendly, custom."
+     }
+    },
+    "type": "object",
+    "required": [
+     "complete",
+     "next_step",
+     "steps",
+     "widget",
+     "autopilot",
+     "email",
+     "tools"
+    ],
+    "title": "Setup",
+    "example": {
+     "autopilot": {
+      "sources": 0,
+      "state": "off"
+     },
+     "complete": false,
+     "email": {
+      "address": "acme-support-k3nc7@reply.deskhoot.com",
+      "received": false
+     },
+     "next_step": "install",
+     "steps": [
+      {
+       "done": false,
+       "how": "The chat has loaded on one of the widget's allowed websites, from the install code.",
+       "id": "install"
+      },
+      {
+       "done": false,
+       "how": "AutoPilot has answered a customer's question.",
+       "id": "autopilot"
+      },
+      {
+       "done": false,
+       "how": "An email has arrived at one of the project's addresses.",
+       "id": "email"
+      },
+      {
+       "done": false,
+       "how": "An integration is connected.",
+       "id": "tools"
+      }
+     ],
+     "tools": {
+      "calcom": false,
+      "calendly": false,
+      "custom": false,
+      "stripe": false
+     },
+     "widget": {
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "installed": false,
+      "title": "Acme",
+      "websites": [
+       "https://www.acme.com"
+      ]
+     }
+    }
+   },
+   "SetupAutopilot": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "title": "State",
+      "description": "off: no widget has AutoPilot on. empty: it is on, with no data source to answer from. ready: it can answer."
+     },
+     "sources": {
+      "type": "integer",
+      "title": "Sources",
+      "description": "Data sources that are ready."
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "sources"
+    ],
+    "title": "SetupAutopilot"
+   },
+   "SetupEmail": {
+    "properties": {
+     "address": {
+      "type": "string",
+      "title": "Address"
+     },
+     "received": {
+      "type": "boolean",
+      "title": "Received",
+      "description": "True once an email has arrived at one of the project's addresses."
+     }
+    },
+    "type": "object",
+    "required": [
+     "address",
+     "received"
+    ],
+    "title": "SetupEmail"
+   },
+   "SetupWidget": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "websites": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Websites",
+      "description": "The websites the widget is allowed on."
+     },
+     "installed": {
+      "type": "boolean",
+      "title": "Installed",
+      "description": "True once the chat has loaded on one of its websites. It cannot be set by a call: it turns true when a real page with the install code opens the chat."
+     },
+     "installed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Installed At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "websites",
+     "installed",
+     "installed_at"
+    ],
+    "title": "SetupWidget"
+   },
+   "Step": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "install, autopilot, email or tools."
+     },
+     "done": {
+      "type": "boolean",
+      "title": "Done"
+     },
+     "how": {
+      "type": "string",
+      "title": "How",
+      "description": "What makes this step done."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "done",
+     "how"
+    ],
+    "title": "Step"
+   }
+  },
+  "securitySchemes": {
+   "apiKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "A project API key, starting with dhk_."
+   }
+  }
+ }
+}

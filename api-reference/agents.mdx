@@ -1,0 +1,101 @@
+---
+title: "Let an agent in"
+description: "How an AI agent gets an API key from a person"
+icon: "robot"
+---
+
+An agent with no key asks for one. It shows a person a link, the person approves it in DeskHoot, and the agent collects a key. The person needs no DeskHoot account beforehand: the link lets them create one, and a project.
+
+<Steps>
+  <Step title="Ask for access" icon="send">
+    Call [`POST /v1/agent/authorize`](/api-reference/agents/ask-a-person-for-access) with your name. No key is needed.
+
+    ```bash
+    curl -X POST https://app.deskhoot.com/v1/agent/authorize \
+      -H "Content-Type: application/json" \
+      -d '{"agent_name": "Claude Code", "project": {"name": "Acme", "website_url": "https://www.acme.com"}}'
+    ```
+  </Step>
+  <Step title="Show the link and the code" icon="link">
+    Show the person `verification_url` and `user_code`. Ask them to check that the code on the page matches the one you show.
+  </Step>
+  <Step title="Wait for the answer" icon="clock">
+    Call [`POST /v1/agent/token`](/api-reference/agents/collect-the-key) with your `device_code` every `interval` seconds, until `status` is no longer `pending`.
+  </Step>
+  <Step title="Use the key" icon="key">
+    On `approved`, the answer carries `api_key`. Send it on every call as `Authorization: Bearer <api_key>`.
+  </Step>
+</Steps>
+
+## What you send
+
+<ParamField body="agent_name" type="string" required post={["1 ≤ len ≤ 60"]}>
+  The name the person sees asking for access. Use the one they know you by.
+</ParamField>
+
+<ParamField body="project" type="object">
+  A project to offer, for someone who has none yet. The person can change it or pick an existing project.
+
+  <Expandable title="fields">
+    <ParamField body="project.name" type="string" required post={["1 ≤ len ≤ 100"]}>
+      The business's name.
+    </ParamField>
+    <ParamField body="project.website_url" type="string" post={["len ≤ 2048"]}>
+      The website the chat will be on. `https://` is added if you leave it out.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## What you get back
+
+<ResponseField name="device_code" type="string" post={["secret", "prefix: dhd_"]}>
+  Your secret for collecting the key. Never show it.
+</ResponseField>
+
+<ResponseField name="user_code" type="string" post={["len = 9", "XXXX-XXXX"]}>
+  The code to show the person.
+</ResponseField>
+
+<ResponseField name="verification_url" type="string" post={["https URL"]}>
+  The link for the person to open. It already carries the code.
+</ResponseField>
+
+<ResponseField name="expires_in" type="integer" post={["seconds", "value = 900"]}>
+  How long the person has to answer.
+</ResponseField>
+
+<ResponseField name="interval" type="integer" post={["seconds", "value = 5"]}>
+  How long to wait between calls to `/v1/agent/token`.
+</ResponseField>
+
+## The answer
+
+`POST /v1/agent/token` always answers `200`. Read `status`.
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| `pending` | The person has not answered yet. | Wait `interval` seconds and ask again. |
+| `approved` | They allowed it. `api_key`, `scopes`, `expires_at` and `project` are in the answer. | Store the key. It is not shown again. |
+| `denied` | They said no, or the code did not match. | Stop. Ask before starting again. |
+| `expired` | 15 minutes passed, or the key was already collected. | Start again from the first step. |
+
+<Warning>
+  The key is handed over once. A second call with the same `device_code` answers `expired`.
+</Warning>
+
+## What the person sees
+
+One thing per screen: whether the code matches, which project to let you into, and what you will be able to set up. Only an admin of the project can allow it.
+
+<Info>
+  The key covers setup: project settings, team, inboxes, widgets, email, AutoPilot and tools. It cannot read customers or conversations, and it stops working after 30 days. An admin can revoke it sooner.
+</Info>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Overview and keys" icon="book" href="/api-reference/overview">The basics and what a key may do.</Card>
+  <Card title="Errors" icon="bug" href="/api-reference/errors">What each error means and what to do.</Card>
+  <Card title="Get the project" icon="building" href="/api-reference/project/get-the-project">Check that the key works.</Card>
+  <Card title="Get what is left to set up" icon="list-check" href="/api-reference/project/get-what-is-left-to-set-up">Decide what to do next.</Card>
+</CardGroup>

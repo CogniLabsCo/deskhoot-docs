@@ -206,13 +206,29 @@
             ]
           },
           {
-            "group": "Server API",
+            "group": "API",
             "pages": [
               "api-reference/overview",
+              "api-reference/agents",
+              "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "openapi": "api-reference/v1.json",
+            "pages": [
+              "POST /v1/agent/authorize",
+              "POST /v1/agent/token",
+              "GET /v1/project",
+              "GET /v1/setup"
+            ]
+          },
+          {
+            "group": "Customers",
+            "pages": [
               "api-reference/save-customer",
               "api-reference/delete-customer",
-              "api-reference/update-details",
-              "api-reference/errors"
+              "api-reference/update-details"
             ]
           }
         ]

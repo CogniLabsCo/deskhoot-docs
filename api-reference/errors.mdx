@@ -1,6 +1,77 @@
 ---
 title: "Errors"
+description: "What each error means and what to do"
 icon: "bug"
 ---
 
-<Note>This guide is being written.</Note>
+A failed call answers with an HTTP status and one `error` object.
+
+```json
+{
+  "error": {
+    "code": "scope_missing",
+    "message": "This API key doesn't have the widgets:write scope.",
+    "request_id": "3f0c1c0e-6a59-4f4b-9a56-0f3c1c7a2b11"
+  }
+}
+```
+
+<ResponseField name="error.code" type="string">
+  A fixed word for the problem. Decide what to do from this, not from the message.
+</ResponseField>
+
+<ResponseField name="error.message" type="string">
+  The problem in plain words, fit to show a person.
+</ResponseField>
+
+<ResponseField name="error.request_id" type="string" post={["UUID"]}>
+  Names this call. Send it when you ask DeskHoot for help.
+</ResponseField>
+
+<ResponseField name="error.field_errors" type="object" post={["only on validation_error"]}>
+  What is wrong with each field you sent, by field name.
+</ResponseField>
+
+<ResponseField name="error.url" type="string" post={["https URL", "only on steps for a person"]}>
+  Where a person takes the step this call is waiting for.
+</ResponseField>
+
+## Codes
+
+| Status | `code` | What to do |
+| --- | --- | --- |
+| `401` | `api_key_required` | Send the key as `Authorization: Bearer <key>`. |
+| `401` | `api_key_invalid` | The key was revoked or has expired. Get a new one. |
+| `402` | `billing_required` | The project has no active plan. Pass `url` to its owner. |
+| `403` | `scope_missing` | The key lacks the scope the message names. |
+| `403` | `owner_required` | Only the project's owner can do this, in the dashboard. |
+| `409` | `conflict` | The change clashes with the current data. Read it again, then retry. |
+| `422` | `validation_error` | Fix the fields listed in `field_errors`. |
+| `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
+| `500` | `internal_error` | Try again. If it keeps failing, send DeskHoot the `request_id`. |
+| `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
+
+## Steps only a person can take
+
+Some things are not done by a key, such as choosing a plan. A call that needs one first answers with `url`.
+
+<Steps>
+  <Step title="Pass the link on" icon="link">
+    Give the person `error.url` and say what it is for, using `error.message`.
+  </Step>
+  <Step title="Wait" icon="clock">
+    Let them finish. Do not keep calling in the meantime.
+  </Step>
+  <Step title="Try again" icon="refresh">
+    Repeat the same call.
+  </Step>
+</Steps>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Overview and keys" icon="book" href="/api-reference/overview">The basics and what a key may do.</Card>
+  <Card title="Let an agent in" icon="robot" href="/api-reference/agents">Get a key through an approval link.</Card>
+  <Card title="Get the project" icon="building" href="/api-reference/project/get-the-project">Check that a key works.</Card>
+  <Card title="Widget errors" icon="alert-triangle" href="/sdk/errors">Errors from the chat on your website.</Card>
+</CardGroup>
