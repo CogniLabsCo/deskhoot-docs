@@ -167,3 +167,9 @@ html.dark .dh-dd-panel{box-shadow:0 14px 36px #000000a6}
 [aria-selected=true]>.dh-dd-mark{opacity:1}
 @keyframes dh-dd-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.dh-dd-panel{animation:none}.dh-dd-trigger svg{transition:none}}
+/* The app's own icons (images/icons) are drawn like the library icons beside them: a mask filled with the same colour. */
+img[src^="/images/icons/"]{box-sizing:border-box;padding-left:100%;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;background-color:rgb(var(--gray-900))!important}
+.dark img[src^="/images/icons/"]{background-color:rgb(var(--gray-50))!important}
+[data-component-part="card-icon"] img[src^="/images/icons/"]{background-color:rgb(var(--primary))!important}
+.dark [data-component-part="card-icon"] img[src^="/images/icons/"]{background-color:rgb(var(--primary-light))!important}
+img[src$="/icons/smart-routing.svg"]{-webkit-mask-image:url("/images/icons/smart-routing.svg");mask-image:url("/images/icons/smart-routing.svg")}
