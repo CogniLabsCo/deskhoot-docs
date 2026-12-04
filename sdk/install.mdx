@@ -30,8 +30,8 @@ Paste it before `</body>` on every page.
   The Install ID of the widget to show, such as `billing`. Leave it out to show your default widget.
 </ParamField>
 
-<ParamField body="data-client" type="string" default="default" post={["A-Z a-z 0-9 _ -", "len ≤ 64"]}>
-  A name for this chat, for pages that load more than one. The chat named `default` is `window.DeskHoot`; reach any other with `DeskHootClients.get(name)`.
+<ParamField body="data-client" type="string" default="default" post={["starts with a letter", "A-Z a-z 0-9 _ -", "len ≤ 64"]}>
+  A name for this chat, for pages that load [more than one](/sdk/methods#more-than-one-chat). The chat named `default` is `window.DeskHoot`; reach any other with `DeskHootClients.get(name)`.
 </ParamField>
 
 ## React and single-page apps
@@ -105,6 +105,7 @@ To show two widgets on one page, give each script its own `data-client` name.
   src="https://widget.deskhoot.com/widget/v1.js"
   data-project="YOUR_PROJECT_ID"
   data-inbox="billing"
+  data-client="billing"
 ></script>
 ```
 

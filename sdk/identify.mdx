@@ -175,9 +175,264 @@ Leave a field out to keep its current value. Send `null` to clear it.
   </Expandable>
 </ResponseField>
 
+## One-time proofs
+
+A signed `user` and `hash` never expire: anyone who copies them can sign in as that customer until you revoke the signing key. A one-time proof works once, for five minutes at most, and only in the chat session that asked for it. Choose proofs when a copied sign-in must be worthless. Signed users keep working beside proofs: if your server ever signed `user` strings, create a new key for proofs and revoke the old one, or a copied string still signs in. Proofs need one more route on your server, and a proof carries only the customer's ID, name and email.
+
+<Steps>
+  <Step title="Keep the Key ID with your signing key">
+    When you create a key in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity), the secret is shown with a **Key ID** under it. Your server needs both. The whole Key ID is shown only then; afterwards the list of keys shows its first eight characters.
+  </Step>
+  <Step title="Add a route that signs proofs">
+    The route takes a challenge from the browser and answers with a proof for the customer who is signed in to your product.
+
+    <CodeGroup>
+
+    ```js Node.js
+    import { createHmac, randomUUID } from "node:crypto";
+
+    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+
+    // In a route only a signed-in customer can reach:
+    //   res.json({ proof: deskhootProof(req.user, req.body) });
+    function deskhootProof(customer, challenge) {
+      const now = Math.floor(Date.now() / 1000);
+      const header = {
+        alg: "HS256",
+        typ: "deskhoot-widget-identity",
+        kid: process.env.DESKHOOT_KEY_ID,
+      };
+      const claims = {
+        iss: challenge.issuer,
+        aud: challenge.audience,
+        sub: String(customer.id),
+        iat: now,
+        exp: now + 300,
+        jti: randomUUID(),
+        challenge: challenge.challenge,
+        profile: {
+          name: customer.name,
+          email: customer.email,
+          email_verified: customer.emailVerified === true,
+        },
+      };
+      const body = `${encode(header)}.${encode(claims)}`;
+      const signature = createHmac("sha256", process.env.DESKHOOT_SIGNING_KEY)
+        .update(body)
+        .digest("base64url");
+      return `${body}.${signature}`;
+    }
+    ```
+
+    ```python Python
+    import base64, hashlib, hmac, json, os, time, uuid
+
+
+    def encode(value):
+        return base64.urlsafe_b64encode(value).rstrip(b"=").decode()
+
+
+    # In a route only a signed-in customer can reach:
+    #   return {"proof": deskhoot_proof(current_user, request_json)}
+    def deskhoot_proof(customer, challenge):
+        now = int(time.time())
+        header = {
+            "alg": "HS256",
+            "typ": "deskhoot-widget-identity",
+            "kid": os.environ["DESKHOOT_KEY_ID"],
+        }
+        claims = {
+            "iss": challenge["issuer"],
+            "aud": challenge["audience"],
+            "sub": str(customer["id"]),
+            "iat": now,
+            "exp": now + 300,
+            "jti": str(uuid.uuid4()),
+            "challenge": challenge["challenge"],
+            "profile": {
+                "name": customer["name"],
+                "email": customer["email"],
+                "email_verified": bool(customer.get("email_verified")),
+            },
+        }
+        body = encode(json.dumps(header).encode()) + "." + encode(json.dumps(claims).encode())
+        key = os.environ["DESKHOOT_SIGNING_KEY"].encode()
+        signature = hmac.new(key, body.encode(), hashlib.sha256).digest()
+        return body + "." + encode(signature)
+    ```
+
+    </CodeGroup>
+
+    <Warning>
+      Read the customer from your own session, never from the request. A route that signs whichever ID the browser sends lets anyone sign in as any customer. Do not let other websites read this route's answer: no permissive CORS headers on it.
+    </Warning>
+  </Step>
+  <Step title="Sign the customer in from the page">
+    Ask the chat for a challenge, send it to your route, and pass the proof back. Run the same three calls again each time `identityRequired` fires.
+
+    ```js
+    let running = false;
+    let again = false;
+
+    async function signIn() {
+      if (running) {
+        again = true;
+        return;
+      }
+      running = true;
+      try {
+        const challenge = await DeskHoot.getIdentityChallenge();
+        const response = await fetch("/api/deskhoot-proof", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(challenge),
+        });
+        if (!response.ok) return;
+        const { proof } = await response.json();
+        await DeskHoot.setUser({ proof });
+      } catch (error) {
+        // hosted_chat_required: nothing to do until the visitor opens the chat window.
+        if (error.code !== "hosted_chat_required") {
+          console.warn("DeskHoot sign-in failed:", error.code);
+        }
+      } finally {
+        running = false;
+        if (again) {
+          again = false;
+          signIn();
+        }
+      }
+    }
+
+    // Only for a customer who is signed in to your product, and after DeskHoot's script has loaded:
+    DeskHoot.on("identityRequired", signIn);
+    signIn();
+    ```
+
+    `identityRequired` also fires for guests who open the separate chat window, so add the listener only for signed-in customers. `getIdentityChallenge()` cannot be [queued before the script loads](/sdk/install#call-deskhoot-before-it-loads).
+
+    `setUser({ proof })` resolves with `{ identified: true }`. It never has `ignored`. Sign out with `DeskHoot.reset()`, as with a signed user.
+  </Step>
+</Steps>
+
+<Info>
+  The chat does not keep a proof. A signed `user` and `hash` are sent again by themselves when `identityRequired` fires; with proofs, your page has to do it, as above. `window.DeskHootSettings` takes `user` and `hash` only.
+</Info>
+
+### What goes in a proof
+
+A proof is a JSON Web Token signed with HS256. The key is your signing key's secret, used as text exactly as it was shown. A JWT library works too, as long as it lets you set `typ` and `kid` in the header.
+
+The header:
+
+<ParamField body="alg" type="string" required post={["value = HS256"]}>
+  The signing algorithm. No other is accepted.
+</ParamField>
+
+<ParamField body="typ" type="string" required post={["value = deskhoot-widget-identity"]}>
+  Marks the token as a DeskHoot proof. The usual `"JWT"` is refused.
+</ParamField>
+
+<ParamField body="kid" type="string" required post={["UUID", "lowercase, with hyphens"]}>
+  The Key ID of the signing key you signed with, exactly as it was shown. The key must be active and belong to this project.
+</ParamField>
+
+A header with `jku`, `jwk`, `x5u` or `crit` is refused.
+
+The claims:
+
+<ParamField body="iss" type="string" required post={["= challenge.issuer"]}>
+  Who signed the proof. Copy `issuer` from the challenge.
+</ParamField>
+
+<ParamField body="aud" type="string" required post={["= challenge.audience"]}>
+  Who the proof is for. Copy `audience` from the challenge.
+</ParamField>
+
+<ParamField body="sub" type="string" required post={["unique", "1 ≤ len ≤ 256"]}>
+  Your own ID for the customer, the same as `id` in a signed user. It must be a string, so turn a numeric ID into text.
+</ParamField>
+
+<ParamField body="iat" type="number" required post={["Unix seconds", "value ≤ now + 30"]}>
+  When your server signed the proof.
+</ParamField>
+
+<ParamField body="exp" type="number" required post={["Unix seconds", "iat < value ≤ iat + 300", "value > now − 30"]}>
+  When the proof stops working. Five minutes after `iat` is the most DeskHoot accepts.
+</ParamField>
+
+<ParamField body="jti" type="string" required post={["unique", "8 ≤ len ≤ 128"]}>
+  A new random ID for each proof. One your project has used before is refused.
+</ParamField>
+
+<ParamField body="challenge" type="string" required post={["single use"]}>
+  The `challenge` value from `getIdentityChallenge()`. It must come from the same chat session that receives the proof, and be no older than five minutes.
+</ParamField>
+
+<ParamField body="profile" type="object">
+  What to save about the customer. Leave a field out to keep its current value.
+
+  <Expandable title="profile fields">
+    <ParamField body="name" type="string" default="Customer" post={["len ≤ 100"]}>
+      The customer's name, as your team sees it. A longer name is cut to 100 characters. `null` or an empty name sets it to `Customer`.
+    </ParamField>
+    <ParamField body="email" type="string | null" post={["email"]}>
+      The customer's email address. `null` clears it. An address that is not valid refuses the whole proof.
+    </ParamField>
+    <ParamField body="email_verified" type="boolean" default="false">
+      Whether your product has confirmed that the customer owns `email`. It is read only together with `email`, so send both each time.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<Note>
+  A proof saves nothing else. Send `plan`, `company` and your own fields from your server with [Create or update a customer](/api-reference/save-customer), under the same ID.
+</Note>
+
+### When the browser blocks the chat
+
+Some browsers block storage inside embedded chats. The chat then shows **Open chat** and carries on in a separate window.
+
+| When | What happens | What to do |
+| --- | --- | --- |
+| The window is not open | `getIdentityChallenge()` and `setUser()` reject with `hosted_chat_required`. | Nothing. Do not retry on a timer. |
+| The visitor opens the window | `identityRequired` fires. | Ask for a new challenge and sign a new proof. The window has its own session, so a challenge or proof from before does not work in it. |
+
+### Proof errors
+
+`getIdentityChallenge()` and `setUser({ proof })` reject with an error whose `code` is one of these, or one of the [codes any call can give](/sdk/errors#any-call).
+
+<ResponseField name="hosted_chat_required" type="error">
+  The browser blocks the embedded chat, and the visitor has not opened the separate window yet. Wait for `identityRequired`.
+</ResponseField>
+
+<ResponseField name="invalid_identity" type="error" post={["raised in the browser"]}>
+  `proof` is not a string of 20 to 16,000 characters. Nothing was sent.
+</ResponseField>
+
+<ResponseField name="invalid_identity_proof" type="error">
+  The proof failed a check: the signature, the header, a claim that is missing or outside its limits, a lifetime that is too long or already over, or a `kid` that names no active key of this project. The challenge is not used up.
+</ResponseField>
+
+<ResponseField name="identity_replay" type="error">
+  The challenge is unknown, older than five minutes, already used or from another chat session, or the `jti` has been used before. Ask for a new challenge and sign a new proof.
+</ResponseField>
+
+<ResponseField name="invalid_profile" type="error">
+  `profile` is a string, a number or `true`, or its `email` is not a valid address.
+</ResponseField>
+
+<ResponseField name="customer_blocked" type="error">
+  This customer is blocked in your project, or was deleted in the last 30 days.
+</ResponseField>
+
+<Warning>
+  After a refused sign-in the chat shows "We couldn’t reconnect securely.", or in the separate window "We couldn’t connect your account.", and takes no messages until a `setUser()` succeeds or you call `reset()`.
+</Warning>
+
 ## Errors
 
-`setUser()` rejects with an error whose `code` is one of these. When the page sets `window.DeskHootSettings`, the same code is written to the browser console.
+`setUser()` rejects with an error whose `code` is one of these. When the page sets `window.DeskHootSettings`, the same code is written to the browser console. A one-time proof has [its own codes](#proof-errors).
 
 <ResponseField name="invalid_identity" type="error" post={["raised in the browser"]}>
   `user` or `hash` is missing or has the wrong shape. Nothing was sent.

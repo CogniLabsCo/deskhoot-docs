@@ -323,8 +323,8 @@
       "Can I change my address?"
      ],
      "test_answers": {
-      "included": 100,
-      "left": 87,
+      "included": 20,
+      "left": 7,
       "resets_at": "2027-01-02T09:39:54Z",
       "used": 13
      }

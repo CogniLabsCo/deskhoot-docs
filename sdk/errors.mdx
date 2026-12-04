@@ -25,7 +25,7 @@ try {
 
 ## Where errors arrive
 
-<ResponseField name="A rejected promise" type="Error" post={["ready()", "setTheme()", "setUser()", "reset()", "getContext()", "setMetadata()"]}>
+<ResponseField name="A rejected promise" type="Error" post={["ready()", "setTheme()", "setUser()", "getIdentityChallenge()", "reset()", "getContext()", "setMetadata()"]}>
   The call that failed rejects. A call you [queued before the script loaded](/sdk/install#call-deskhoot-before-it-loads) has no promise to reject, so its error is dropped.
 </ResponseField>
 
@@ -71,21 +71,24 @@ These arrive on the `error` event only.
 | `request_timeout` | The chat did not answer within 15 seconds. | Try again. |
 | `context_changed` | `setUser()` or `reset()` ran while the call was waiting, so it would have reached a different customer. From `setMetadata()`, also when the `context_id` you passed is no longer the current one. | Call `getContext()` again, then repeat the call. |
 | `widget_destroyed` | The call was made after `destroy()`. | Stop calling a chat you have destroyed. |
-| `rate_limited` | Too many calls in a minute: 15 for `setUser()` and 80 for `getContext()` in one chat session, 10 for `setMetadata()` for one customer across their tabs. Each `setMetadata()` also counts as one `getContext()`. | Wait a minute. Call these when something changes, not on a timer. |
+| `rate_limited` | Too many calls in a minute: 15 for `setUser()`, 10 for `getIdentityChallenge()` and 80 for `getContext()` in one chat session, 10 for `setMetadata()` for one customer across their tabs. Each `setMetadata()` also counts as one `getContext()`. | Wait a minute. Call these when something changes, not on a timer. |
 | `widget_error` | The call failed without a code of its own, for example because the connection dropped. | Try again. |
 
 ### Signing a customer in
 
-From `setUser()`. See [Verify users](/sdk/identify).
+From `setUser()`, with a signed user or a [one-time proof](/sdk/identify#one-time-proofs). See [Verify users](/sdk/identify).
 
 | `code` | When | What to do |
 | --- | --- | --- |
-| `invalid_identity` | `user` is not a string of 2 to 16,384 characters, or `hash` is not 64 hex characters. | Pass the string your server signed and its hash. |
+| `invalid_identity` | `user` is not a string of 2 to 16,384 characters, or `hash` is not 64 hex characters. With a one-time proof: `proof` is not a string of 20 to 16,000 characters. | Pass the string your server signed and its hash, or the proof your server signed. |
 | `invalid_user_hash` | The hash does not match `user` under any active signing key. | Send the exact string you signed, and sign with a key that has not been revoked. |
 | `invalid_user` | `user` is not a JSON object. | Sign `JSON.stringify()` of an object. |
 | `invalid_user_id` | `id` is missing, empty or longer than 256 characters. | Send the customer's ID as `id`. |
 | `customer_blocked` | The customer is blocked in your project, or was [deleted](/api-reference/delete-customer). | Nothing to change in your code. |
-| `invalid_identity_proof` | On `identity-error` only: the sign-in failed without a code of its own. | Try again. |
+| `identity_challenge_required` | This widget has been set to refuse signed users, and `setUser()` was given `user` and `hash`. | Sign in with a [one-time proof](/sdk/identify#one-time-proofs). |
+| `invalid_identity_proof` | A one-time proof failed a check: the signature, the header, a claim that is missing or outside its limits, a lifetime that is too long or already over, or a `kid` that names no active signing key of this project. On `identity-error`, also any sign-in that failed without a code of its own. | Check the proof against [What goes in a proof](/sdk/identify#what-goes-in-a-proof). The challenge is not used up, so you can sign it again. |
+| `identity_replay` | The challenge in a one-time proof is unknown, older than five minutes, already used or from another chat session, or the proof's `jti` has been used before. | Call `getIdentityChallenge()` again and sign a new proof with a new `jti`. |
+| `invalid_profile` | In a one-time proof, `profile` is a string, a number or `true`, or its `email` is not a valid address. | Send a valid `email`, or leave it out. |
 
 ### Context and details
 
@@ -103,11 +106,11 @@ From `getContext()` and `setMetadata()`.
 
 ### The browser blocks the chat
 
-Some browsers block storage inside embedded chats. The chat then shows **Open chat** and carries on in a separate window. Until that window is open, `getContext()`, `setUser()` and `setMetadata()` cannot run.
+Some browsers block storage inside embedded chats. The chat then shows **Open chat** and carries on in a separate window. Until that window is open, `getContext()`, `getIdentityChallenge()`, `setUser()` and `setMetadata()` cannot run.
 
 | `code` | When | What to do |
 | --- | --- | --- |
-| `hosted_chat_required` | The separate window is not open. | Wait for the [`identityRequired`](/sdk/events#events) event. A customer you signed in with `setUser()` is sent again by itself. |
+| `hosted_chat_required` | The separate window is not open. | Wait for the [`identityRequired`](/sdk/events#events) event. A customer you signed in with `user` and `hash` is sent again by itself. With [one-time proofs](/sdk/identify#when-the-browser-blocks-the-chat), ask for a new challenge then and sign a new proof: one from before does not work in the window. |
 | `hosted_chat_closed` | The visitor closed or reloaded the window while a call was waiting. | Repeat the call once the window is open again. |
 | `hosted_chat_timeout` | The window did not answer within 12 seconds. | Try again. |
 | `hosted_chat_unavailable` | On the `error` event only: the window opened but the chat in it could not start. | The visitor opens it again. |

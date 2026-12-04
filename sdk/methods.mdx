@@ -13,7 +13,7 @@ Every method is on `window.DeskHoot` once the script has loaded. To call one ear
 </ResponseField>
 
 <ResponseField name="destroy()" type="void">
-  Removes the chat from the page and stops every listener.
+  Removes the chat from the page and stops every listener. It also ends the chat's session: a signed-in customer is signed out, and a guest starts over as a new guest next time. Calls still waiting reject with an `Error` that has no `code`. Its name is [free to use again](#names), and `window.DeskHoot` is removed when it was that chat.
 </ResponseField>
 
 ## Showing and hiding
@@ -52,16 +52,47 @@ See [Light or dark](/sdk/theme).
 
 ## Customers
 
-<ResponseField name="setUser(identity)" type="Promise<{ identified, ignored? }>">
-  Signs in a customer your server has signed.
+<ResponseField name="setUser(identity)" type="Promise<{ identified, ignored? }>" post={["15 per minute"]}>
+  Signs in a customer your server has signed. Pass a [signed user](/sdk/identify), or a [one-time proof](/sdk/identify#one-time-proofs).
 
-  <Expandable title="parameters">
+  <Expandable title="parameters for a signed user">
     <ParamField body="identity.user" type="string" required post={["JSON object", "2 ≤ len ≤ 16384"]}>
       The description of the customer that your server signed.
     </ParamField>
     <ParamField body="identity.hash" type="string" required post={["hex", "len = 64"]}>
       The signature of `user`: HMAC-SHA256 with your signing key.
     </ParamField>
+  </Expandable>
+
+  <Expandable title="parameters for a one-time proof">
+    <ParamField body="identity.proof" type="string" required post={["JWT", "20 ≤ len ≤ 16000"]}>
+      The [proof your server signed](/sdk/identify#what-goes-in-a-proof) for a challenge from `getIdentityChallenge()`. With a proof, the result never has `ignored`.
+    </ParamField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="getIdentityChallenge()" type="Promise<object>" post={["10 per minute"]}>
+  Asks DeskHoot for a challenge, which your server signs into a [one-time proof](/sdk/identify#one-time-proofs). It loads the chat if it has not loaded yet.
+
+  <Expandable title="what you get back">
+    <ResponseField name="challenge" type="string" post={["single use", "expires in 300 s"]}>
+      A random value for the proof's `challenge` claim. It belongs to this chat's current session: once `setUser()` or `reset()` succeeds, or the chat starts a new session (a page reload, the separate window), earlier challenges stop working.
+    </ResponseField>
+    <ResponseField name="issuer" type="string" post={["prefix: deskhoot-client:"]}>
+      The value for the proof's `iss` claim.
+    </ResponseField>
+    <ResponseField name="audience" type="string" post={["prefix: deskhoot:"]}>
+      The value for the proof's `aud` claim.
+    </ResponseField>
+    <ResponseField name="project_id" type="string" post={["UUID"]}>
+      DeskHoot's own ID for the project, as used in `issuer` and `audience`. It is not the public project ID in your install code.
+    </ResponseField>
+    <ResponseField name="expires_in" type="number" post={["value = 300"]}>
+      The seconds the challenge lasts.
+    </ResponseField>
+    <ResponseField name="expires_at" type="string" post={["ISO 8601"]}>
+      When the challenge stops working.
+    </ResponseField>
   </Expandable>
 </ResponseField>
 
@@ -152,8 +183,95 @@ See [Events](/sdk/events).
 
 ## More than one chat
 
+A page can hold several chats, each with its own name. A script tag makes one from its [`data-client`](/sdk/install#attributes) name; these calls make and find them from your code.
+
+```js
+const billing = DeskHoot.createClient({
+  name: "billing",
+  projectId: "YOUR_PROJECT_ID",
+  inbox: "billing",
+});
+
+billing.open();
+DeskHootClients.get("billing").hide();
+```
+
+<ResponseField name="createClient(options)" type="DeskHoot" post={["cannot be queued"]}>
+  Makes another chat on the page and returns it. The new chat has every method on this page.
+
+  <Expandable title="options">
+    <ParamField body="options.name" type="string" required post={["unique", "A-Z a-z 0-9 _ -", "starts with a letter", "1 ≤ len ≤ 64"]}>
+      The name of the new chat.
+    </ParamField>
+    <ParamField body="options.projectId" type="string" required post={["prefix: prj_", "8 ≤ len ≤ 128"]}>
+      Your public project ID, as in `data-project`.
+    </ParamField>
+    <ParamField body="options.inbox" type="string" post={["a-z 0-9 -", "no - at either end", "len ≤ 40"]}>
+      The Install ID of the widget to show, as in `data-inbox`. Leave it out to show your default widget.
+    </ParamField>
+    <ParamField body="options.widgetOrigin" type="string" default="where the script loaded from" post={["https", "origin only"]}>
+      The address the chat is served from: `https://widget.deskhoot.com`. Leave it out. A path, query, fragment, username or password in it is refused, and `http://` is accepted only for `localhost` and `127.0.0.1`.
+    </ParamField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="getClient(name)" type="DeskHoot | undefined" post={["cannot be queued"]}>
+  Returns the chat with that name, or `undefined` when the page has none.
+</ResponseField>
+
+<ResponseField name="DeskHootClients.create(options)" type="DeskHoot">
+  The same as `createClient(options)`, on `window.DeskHootClients`. Use it on a page with no `window.DeskHoot`: one where every script tag has a `data-client` name, or where the default chat was destroyed.
+</ResponseField>
+
 <ResponseField name="DeskHootClients.get(name)" type="DeskHoot | undefined">
-  Returns the chat loaded with `data-client="name"`. Each one has all the methods above.
+  The same as `getClient(name)`. It finds chats made by a script tag and chats made in code alike.
+</ResponseField>
+
+<Info>
+  `window.DeskHootClients` exists once the first DeskHoot script has loaded, and stays after the default chat is destroyed.
+</Info>
+
+### Names
+
+| When you make a chat and | What happens |
+| --- | --- |
+| The name is free | A new chat is made. |
+| The name is taken by a chat with the same `projectId`, `inbox` and `widgetOrigin` | That chat is returned. No second one is made. |
+| The name is taken by a chat with another `projectId`, `inbox` or `widgetOrigin` | The call throws "A DeskHoot client name cannot be reused for another project, inbox or origin. Give each inbox on a page its own data-client name." |
+| An option is missing or has the wrong shape | The call throws an `Error` that says which option. |
+
+- `destroy()` frees the chat's name. `getClient(name)` then returns `undefined`, and the name can be given to a new chat, with any project or widget.
+- `default` is the name of the chat a script tag makes without `data-client`. Only a script tag puts a chat on `window.DeskHoot`: a chat you make in code with the name `default` is reached through the return value or `DeskHootClients.get("default")`.
+- `createClient()` and `getClient()` cannot be [queued before the script loads](/sdk/install#call-deskhoot-before-it-loads).
+
+### What each chat keeps to itself
+
+- Its session. A guest in one chat is a different guest in another, even for two widgets of one project. A guest is kept by name: a chat made later with the same name continues the same guest. Call `setUser()` and `reset()` on each chat.
+- Its events. `on()` hears only the chat it was called on.
+- `window.DeskHootSettings` signs in the `default` chat only.
+
+<Warning>
+  Two chat buttons on the same side of the page sit on top of each other. Call `hide()` on the one you are not showing.
+</Warning>
+
+### Properties
+
+Every chat carries what it was made with.
+
+<ResponseField name="name" type="string" post={["read-only"]}>
+  The chat's name. `"default"` for the chat on `window.DeskHoot`.
+</ResponseField>
+
+<ResponseField name="projectId" type="string" post={["read-only"]}>
+  The public project ID the chat belongs to.
+</ResponseField>
+
+<ResponseField name="inbox" type="string" post={["read-only"]}>
+  The Install ID of the chat's widget, or `""` for your default widget.
+</ResponseField>
+
+<ResponseField name="widgetOrigin" type="string" post={["read-only"]}>
+  The address the chat is served from.
 </ResponseField>
 
 ## Related

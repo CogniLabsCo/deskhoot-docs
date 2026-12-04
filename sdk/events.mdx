@@ -63,7 +63,7 @@ The chat loads the first time it opens, or straight away for a visitor who has c
 </ResponseField>
 
 <ResponseField name="identityRequired" type="{}">
-  The chat can take a signed customer now, for example after the customer continued in a separate chat window. If your page has one, call `DeskHoot.setUser()`.
+  The chat can take a signed customer now, for example after the customer continued in a separate chat window. If your page has one, call `DeskHoot.setUser()`. With [one-time proofs](/sdk/identify#one-time-proofs), ask for a new challenge and sign a new proof.
 </ResponseField>
 
 <ResponseField name="identity-error" type="{ code: string }">
@@ -71,7 +71,7 @@ The chat loads the first time it opens, or straight away for a visitor who has c
 
   <Expandable title="details">
     <ResponseField name="code" type="string">
-      Why, as one of the [Verify users errors](/sdk/identify#errors).
+      Why, as one of the [Verify users errors](/sdk/identify#errors) or the [proof errors](/sdk/identify#proof-errors).
     </ResponseField>
   </Expandable>
 </ResponseField>
