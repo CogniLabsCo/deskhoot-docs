@@ -23,12 +23,26 @@ icon: "brand-wordpress"
     Open **Code Snippets › Header & Footer**, paste the code into **Footer** and select **Save Changes**.
   </Step>
   <Step title="Clear your cache">
-    If you use a caching plugin, clear its cache.
+    If you use a caching or speed plugin, clear its cache, and [exclude DeskHoot's script](#caching-and-speed-plugins) from it.
   </Step>
   <Step title="Check it's live">
     Open your website and select the chat button. [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) now shows **Installed**.
   </Step>
 </Steps>
+
+## Caching and speed plugins
+
+<Warning>
+  Plugins that delay, combine, minify or locally host scripts can break the chat. Exclude `https://widget.deskhoot.com/widget/v1.js` from each of those features, then clear the cache.
+</Warning>
+
+DeskHoot's script reads your project ID from its own tag, and loads the chat from the address the script itself came from.
+
+| The plugin | What goes wrong |
+| --- | --- |
+| **Combines or minifies it into another file** | The script no longer has its own tag, so it finds no project ID and shows nothing. |
+| **Hosts a copy on your website** | The script looks for the chat on your website, not on DeskHoot, so the chat cannot connect. |
+| **Delays it** | If the plugin runs the code in any way other than from its own tag, it shows nothing. |
 
 ## Related
 

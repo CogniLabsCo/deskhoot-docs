@@ -26,6 +26,12 @@ Open your site's settings, find **Custom Code**, add the code at the end of `<bo
 
 Custom code needs a paid Framer plan.
 
+| Do this | Why |
+| --- | --- |
+| **Use the site's settings** | Code added in one page's settings shows the chat on that page only. |
+| **Do not use an Embed component** | An Embed is one box on one page. The code has to load with the page itself, on every page. |
+| **Add your Framer preview address** | A preview address is a different website from your own domain. To see the chat there, add it under [**Allow your websites**](/widgets/websites), exactly as the browser shows it. Until then the button is plain blue and the chat says "Chat is unavailable." |
+
 ## Google Tag Manager
 
 Create a **Custom HTML** tag with this code, set its trigger to **All Pages**, then **Submit** and publish. Tag Manager removes parts of the usual code, so use this one.

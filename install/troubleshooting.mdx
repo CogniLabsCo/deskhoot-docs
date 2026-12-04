@@ -15,6 +15,11 @@ icon: "lifebuoy"
     3. Your ad blocker is off for your website.
     4. The project ID in the code matches your [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page.
   </Accordion>
+  <Accordion title="Why did the chat stop showing after I added a caching or speed plugin?">
+    The plugin changed how DeskHoot's script loads. The script reads your project ID from its own tag, and loads the chat from the address the script came from. When a plugin combines or minifies it into another file, delays it, or serves a copy from your own website, the script can lose both.
+
+    In the plugin, exclude `https://widget.deskhoot.com/widget/v1.js` from delaying, combining, minifying and local hosting of scripts. Then clear the cache. See [WordPress](/install/wordpress#caching-and-speed-plugins).
+  </Accordion>
   <Accordion title="Why is the button plain blue, without my design?">
     This website is not in **Allow your websites**. Add it under [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install), written exactly as in the browser, then select **Save**.
 

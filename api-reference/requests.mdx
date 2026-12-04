@@ -1,0 +1,283 @@
+---
+title: "Actions and your own API"
+description: "What DeskHoot sends your server, and what to answer"
+icon: "send"
+---
+
+When someone runs an [action](/tools/actions), or a card or AutoPilot reads [your own API](/tools/custom-source), DeskHoot sends one request to the address you gave it. [Check the signature](/api-reference/signatures) before you answer.
+
+```http
+POST /deskhoot/customer HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Accept-Encoding: identity
+Content-Type: application/json
+User-Agent: DeskHoot-Integrations/1.0
+DeskHoot-Project: YOUR_PROJECT_ID
+DeskHoot-Signature: t=1796465550,v1=5d1c…
+
+{"type":"customer.lookup","test":false,"customer":{"id":"42","email":"maya@example.com","billing_id":"42"},"conversation_id":"6f1d2c3b-8a4e-4c1d-9b7a-2e5f8c0d1a34","sent_at":"2026-12-05T10:12:30+00:00"}
+```
+
+## Headers
+
+<ResponseField name="DeskHoot-Signature" type="string" required post={["t=<unix seconds>,v1=<hex>"]}>
+  Proves the request came from DeskHoot. See [Check the signature](/api-reference/signatures).
+</ResponseField>
+
+<ResponseField name="DeskHoot-Project" type="string" required post={["prefix: prj_"]}>
+  The public ID of the project the request comes from.
+</ResponseField>
+
+<ResponseField name="User-Agent" type="string" required>
+  Always `DeskHoot-Integrations/1.0`.
+</ResponseField>
+
+<ResponseField name="Accept" type="string" required>
+  Always `application/json`.
+</ResponseField>
+
+<ResponseField name="Accept-Encoding" type="string" required>
+  Always `identity`: send your answer uncompressed.
+</ResponseField>
+
+<ResponseField name="Content-Type" type="string" post={["with a body", "POST, PUT, PATCH"]}>
+  `application/json`. Left out of a `GET`, and of a `DELETE` without a body.
+</ResponseField>
+
+<ResponseField name="Idempotency-Key" type="string" post={["actions only"]}>
+  Names one run of an action. See [Idempotency-Key](#idempotency-key).
+</ResponseField>
+
+<ResponseField name="Your own headers" type="string" post={["max 10", "value: len ≤ 2000"]}>
+  The headers you added in the dashboard, such as `Authorization`. They cannot replace a header DeskHoot sets (`Accept` included) or start with `DeskHoot-`. On an action, `Idempotency-Key` cannot be one of them.
+</ResponseField>
+
+## Your own API
+
+DeskHoot asks about one customer, with `POST` or `GET`. It only asks about a customer who is [signed in on your website](/sdk/identify).
+
+<Columns cols={2}>
+  <Card title="POST" icon="arrow-up">
+    The customer is in the body. This is what a new API of your own starts with.
+  </Card>
+  <Card title="GET" icon="arrow-down">
+    There is no body. Put the customer in the address, as in `https://api.example.com/customers/{customer.id}`.
+  </Card>
+</Columns>
+
+### The POST body
+
+<ParamField body="type" type="string" required post={["value = customer.lookup"]}>
+  What is being asked.
+</ParamField>
+
+<ParamField body="test" type="boolean" required>
+  `true` when an admin sent a test request from the dashboard.
+</ParamField>
+
+<ParamField body="customer" type="object" required>
+  The customer the card is about.
+
+  <Expandable title="fields" defaultOpen>
+    <ParamField body="customer.id" type="string" required>
+      Your own ID for the customer, as your website signed it.
+    </ParamField>
+    <ParamField body="customer.email" type="string | null" required>
+      The customer's email address.
+    </ParamField>
+    <ParamField body="customer.billing_id" type="string" required post={["falls back to customer.id"]}>
+      The customer's ID in your billing system.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="conversation_id" type="string | null" required post={["UUID"]}>
+  The conversation the card is open in. `null` in a test.
+</ParamField>
+
+<ParamField body="sent_at" type="string" required post={["ISO 8601", "UTC"]}>
+  When DeskHoot built the request.
+</ParamField>
+
+<Info>
+  DeskHoot keeps an answer for 5 minutes for each customer, so it does not ask again every time the card is looked at. A teammate who refreshes the card asks again at once.
+</Info>
+
+## An action
+
+DeskHoot sends the request the way the action is written in the dashboard: its method, address, headers and JSON body, with every `{{name}}` filled in.
+
+| Part | What arrives |
+| --- | --- |
+| Method | `GET`, `POST`, `PUT`, `PATCH` or `DELETE` |
+| Body | The action's JSON, on one line with no spaces. A `GET` has none, and neither has an action whose **Body** is empty. |
+
+What the person running it filled in arrives by where its `{{name}}` stands:
+
+| Where | Text | Number | Yes or no | List |
+| --- | --- | --- | --- | --- |
+| In the body, by itself | A string | A number | `true` or `false` | A list of strings |
+| In the body, inside quotes | Its text | The number, as text | `true` or `false`, as text | Its items, joined with commas |
+| In the address | Its text, percent-encoded | The number, as text | `true` or `false`, as text | Its items, joined with `%2C` |
+| In a header | Its text | The number, as text | `true` or `false`, as text | Its items, joined with commas |
+
+Something optional that was left empty arrives as `null` where it stands by itself in the body, and as empty text everywhere else.
+
+### Idempotency-Key
+
+Every run carries one. When a key arrives whose work you have already done, do not do it again: answer as you did the first time.
+
+| Run by | Key |
+| --- | --- |
+| A teammate | `dh-<uuid>` |
+| A teammate, after [approval](/tools/approvals) | `dh-approval-<uuid>` |
+| AutoPilot | `dh-ai-<conversation>-<details>`. The same action with the same details in one conversation always has the same key. |
+| **Send test** | `dh-test-<action>-<unix seconds>` |
+
+<Note>
+  A run that failed can come again with the same key. Remember a key only once its work is done.
+</Note>
+
+## Details DeskHoot fills in
+
+These come from the customer the conversation belongs to. A teammate cannot type them and AutoPilot cannot choose them.
+
+<Warning>
+  Only a customer who is signed in on your website has a `customer.id`, and only their details are ones [your website signed](/sdk/identify) or [your server sent](/api-reference/save-customer). A guest's name and email are what they typed, or the address their email came from. In an action that changes something, find the customer by `customer.id`.
+</Warning>
+
+| | Written as | Where |
+| --- | --- | --- |
+| Your own API | `{customer.id}` | The address, after the host name, and header values |
+| An action | `{{customer.id}}` | The address, after the host name, header values and the body |
+
+<ResponseField name="customer.id" type="string" post={["Customer ID"]}>
+  Your own ID for the customer.
+</ResponseField>
+
+<ResponseField name="customer.email" type="string" post={["Email"]}>
+  The customer's email address.
+</ResponseField>
+
+<ResponseField name="customer.billing_id" type="string" post={["Billing ID", "falls back to customer.id"]}>
+  The customer's ID in your billing system.
+</ResponseField>
+
+<ResponseField name="customer.name" type="string" post={["Name"]}>
+  The customer's name.
+</ResponseField>
+
+<ResponseField name="customer.phone" type="string" post={["Phone"]}>
+  The customer's phone number.
+</ResponseField>
+
+<ResponseField name="customer.plan" type="string" post={["Plan"]}>
+  The plan the customer is on in your product.
+</ResponseField>
+
+<ResponseField name="company.id" type="string" post={["Company ID"]}>
+  Your own ID for the customer's company.
+</ResponseField>
+
+<ResponseField name="company.name" type="string" post={["Company"]}>
+  The name of the customer's company.
+</ResponseField>
+
+<ResponseField name="attribute.<key>" type="string | number | boolean" post={["key: A-Z a-z 0-9 _", "key: len ≤ 40"]}>
+  One of [your own fields](/sdk/identify#your-own-fields), such as `attribute.account_tier`. A boolean arrives as the text `true` or `false`, in quotes even where it stands by itself in an action's body. A field that holds a list or an object cannot be used.
+</ResponseField>
+
+### How a detail is written
+
+| Where | How |
+| --- | --- |
+| The address | Percent-encoded: `maya@example.com` becomes `maya%40example.com`. Never in the host name. |
+| A header | As it is. |
+| An action's body, inside quotes | As text, escaped for JSON. |
+| An action's body, by itself | As a JSON value: a number stays a number. A yes or no detail is the text `"true"` or `"false"`. |
+
+### Names DeskHoot does not know
+
+| | Your own API | An action |
+| --- | --- | --- |
+| Any other name | Cannot be saved: "`{order_id}` isn't something DeskHoot can fill in." | `{{order_id}}` becomes something the person running the action fills in. Its name is up to 40 lowercase letters, numbers and underscores, starting with a letter. Anything else cannot be saved. |
+| A detail this customer does not have | Nothing is sent. The card says "This customer has no email." | Nothing is sent. The person sees "This customer has no email, and this action needs it." |
+
+<Info>
+  A test asks about a made-up customer unless an admin types real details: ID `user_1001`, email `john.doe@example.com`, billing ID `cus_1001`.
+</Info>
+
+## Your answer
+
+<ResponseField name="Status" type="integer" required post={["200 ≤ value ≤ 299"]}>
+  Anything else is a refusal. DeskHoot never follows a redirect.
+</ResponseField>
+
+<ResponseField name="Body" type="JSON object" required post={["size ≤ 256 KB", "uncompressed"]}>
+  The details for the card, or the result of the action.
+</ResponseField>
+
+<ResponseField name="Time" type="seconds" required post={["value ≤ 10"]}>
+  How long DeskHoot waits for the whole answer.
+</ResponseField>
+
+An action's answer is read more loosely than a card's:
+
+| Your answer | Your own API | An action |
+| --- | --- | --- |
+| A JSON object | Read | Read |
+| A JSON list | Refused | Read as `{"items": [...]}` |
+| Nothing | Refused | Read as an empty object |
+| Any other JSON, such as text or a number | Refused | Refused |
+
+### What DeskHoot reads from it
+
+| | Limit |
+| --- | --- |
+| Depth | Values up to three names deep, such as `last_deploy.build.status`. Deeper ones are skipped. |
+| Names | Up to 60 characters, without a full stop. |
+| Text | Cut at 300 characters. |
+| A list | Shown as how many items it holds. |
+| `null` | Skipped. |
+| How many | A card reads up to 40 values. An action's note shows up to 12. |
+
+## When your server refuses
+
+DeskHoot shows your team why. On a card, only admins see the reason. Everyone else sees "This couldn't be loaded just now."
+
+| Your server | What is shown |
+| --- | --- |
+| Answers `401` or `403` | "Your endpoint refused the request (401). Check the signing secret." An action adds "and the headers". |
+| Answers another status outside `200` to `299` | "Your endpoint answered 409." |
+| Answers `301`, `302`, `303`, `307` or `308` | "Your endpoint redirects. Use its final address." |
+| Answers with something that is not JSON | "Your endpoint didn't answer with JSON." |
+| Answers with JSON that is not an object | "Your endpoint has to answer with a JSON object." |
+| Sends more than 256 KB | "Your endpoint sent more than 256 KB." |
+| Takes longer than 10 seconds | "Your endpoint took longer than 10 seconds." |
+| Cannot be reached | "We couldn't reach this address." |
+
+<Tip>
+  When an action refuses, say why in `message`, `error` or `detail`. DeskHoot adds the first one that is text, up to 200 characters: "Your endpoint answered 409: Order already shipped".
+</Tip>
+
+```json
+{ "message": "Order already shipped" }
+```
+
+AutoPilot is told the same reason when it ran the action. It tells the customer the action did not work and [hands off](/autopilot/handoff).
+
+## Your address
+
+<Info>
+  The address has to start with `https://`, use port 443 and be on the public internet. It cannot hold a username or password, and the host name cannot change from one customer to the next.
+</Info>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Check the signature" icon="shield-check" href="/api-reference/signatures">Make sure a request came from DeskHoot.</Card>
+  <Card title="Webhook events" icon="webhook" href="/api-reference/webhook-events">Every event, its fields and how retries work.</Card>
+  <Card title="Actions" icon="click" href="/tools/actions">Build an action and decide who can run it.</Card>
+  <Card title="Your own API" icon="api" href="/tools/custom-source">Build the card your team sees.</Card>
+</CardGroup>

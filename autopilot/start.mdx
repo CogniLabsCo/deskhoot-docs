@@ -34,6 +34,7 @@ AutoPilot is the AI that answers new conversations first. It answers from your o
 | | AutoPilot |
 | --- | --- |
 | **Answers** | New conversations on the widgets and emails it is on for. |
+| **Waits** | 2 seconds for more messages, then answers them together in one reply. On a channel with Smart routing, it waits until the conversation has its inbox, for up to 10 seconds. |
 | **Knows** | Only what is in your data sources, and what a [tool](/autopilot/tools) looks up. It does not guess, and it does not search the web. |
 | **Follows** | Your [instructions](/autopilot/instructions) and [procedures](/autopilot/procedures). |
 | **Can use** | The [tools](/autopilot/tools) you allow, such as looking a customer up or sending a form. |
@@ -56,6 +57,10 @@ While AutoPilot answers, a conversation has no owner and your team is not notifi
 </Columns>
 
 The AI is called "AI assistant" unless you give it another name under [Instructions](/autopilot/instructions#name-the-ai). Customers never see which sources an answer came from. Your team does.
+
+<Info>
+  AutoPilot and the chat's own text are in English only for now.
+</Info>
 
 ## Limits
 
@@ -80,6 +85,6 @@ Switch it off on the same page and save. Conversations AutoPilot was answering g
 <CardGroup cols={2}>
   <Card title="Data sources" icon="database" href="/autopilot/sources">What AutoPilot knows.</Card>
   <Card title="Instructions" icon="notes" href="/autopilot/instructions">How AutoPilot should reply.</Card>
-  <Card title="Channels" icon="broadcast" href="/autopilot/channels">Where AutoPilot answers.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/autopilot/troubleshooting">When AutoPilot does not do what you expect.</Card>
   <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
 </CardGroup>

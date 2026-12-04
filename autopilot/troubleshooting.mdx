@@ -1,0 +1,164 @@
+---
+title: "Troubleshooting"
+description: "When AutoPilot does not do what you expect"
+icon: "lifebuoy"
+---
+
+## Turning it on
+
+<AccordionGroup>
+  <Accordion title="Why is the AutoPilot switch locked?">
+    The switch shows **Add data sources first** until one data source is ready.
+
+    1. Add a source on [**AutoPilot › Data sources**](https://app.deskhoot.com/app/ai?tab=sources).
+    2. Wait until it shows **Ready**. A source that is still being read, or shows **Failed**, does not count.
+    3. Open the widget's or email's AutoPilot page again.
+  </Accordion>
+</AccordionGroup>
+
+## Answers
+
+<AccordionGroup>
+  <Accordion title="Why didn't AutoPilot answer a conversation?">
+    Check these, in order:
+
+    1. The switch is on for the widget or email the conversation came through. Each has its own, listed on [**AutoPilot › Channels**](https://app.deskhoot.com/app/ai?tab=channels).
+    2. The conversation started after you switched it on. AutoPilot does not join one that was already open.
+    3. A data source has been read at least once: it shows **Ready**, **Couldn't refresh** or **Couldn't update**. With none, new conversations go straight to your team, and the switch still shows on.
+    4. No teammate has replied or selected **Take over**, and AutoPilot has not [handed off](/autopilot/handoff). After either, it does not answer that conversation again.
+    5. The conversation is not marked as [spam](/autopilot/guardrails#spam-detection).
+    6. On a widget with [Smart routing](/widgets/routing#smart-routing), the customer has answered the chat's question. When a first message is too vague, the chat asks what they need, and AutoPilot waits for the reply.
+
+    An answer is not instant. AutoPilot waits 2 seconds for more messages, or up to 10 on a channel with Smart routing, then has 45 seconds to write, or 60 where a procedure can run. Past that, the conversation goes to your team.
+  </Accordion>
+  <Accordion title="Why did AutoPilot stop answering in a long conversation?">
+    It reached a limit. The line in the conversation says which.
+
+    - **Answers in one conversation:** up to 25 in a chat and 8 in an email conversation. The count is for the whole conversation, also after the customer keeps chatting.
+    - **Answers in a month:** where your project has a monthly total, and it is used up.
+
+    At either, the customer's next message goes to your team. See [Limits](/autopilot/start#limits).
+
+    Two more things can make a long chat go quiet: [Spam detection](/autopilot/guardrails#spam-detection) marked it as spam, or the customer is past your [rate limit](/autopilot/guardrails#rate-limit), so their messages in the chat are refused for a while and AutoPilot has nothing to answer.
+
+    <Note>
+      AutoPilot reads the last 10 questions and answers of a conversation. It may not remember what was said before those.
+    </Note>
+  </Accordion>
+  <Accordion title="Why did AutoPilot ignore a file the customer sent?">
+    AutoPilot does not read files.
+
+    - **Text and a file:** it answers the text, and leaves the file unread.
+    - **A file with no text:** it writes nothing and hands the conversation to your team. The line in the conversation ends "the customer sent a file".
+  </Accordion>
+  <Accordion title="Why is the answer different from Try it?">
+    **Try it** uses your saved instructions and your data sources, and nothing else. A real conversation can also have:
+
+    - The channel's [**Special instruction**](/autopilot/channels#special-instruction).
+    - [Procedures](/autopilot/procedures) and [tools](/autopilot/tools), which can look the customer up.
+    - The menu option the customer picked, on a widget with a [Menu](/widgets/routing#menu).
+    - The plain-text format of an email reply.
+
+    A real conversation also has limits that **Try it** leaves out. See [How it differs from a real conversation](/autopilot/try#how-it-differs-from-a-real-conversation).
+  </Accordion>
+  <Accordion title="Why does AutoPilot still give an old answer after I changed my website?">
+    A website is not read again by itself. Open it on [**AutoPilot › Data sources**](https://app.deskhoot.com/app/ai?tab=sources) and select **Read again**. AutoPilot keeps the old version until the new one is ready.
+
+    **Read again** re-reads the pages you picked. To add new pages, add the website again and pick them.
+  </Accordion>
+  <Accordion title="Why did AutoPilot answer several messages with one reply?">
+    It waits 2 seconds for more messages, or up to 10 on a channel with Smart routing, and answers them together. What the customer writes while an answer is being written is answered together next.
+  </Accordion>
+</AccordionGroup>
+
+## Handoffs
+
+<AccordionGroup>
+  <Accordion title="Why did AutoPilot hand off straight away?">
+    The line in the conversation says why. See [the reasons your team sees](/autopilot/handoff#what-your-team-sees). The usual ones:
+
+    1. Your data sources do not have the answer. Ask the same question on [**AutoPilot › Try it**](https://app.deskhoot.com/app/ai?tab=try), then add what is missing as a [data source](/autopilot/sources).
+    2. The customer asked for a person.
+    3. Your [instructions](/autopilot/instructions) tell it to. Some presets hand off certain questions, such as ones about a specific order, charge or appointment.
+    4. The customer sent a file with no text.
+    5. A [procedure](/autopilot/procedures) step says to hand off, or a [tool](/autopilot/tools) failed or was more than AutoPilot may do.
+    6. Your monthly AI answers are used up.
+    7. The AI failed or took too long.
+
+    <Note>
+      Causes 1, 3 and 5 all show "it could not find the answer". If **Try it** answers the question, look at your instructions, your procedures and the private notes your tools left in the conversation.
+    </Note>
+  </Accordion>
+  <Accordion title="Why was nobody told about a handoff?">
+    Nobody is notified at the handoff itself. If [Auto-assign](/team/assignment) gives the conversation to someone, they are told it was assigned. Otherwise it waits in **Unassigned** until someone picks it up, or a [reply reminder](/team/reminders) is due.
+  </Accordion>
+  <Accordion title="Where are the conversations AutoPilot is answering?">
+    Under [**Conversations › AutoPilot**](https://app.deskhoot.com/app/conversations?tab=autopilot). They have no owner, and your team is not notified until AutoPilot hands off.
+  </Accordion>
+</AccordionGroup>
+
+## Tools and procedures
+
+<AccordionGroup>
+  <Accordion title="Why didn't AutoPilot use a tool?">
+    Check these, in order:
+
+    1. The tool is on, and allowed for AutoPilot on its own page. Lookups, actions, Stripe actions and meetings are off for AutoPilot until an admin allows them. See [Tools AutoPilot can use](/autopilot/tools).
+    2. It is not limited to other inboxes. A tool limited to some inboxes is only used in conversations in those inboxes.
+    3. The customer is signed in on your website. Lookups only work for a [verified customer](/customers/verified), and anything from Stripe also needs their Stripe customer ID. An action that sends a detail the customer does not have cannot run for them.
+    4. The conversation is a chat. Forms and meetings are not sent in an email conversation.
+    5. An action set to **Only inside a procedure**, and every Stripe action, runs only while AutoPilot follows a [procedure](/autopilot/procedures) that names it. With no such procedure on, it is never used.
+    6. The answer had room for it. One answer holds up to 3 lookups, 2 actions (3 inside a procedure) and one form or meeting card. See [Limits in one answer](/autopilot/tools#limits-in-one-answer).
+    7. It has not already run. The same action with the same details does not run twice until the conversation is closed and reopened.
+    8. You tested in a real conversation. **Try it** never uses tools.
+
+    For an action set to **Can run it**, AutoPilot reads the action's **When to use it** to decide when.
+  </Accordion>
+  <Accordion title="Why does a procedure never start?">
+    Check these, in order:
+
+    1. It is switched on. A new procedure is off until you switch it on.
+    2. It does not show **Needs attention**.
+    3. The customer's request matches **When to use**. AutoPilot reads it to decide when to start.
+    4. Every tool in its steps can work in that conversation. A procedure is left out, and still shows **On**, where one cannot: a form in an email conversation, a lookup or Stripe action for a customer who is not signed in, or a tool limited to other inboxes.
+    5. You tested in a real conversation. **Try it** does not use procedures.
+  </Accordion>
+  <Accordion title="Why does a procedure show Needs attention?">
+    A tool in its steps stopped working after you switched the procedure on: it was turned off, set to off for AutoPilot, hidden from AutoPilot or deleted, or Stripe was disconnected.
+
+    AutoPilot skips the procedure until it is fixed. Open it on [**AutoPilot › Procedures**](https://app.deskhoot.com/app/ai?tab=procedures): it says what is wrong.
+  </Accordion>
+</AccordionGroup>
+
+## Data sources
+
+<AccordionGroup>
+  <Accordion title="Why does a source show Failed?">
+    The source was never read, so AutoPilot does not use it. Open it to see why.
+
+    - A scanned or password-protected PDF, or a file blocked by the virus check, cannot be read.
+    - A website whose pages block automated reading, or need scripts to show their text, cannot be read. Paste its text with [Add text](/autopilot/sources#add-text) instead.
+    - When [the Library](/autopilot/sources#the-library) is full, remove some sources first.
+
+    What to do next:
+
+    - **A file:** fix it (a PDF with text you can select, and no password), delete the failed source and add the file again. A failed file is not kept, so **Try again** asks you to upload it again.
+    - **A website that failed because the Library was full:** select **Read again** once there is room.
+    - **A website that blocks reading or needs scripts:** reading it again fails the same way. Use Add text.
+  </Accordion>
+  <Accordion title="Why does a source show Couldn't refresh or Couldn't update?">
+    A new version failed, and AutoPilot still answers from the last one. Open the source to see why.
+
+    - **Couldn't refresh** is a website you read again. Select **Read again**.
+    - **Couldn't update** is a text or Q&A you changed. Change it again.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Turn it on" icon="toggle-right" href="/autopilot/start">Let AI answer your customers first.</Card>
+  <Card title="Data sources" icon="database" href="/autopilot/sources">What AutoPilot knows.</Card>
+  <Card title="Tools AutoPilot can use" icon="tool" href="/autopilot/tools">Lookups, actions, forms and meetings.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+</CardGroup>

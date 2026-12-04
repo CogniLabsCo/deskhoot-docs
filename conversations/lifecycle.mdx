@@ -1,0 +1,83 @@
+---
+title: "How a conversation moves"
+description: "From the first message to the archive"
+icon: "timeline"
+---
+
+Most conversations take the same path. This page is the map: each stage links to the page that covers it.
+
+## From the first message to an owner
+
+<Steps>
+  <Step title="A customer writes" icon="message">
+    In the chat on a [widget](/widgets/manage), or by email to one of [your addresses](/email/add). The conversation starts with their first message. Opening the chat starts nothing.
+  </Step>
+  <Step title="It lands in an inbox" icon="route">
+    The routing of that widget or email picks the inbox. See routing for a [widget](/widgets/routing) or an [email](/email/routing).
+  </Step>
+  <Step title="AutoPilot answers first" icon="robot">
+    Only where [AutoPilot is on](/autopilot/channels) for that widget or email. Meanwhile the conversation has no owner and shows **AutoPilot** in place of a status.
+  </Step>
+  <Step title="AutoPilot hands off" icon="arrows-exchange">
+    When it cannot help, it passes the conversation to your team. On a channel with Smart routing it may pick a different inbox first. A teammate can also take over at any time. Either way, it never answers that conversation again. See [Handing off to a person](/autopilot/handoff).
+  </Step>
+  <Step title="It gets an owner" icon="arrows-shuffle">
+    The inbox's [assignment](/team/assignment) gives it to someone, or it waits in [**Unassigned**](/conversations/inbox#conversations) until a teammate [claims it](/conversations/manage#assign).
+  </Step>
+</Steps>
+
+<Note>
+  Where AutoPilot is off, the two AutoPilot steps are skipped.
+</Note>
+
+AutoPilot can also end a conversation without your team: the customer selects **Resolve** in the chat, or the chat closes itself 24 hours after AutoPilot's last answer if they do not write back. It is then **Resolved**, with no owner. See [Conversations that end without a handoff](/autopilot/handoff#conversations-that-end-without-a-handoff).
+
+## What changes the status
+
+Once a conversation is with your team, these move it from one [status](/conversations/manage#statuses) to the next.
+
+| What happens | The conversation is then | In depth |
+| --- | --- | --- |
+| **The customer writes** | **Open**. Your team owes an answer. | [Inbox and queues](/conversations/inbox#conversations) |
+| **Your team replies** | **Waiting on customer**. It stays **Open** only if you sent without having seen any of the messages the customer is waiting on. | [Reply to a customer](/conversations/reply) |
+| **A teammate adds a private note** | Unchanged. | [Reply to a customer](/conversations/reply) |
+| **A teammate snoozes it** | **Snoozed**, then **Open** again at the time picked, or sooner if the customer writes. | [Snooze](/conversations/manage#snooze) |
+| **A teammate resolves it** | **Resolved**. The reopen window starts. | [Resolve](/conversations/manage#resolve) |
+| **The customer or your team reopens it** | **Open**, in the same inbox with the same owner. One that AutoPilot closed goes back to AutoPilot, which answers again. | [Resolve](/conversations/manage#resolve) |
+| **The reopen window ends** | **Archived**. It can be read, but never reopened or answered. | [Resolved and archived conversations](/conversations/reply#resolved-and-archived-conversations) |
+
+<Info>
+  The reopen window is 15 days unless an admin changes **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general).
+</Info>
+
+## Same conversation or a new one
+
+In the chat, the customer decides. The widget lists their earlier chats on that widget under **Your chats**, with a **New chat** button, so one customer can have several conversations open at once.
+
+| The customer | What happens |
+| --- | --- |
+| **Has no chats on that widget yet** | The widget opens on a new chat. Their first message starts a conversation. |
+| **Writes in a chat that is not resolved** | The message joins that conversation. |
+| **Writes in a resolved chat, or selects Reopen** | The same conversation reopens, if the reopen window has not ended. A chat AutoPilot closed has no message box: they select **Not solved? Keep chatting**, and AutoPilot answers again. |
+| **Opens an archived chat** | They can read it, but not write in it. It says "This chat is archived." and offers **New chat**. |
+| **Selects New chat** | Their first message starts a new conversation, also while another one is still open. It goes through the widget's [routing](/widgets/routing) again, and through [AutoPilot](/autopilot/channels) if it is on. |
+
+<Note>
+  Which earlier chats a customer sees depends on who they are. A guest sees theirs only in the same browser. See [Verified customers](/customers/verified#what-verified-customers-get).
+</Note>
+
+By email, it depends on what the customer answers:
+
+| The customer | See |
+| --- | --- |
+| **Emails one of your addresses** | [New conversation or the same one](/email/conversations#new-conversation-or-the-same-one) |
+| **Replies to a chat reply email** | [When the customer replies by email](/widgets/notification#when-the-customer-replies-by-email) |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Inbox and queues" icon="inbox" href="/conversations/inbox">Find the conversations that need you.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how your replies go out.</Card>
+</CardGroup>

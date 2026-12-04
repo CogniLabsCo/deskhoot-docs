@@ -45,9 +45,13 @@ A failed call answers with an HTTP status and one `error` object.
 | `402` | `billing_required` | The project has no active plan. Pass `url` to its owner. |
 | `403` | `scope_missing` | The key lacks the scope the message names. |
 | `403` | `owner_required` | Only the project's owner can do this, in the dashboard. |
+| `404` | `not_found` | Nothing answers at this address. Check the path. |
+| `405` | `method_not_allowed` | The address exists but does not take this method. |
 | `409` | `conflict` | The change clashes with the current data. Read it again, then retry. |
 | `422` | `validation_error` | Fix the fields listed in `field_errors`. |
-| `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
+| `422` | `invalid_cursor` | Start the list again from its first page. See [Paging](/api-reference/pagination). |
+| `422` | `invalid_website` | The website address you offered cannot be used. Send a public `https` address. |
+| `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. `X-RateLimit-Reset` says the same on calls made with a key. |
 | `500` | `internal_error` | Try again. If it keeps failing, send DeskHoot the `request_id`. |
 | `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
 

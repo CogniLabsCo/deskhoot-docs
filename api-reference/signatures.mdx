@@ -1,0 +1,184 @@
+---
+title: "Check the signature"
+description: "Make sure a request really came from DeskHoot"
+icon: "shield-check"
+---
+
+DeskHoot signs every request it sends to your server: each [webhook](/api-reference/webhook-events), each [action](/api-reference/requests#an-action) and each read of [your own API](/api-reference/requests#your-own-api). Check the signature before you trust a request, and answer `401` when it fails.
+
+```http
+DeskHoot-Signature: t=1796465550,v1=760faaba6862d2627aafe25acb27edf8296e4c2e0e14d42cb05c206f6d54255c
+DeskHoot-Project: YOUR_PROJECT_ID
+User-Agent: DeskHoot-Integrations/1.0
+```
+
+## Headers
+
+<ResponseField name="DeskHoot-Signature" type="string" required post={["t=<unix seconds>,v1=<hex>"]}>
+  When the request was sent, and its signature.
+
+  <Expandable title="parts">
+    <ResponseField name="t" type="integer" post={["Unix time", "seconds"]}>
+      When DeskHoot sent this request. A retry gets a new one.
+    </ResponseField>
+    <ResponseField name="v1" type="string" post={["hex", "lowercase", "len = 64"]}>
+      The signature: HMAC-SHA256 of the signed text, keyed with your secret.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="DeskHoot-Project" type="string" post={["prefix: prj_", "not on webhooks"]}>
+  The public ID of the project the request comes from. A webhook carries it in its body instead, as `project`.
+</ResponseField>
+
+<ResponseField name="User-Agent" type="string">
+  `DeskHoot-Webhooks/1.0` on a webhook. `DeskHoot-Integrations/1.0` on an action and on a read of your own API.
+</ResponseField>
+
+## What is signed
+
+The key is your whole secret as text, with its `whs_` or `dhs_` prefix. The signed text is `t`, a full stop, then one of these:
+
+| Request | What follows `<t>.` |
+| --- | --- |
+| A webhook | The raw body |
+| An action or your own API, with a body | The raw body |
+| An action or your own API, without a body | The path and query, such as `/customers/user_1001?include=orders` |
+
+- A `GET` never has a body. An action sent with another method has none when its **Body** is empty.
+- An address without a path is signed as `/`. Without a query, there is no `?`.
+- A customer detail in the address is percent-encoded: `maya@example.com` arrives as `maya%40example.com`. Sign the path as it arrived, before your framework decodes it.
+
+<Warning>
+  Use the raw body: the bytes exactly as they arrived. JSON that was parsed and written again has different spacing and writes letters such as `é` differently, so its signature never matches.
+</Warning>
+
+## Check a request
+
+Pass `signed` as the raw body, or as the path and query when the request has no body.
+
+<CodeGroup>
+
+```js Node.js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verify(secret, header, signed, maxAge = 300) {
+  const t = /(?:^|,)t=(\d+)/.exec(header ?? "")?.[1];
+  const v1 = /(?:^|,)v1=([0-9a-f]{64})(?:,|$)/.exec(header ?? "")?.[1];
+  if (!t || !v1) return false;
+  if (Date.now() / 1000 - Number(t) > maxAge) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.`).update(signed).digest();
+  return timingSafeEqual(expected, Buffer.from(v1, "hex"));
+}
+
+// Express, with express.raw({ type: "application/json" }) on the route:
+const signed = Buffer.isBuffer(req.body) && req.body.length ? req.body : req.originalUrl;
+if (!verify(process.env.DESKHOOT_SECRET, req.get("DeskHoot-Signature"), signed)) {
+  return res.sendStatus(401);
+}
+```
+
+```python Python
+import hashlib, hmac, os, re, time
+
+def verify(secret: str, header: str, signed: bytes, max_age: int = 300) -> bool:
+    t = re.search(r"(?:^|,)t=(\d+)", header or "")
+    v1 = re.search(r"(?:^|,)v1=([0-9a-f]{64})(?:,|$)", header or "")
+    if not t or not v1:
+        return False
+    if time.time() - int(t.group(1)) > max_age:
+        return False
+    text = t.group(1).encode() + b"." + signed
+    expected = hmac.new(secret.encode(), text, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, v1.group(1))
+
+# FastAPI or Starlette (raw_path is set by uvicorn, hypercorn and daphne):
+body = await request.body()
+query = request.scope["query_string"]
+signed = body or request.scope["raw_path"] + (b"?" + query if query else b"")
+if not verify(os.environ["DESKHOOT_SECRET"], request.headers.get("DeskHoot-Signature"), signed):
+    raise HTTPException(status_code=401)
+```
+
+```php PHP
+function deskhoot_verify(string $secret, string $header, string $signed, int $maxAge = 300): bool
+{
+    if (!preg_match('/(?:^|,)t=(\d+)/', $header, $t)) return false;
+    if (!preg_match('/(?:^|,)v1=([0-9a-f]{64})(?:,|$)/', $header, $v1)) return false;
+    if (time() - (int) $t[1] > $maxAge) return false;
+    $expected = hash_hmac('sha256', $t[1] . '.' . $signed, $secret);
+    return hash_equals($expected, $v1[1]);
+}
+
+$body = file_get_contents('php://input');
+$signed = $body !== '' ? $body : $_SERVER['REQUEST_URI'];
+$header = $_SERVER['HTTP_DESKHOOT_SIGNATURE'] ?? '';
+$secret = getenv('DESKHOOT_SECRET');
+// Without a secret, refuse everything: an empty key would let anyone sign.
+if (!is_string($secret) || $secret === '' || !deskhoot_verify($secret, $header, $signed)) {
+    http_response_code(401);
+    exit;
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  Compare signatures with a constant-time function, as the samples do, never with `==`.
+</Tip>
+
+### Try your code
+
+Both of these are real signatures. They are old, so switch the age check off while you try them.
+
+| | Without a body | With a body |
+| --- | --- | --- |
+| Secret | `dhs_example_secret` | `whs_example_secret` |
+| `t` | `1796465550` | `1796465550` |
+| Signed | `/customers/user_1001?include=orders` | The body below, exactly as written |
+| `v1` | `760faaba6862d2627aafe25acb27edf8296e4c2e0e14d42cb05c206f6d54255c` | `9216a0725ead473821b2c7ceffa2b11c6bd1bd9ba8691220000be8eb6de824fb` |
+
+```json
+{"id":"0d3b6c1e-7b0a-4f5e-9a55-6d1f0c3c2b10","type":"webhook.test","created_at":"2026-12-05T10:12:30+00:00","project":"prj_baVDTmYQBHqAR_QxGyPC6va1","data":{"message":"This is a test from DeskHoot."}}
+```
+
+## How old a timestamp to accept
+
+Refuse a request whose `t` is more than 5 minutes old. A request someone captured then cannot be sent to you again later.
+
+<Info>
+  DeskHoot sets `t` at the moment it sends. A webhook that is retried carries a new `t` and a new signature each time, so the 5 minutes never turn a retry away.
+</Info>
+
+## When the check fails
+
+Answer `401`. This is what happens next:
+
+| Request | What DeskHoot does |
+| --- | --- |
+| A webhook | Counts the delivery as failed and [tries again](/api-reference/webhook-events#retries). |
+| An action | Retries nothing. The person who ran it, or AutoPilot, is told "Your endpoint refused the request (401). Check the signing secret and the headers." |
+| Your own API | Shows an error on the card. Admins see "Your endpoint refused the request (401). Check the signing secret." Everyone else sees "This couldn't be loaded just now." |
+
+## Where the secret comes from
+
+Each webhook, each action and each API of your own has its own secret. It is shown once.
+
+| For | Shown | Starts with | Replace it with |
+| --- | --- | --- | --- |
+| A webhook | In [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks), after **Create webhook** | `whs_` | **Replace**, on the webhook |
+| An action | In [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions), on the action's page when it is first added | `dhs_` | **Replace secret**, on the action's page |
+| Your own API | In [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations), on its page when it is first added | `dhs_` | **Replace secret**, on its page |
+
+<Warning>
+  Replacing a secret makes the old one stop working straight away. There is no time when both work, so put the new one on your server at once. A webhook delivery still waiting to be retried is signed with the new secret.
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Webhook events" icon="webhook" href="/api-reference/webhook-events">Every event, its fields and how retries work.</Card>
+  <Card title="Actions and your own API" icon="send" href="/api-reference/requests">What DeskHoot sends and what to answer.</Card>
+  <Card title="Webhooks" icon="settings" href="/tools/webhooks">Add, test and pause a webhook in the dashboard.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">The other direction: your server signs, DeskHoot checks.</Card>
+</CardGroup>

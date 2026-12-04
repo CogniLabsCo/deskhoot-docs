@@ -19,6 +19,24 @@ Connect Stripe to see a customer's subscription, invoices and payments beside th
   Only admins can connect Stripe. A project connects one Stripe account, live or test. Finish within 15 minutes, with the same admin who started.
 </Info>
 
+## What DeskHoot can do in your Stripe account
+
+This is everything you approve in Stripe.
+
+| In Stripe | DeskHoot can see | DeskHoot can change |
+| --- | --- | --- |
+| **Customers** | Their billing details | Billing details and account credit |
+| **Subscriptions** | Plan, status and renewal date | Cancel, pause, resume or change one, or apply a coupon |
+| **Invoices** | Invoices, and when a failed one is retried | Resend, retry or void one |
+| **Payments** | Payments and refunds, and why a payment failed | Refund one |
+| **Credit notes** | Credit notes | Issue one |
+| **Cards and bank accounts** | Brand and last four digits only | Nothing |
+| **Plans, prices, coupons and promotion codes** | Names, prices and discounts | Nothing |
+| **Billing portal** | Nothing | Create a link for a customer |
+| **Your account** | Its name, country and currency, and when DeskHoot is removed from it | Nothing |
+
+Changes are only made by the [actions](#actions) below, inside the rules you set. The customer is never typed or searched for: DeskHoot only opens the Stripe customer whose ID your website signed.
+
 ## Which customer is shown
 
 DeskHoot does not look a customer up by email. It uses the Stripe customer ID your website signs for a signed-in customer, as `stripe_customer_id`. It is the one that starts with `cus_`. See [Verify users](/sdk/identify).
@@ -57,6 +75,28 @@ An action only shows when it makes sense for the customer. There is no **Refund*
 <Note>
   When a subscription is already paused, **Pause** becomes **Resume**. When it is already set to end, **Cancel** becomes **Keep subscription**. Everyone on your team can use these two, whatever the rules for Pause and Cancel.
 </Note>
+
+## What each action does
+
+| Action | What it does | Its limits |
+| --- | --- | --- |
+| **Refund** | Refunds a payment: all of it, or the amount you type. | Never more than is left to refund on that payment. |
+| **Retry payment** | Tries to collect an unpaid invoice again. | Only an invoice that is open or failed. |
+| **Resend invoice** | Sends an unpaid invoice to the customer's billing email again. | Only an invoice that is open or failed. |
+| **Void invoice** | Voids an unpaid invoice, so the customer is not charged for it. | Only an invoice that is open or failed. |
+| **Credit note** | Issues a credit note on a paid invoice: all of it, or the amount you type. The money goes back as **Refund to their card** or as **Account credit** for their next invoice. | Never more than the invoice's total, less earlier credit notes and refunds. |
+| **Change plan** | Moves a subscription to another plan in your Stripe account, prorated. | Only a subscription with one price, and only to a plan in the same currency. The quantity stays as it was. Up to 100 active plans with a fixed price are offered. |
+| **Pause** | Stops charging the customer: invoices made while it is paused are voided. | No end date. It stays paused until **Resume**. |
+| **Cancel** | Ends a subscription **At the end of the period**, so the customer keeps access until then, or **Now**. | **Now** gives no refund for the unused time: refund it separately if needed. **Keep subscription** cannot bring back one that was ended **Now**. |
+| **Apply coupon** | Puts one of your Stripe coupons on a subscription. | Only a coupon that is still valid, from the 50 newest in your account. It replaces any discount the subscription already has. |
+| **Add credit** | Adds credit to the customer's balance, in their currency, or US dollars if they have none yet. It comes off their next invoice. | None. |
+| **Extend trial** | Adds 3, 7, 14 or 30 days. In a [procedure](/autopilot/procedures), AutoPilot can add 1 to 90. | Not prorated. With no trial running, the days are added after the current period. Their renewal date moves to the new trial end from then on. |
+| **Billing details** | Changes the customer's name and billing email in Stripe. | Nothing else, such as their address or card. |
+| **Portal link** | Creates a link to your Stripe billing portal for the customer. It is in the [message for the customer](#the-message-for-the-customer). | The link "only works for a short while". |
+
+<Info>
+  An action only works on a payment, invoice or subscription that is in the customer's own Stripe data.
+</Info>
 
 ## Change who can do what
 

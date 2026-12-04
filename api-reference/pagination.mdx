@@ -1,0 +1,61 @@
+---
+title: "Paging"
+description: "How every list in the API is read, page by page"
+icon: "list-numbers"
+---
+
+Every list in the API pages the same way: you say how many you want, and the answer tells you where to carry on.
+
+```bash
+curl "https://app.deskhoot.com/v1/things?limit=25&cursor=WyIyMDI2LTEyLTA1Il0" \
+  -H "Authorization: Bearer dhk_your_key"
+```
+
+`/v1/things` stands for any list. The first lists arrive with the setup endpoints.
+
+## What you send
+
+<ParamField query="limit" type="integer" default="25" post={["1 ≤ value ≤ 100"]}>
+  How many to return.
+</ParamField>
+
+<ParamField query="cursor" type="string" post={["len ≤ 600"]}>
+  `next_cursor` from the page before. Leave it out for the first page.
+</ParamField>
+
+## What you get back
+
+<ResponseField name="items" type="array">
+  This page, in the list's own order.
+</ResponseField>
+
+<ResponseField name="next_cursor" type="string | null">
+  Where the next page starts. `null` on the last page.
+</ResponseField>
+
+## Read a whole list
+
+<Steps>
+  <Step title="Ask for the first page" icon="player-play">
+    Send `limit` only.
+  </Step>
+  <Step title="Carry on from next_cursor" icon="arrow-right">
+    Send the same call again with `cursor` set to the `next_cursor` you were given.
+  </Step>
+  <Step title="Stop at null" icon="player-stop">
+    When `next_cursor` is `null`, you have everything.
+  </Step>
+</Steps>
+
+<Info>
+  A cursor is the place the last page ended, so nothing is skipped or repeated when items are added while you read. Treat it as an opaque string, and use it only with the list and filters it came from. A cursor DeskHoot cannot read answers `422` with `invalid_cursor`: start again from the first page.
+</Info>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Overview and keys" icon="book" href="/api-reference/overview">The basics and what a key may do.</Card>
+  <Card title="Errors" icon="bug" href="/api-reference/errors">What each error means and what to do.</Card>
+  <Card title="Let an agent in" icon="robot" href="/api-reference/agents">Get a key through an approval link.</Card>
+  <Card title="Get the project" icon="building" href="/api-reference/project/get-the-project">Check that a key works.</Card>
+</CardGroup>

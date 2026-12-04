@@ -88,18 +88,41 @@ See [Light or dark](/sdk/theme).
     <ResponseField name="session_version" type="number">
       Goes up each time the session's reported details change.
     </ResponseField>
+    <ResponseField name="staged_session_version" type="number">
+      The version of the details held while no conversation is open. Use it as `expected_version` for `session` then.
+    </ResponseField>
   </Expandable>
 </ResponseField>
 
-<ResponseField name="setMetadata(metadata)" type="Promise<object>">
-  Saves details the browser reports about the customer or the current session. Your team does not see these, because a visitor can change anything their browser sends. For details your team should see, use [Verify users](/sdk/identify).
+<ResponseField name="setMetadata(metadata)" type="Promise<object>" post={["10 per minute"]}>
+  Saves details the browser reports, about the open conversation or about the customer.
+
+  - Details in `metadata.session` show to your team [beside the conversation](/conversations/reply#the-customer-beside-the-conversation), under **From your website** › **This visit**, while the conversation is open. They carry no **Verified** mark.
+  - Details in `metadata.customer` are saved but not shown to your team, because a visitor can change what their browser says about who they are.
+
+  For details about the customer that your team should see, use [Verify users](/sdk/identify).
 
   <Expandable title="parameters">
-    <ParamField body="metadata.customer" type="object">
-      Changes to the customer's details: `set` is an object of fields to save, `remove` is a list of field names to delete.
+    <ParamField body="metadata.session" type="patch">
+      Changes to the details of the open conversation, such as the page the customer is on. With no conversation open, they are held until the customer starts one on this page. A reload, another page, `setUser()` or `reset()` drops them, so send them again on each page.
     </ParamField>
-    <ParamField body="metadata.session" type="object">
-      The same, for the current session only.
+    <ParamField body="metadata.customer" type="patch">
+      Changes to the details kept with the customer.
+    </ParamField>
+    <ParamField body="metadata.session_id" type="string | null" post={["UUID"]}>
+      The conversation session the `session` changes are for, from `getContext()`. Left out, the open conversation is used.
+    </ParamField>
+    <ParamField body="metadata.context_id" type="string" post={["UUID"]}>
+      The `context_id` from `getContext()`. Pass it to have the call refused if the customer has changed since.
+    </ParamField>
+    <ParamField body="patch.set" type="object" post={["keys ≤ 100", "key: 1 ≤ len ≤ 64", "depth ≤ 5", "string: len ≤ 4096", "array: len ≤ 100", "size ≤ 16384 bytes", "13 reserved keys"]}>
+      The details to save, by name, in `session` or `customer`. Each replaces the saved value of the same name. The limits count everything saved for that conversation, or that customer, after the change, and keys inside nested objects count too. Reserved at any depth: `__proto__`, `prototype`, `constructor`, `project_id`, `role`, `roles`, `assignee_id`, `customer_id`, `external_id`, `billing`, `subscription`, `status`, `email_verified`.
+    </ParamField>
+    <ParamField body="patch.remove" type="string[]" post={["len ≤ 100", "item: 1 ≤ len ≤ 64"]}>
+      The names of the details to delete. A `null` in `set` is saved as a value, so use this to remove one. A name cannot be in both.
+    </ParamField>
+    <ParamField body="patch.expected_version" type="integer" post={["value ≥ 0"]}>
+      The version you expect these details to be at, from `getContext()`. For `session` with no conversation open, that is `staged_session_version`. Left out, the current version is used.
     </ParamField>
   </Expandable>
 </ResponseField>

@@ -1,0 +1,105 @@
+---
+title: "What customers see in the chat"
+description: "What a customer can do in the chat, and what they can be sent"
+icon: "message-circle"
+---
+
+Everything a customer can do in the chat on your website, and everything your team and AutoPilot can send them there.
+
+## What a customer can do
+
+| They can | How it works |
+| --- | --- |
+| **Write** | Plain text, up to 10,000 characters in a message. `Enter` sends, and `Shift Enter` starts a new line. |
+| **Attach files** | Up to 5 in a message. See [Files](#files). |
+| **Tap a link** | A web address in a message, theirs or yours, opens in a new tab. It has to start with `http://` or `https://` to become a link. |
+| **See earlier chats** | Once they have a chat, the chat opens on **Your chats**. See [Earlier chats](#earlier-chats). |
+| **Start a new chat** | With **New chat**, also while another chat is still open. |
+| **See that you read it** | **Sent**, **Delivered** or **Seen** under their latest message. See [Read receipts](/widgets/read-receipts). |
+| **Say it is solved** | **This solved my issue** tells your team. The chat stays open until your team [resolves](/conversations/manage#resolve) it, and the mark goes away if they write again. |
+| **Resolve it themselves** | Only while AutoPilot is answering, with **Resolve** at the top of the chat. See [Conversations that end without a handoff](/autopilot/handoff#conversations-that-end-without-a-handoff). |
+| **Rate a resolved chat** | Five faces, from Terrible to Amazing, once for each time the chat is resolved. See [Customer rating](/conversations/manage#customer-rating). |
+| **Reopen a resolved chat** | By writing in it, or with **Reopen**, until it is archived. A chat AutoPilot closed has no message box: they select **Not solved? Keep chatting**, and AutoPilot answers again. |
+
+## Earlier chats
+
+Open chats come first, then the most recent. Each chat is named by the customer's first message, and a chat with something new has a dot.
+
+| A chat marked | Means |
+| --- | --- |
+| **Resolved** | Finished. The list shows the last day it can be reopened. |
+| **Archived** | Past your [reopen window](/conversations/manage#resolve). It can be read, not written in. The customer starts a new chat. |
+
+<Info>
+  A guest sees their chats only in the browser they used. A [verified customer](/customers/verified#what-verified-customers-get) sees theirs on any device. Each widget has its own list, of up to 100 chats.
+</Info>
+
+## Files
+
+| Limit | How many |
+| --- | --- |
+| **Files in one message** | Up to 5 |
+| **Size of each file** | Up to 10 MB |
+| **Types** | PNG, JPEG, WebP, PDF or plain text (.txt, .log) |
+| **Size of a picture** | Up to 25 million pixels, such as 5,000 by 5,000 |
+
+- Every file is scanned before it can be sent. One that fails the scan is turned away.
+- A file from your team shows as its name, a picture too. Selecting it downloads it.
+- When your project's [file storage](/account/billing#file-storage) is full, nobody can attach files, customers or your team.
+
+<Warning>
+  AutoPilot does not read files. A message with only files goes to your team. See [Handing off to a person](/autopilot/handoff#when-autopilot-hands-off).
+</Warning>
+
+## What a customer can be sent
+
+| | Who can send it | Explained in | In an email conversation |
+| --- | --- | --- | --- |
+| **Options to pick from** | A teammate | [Ask the customer](/conversations/reply#ask-the-customer) | The question, with the options listed under it. Nothing to tap. |
+| **A slider** | A teammate | [Ask the customer](/conversations/reply#ask-the-customer) | The question, with the two ends of the scale. Nothing to tap. |
+| **A form** | Both | [Forms](/tools/forms) | Cannot be sent. |
+| **A meeting to book** | Both | [Cal.com and Calendly](/tools/calendars) | From a teammate, a link to the calendar's own booking page. A meeting with no page of its own cannot be sent. AutoPilot offers none. |
+| **Replies to tap** | AutoPilot | [Turn it on](/autopilot/start#what-customers-see) | Left out. |
+| **A file** | A teammate | [Attachments](/conversations/reply#attachments) | Not attached. The email only names it. |
+
+- An answer comes back as the customer's own message: the option they tapped, a number such as "7 / 10", one line for each form field, or the time they picked.
+- Each one takes one answer. A second answer is turned away.
+- One that was not answered stops working when the chat is archived.
+
+<Note>
+  A chat reply that a customer with a verified email missed is [emailed](/widgets/notification#who-gets-an-email) as text. Options are listed, a slider or a form asks them to answer in the chat, a meeting shows only your message, and replies to tap are left out.
+</Note>
+
+## Limits that do not show
+
+| | Limit |
+| --- | --- |
+| **Replies to tap** | AutoPilot offers 2 to 4, each up to 60 characters. A longer one is dropped, and with fewer than 2 left none show. |
+| **How long they stay** | Until the customer answers, by tapping or typing, another message arrives, or the chat is resolved. An answer that carries a form or a meeting has none. |
+| **A form answer** | Anything past 300 characters in a field is cut off, without a message. A phone number is 5 to 30 characters. |
+| **Messages in a row** | Your [rate limit](/autopilot/guardrails#rate-limit) counts the messages a customer writes. Answers they tap and forms they send are not counted. |
+
+## When a reply arrives and the chat is closed
+
+| The customer gets | How it works |
+| --- | --- |
+| **A preview** | A card above the chat button with the start of the reply, up to two lines. A reply with only files reads "Sent you an attachment". It stays for 8 seconds, or for as long as the pointer is on it, and selecting it opens that chat. |
+| **A sound** | Two short notes as the preview shows. |
+| **A count** | A red number on the chat button: the unread messages in all their chats, "9+" above nine. |
+
+- This works on every page of your website that has the widget, once the customer has a chat.
+- Only the newest unread reply is previewed, and only once.
+- Neither the preview nor the sound can be switched off. While your website [hides the chat button](/sdk/control), they do not show.
+
+<Warning>
+  A preview does not mark your reply as seen. If the customer does not open the chat, the reply can still be emailed to them 5 minutes later. See [Notification](/widgets/notification#when-it-is-sent).
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customize" icon="palette" href="/widgets/customize">Change how your chat looks and what it says.</Card>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Notification" icon="bell" href="/widgets/notification">Email customers when they miss a reply.</Card>
+  <Card title="Read receipts" icon="checks" href="/widgets/read-receipts">Let customers see when you've read a message.</Card>
+</CardGroup>

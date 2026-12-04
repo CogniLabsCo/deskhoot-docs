@@ -1,6 +1,229 @@
 ---
 title: "Create or update a customer"
+description: "Send a customer's details from your server"
 icon: "user-edit"
 ---
 
-<Note>This guide is being written.</Note>
+Saves a customer under your own ID for them. If no customer has that ID yet, one is created. Your team sees the details [beside the conversation](/conversations/reply#the-customer-beside-the-conversation), and the customer shows as **Verified**.
+
+<CodeGroup>
+
+```bash cURL
+curl -X PUT https://app.deskhoot.com/integrations/v1/customers/42 \
+  -H "Authorization: Bearer dhk_your_key" \
+  -H "X-DeskHoot-Project: prj_your_project_id" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Maya Chen", "email": "maya@example.com", "plan": "Pro"}'
+```
+
+```js Node.js
+const id = "42";
+
+const response = await fetch(
+  `https://app.deskhoot.com/integrations/v1/customers/${encodeURIComponent(id)}`,
+  {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${process.env.DESKHOOT_API_KEY}`,
+      "X-DeskHoot-Project": process.env.DESKHOOT_PROJECT_ID,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name: "Maya Chen",
+      email: "maya@example.com",
+      plan: "Pro",
+    }),
+  },
+);
+const { id: saved, ignored } = await response.json();
+```
+
+```python Python
+import os
+from urllib.parse import quote
+
+import requests
+
+customer_id = "42"
+
+response = requests.put(
+    f"https://app.deskhoot.com/integrations/v1/customers/{quote(customer_id, safe='')}",
+    headers={
+        "Authorization": f"Bearer {os.environ['DESKHOOT_API_KEY']}",
+        "X-DeskHoot-Project": os.environ["DESKHOOT_PROJECT_ID"],
+    },
+    json={
+        "name": "Maya Chen",
+        "email": "maya@example.com",
+        "plan": "Pro",
+    },
+)
+ignored = response.json()["ignored"]
+```
+
+</CodeGroup>
+
+<Note>
+  This endpoint is older than the rest of the API. It lives under `/integrations/v1`, needs the `X-DeskHoot-Project` header, and takes a key [made in the dashboard](/account/data#api-keys). The rest of the API is under `/v1`: see [Overview and keys](/api-reference/overview).
+</Note>
+
+## Address
+
+`PUT https://app.deskhoot.com/integrations/v1/customers/{external_id}`
+
+<ParamField path="external_id" type="string" required post={["unique", "1 ≤ len ≤ 256"]}>
+  Your own ID for the customer. It is the same ID you sign as `id` when you [verify users](/sdk/identify), so both reach the same customer.
+</ParamField>
+
+## Headers
+
+<ParamField header="Authorization" type="string" required post={["Bearer dhk_…", "scope: customers:write"]}>
+  An API key made in [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data). Every key made there has this scope.
+</ParamField>
+
+<ParamField header="X-DeskHoot-Project" type="string" required post={["prefix: prj_"]}>
+  Your **Public project ID**, from [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). The key must belong to this project.
+</ParamField>
+
+## Body
+
+One JSON object. Leave a field out to keep its current value. Send `null` to clear it.
+
+<ParamField body="(the whole body)" type="object" required post={["JSON object", "len ≤ 16384 after re-encoding"]}>
+  The customer's details, as the fields below. An empty object is allowed: it creates the customer with nothing else.
+</ParamField>
+
+<ParamField body="id" type="string | number" post={["= external_id"]}>
+  The customer's ID again. You can leave it out. If you send it, it must match the ID in the address.
+</ParamField>
+
+<ParamField body="name" type="string" default="Customer" post={["len ≤ 100"]}>
+  The customer's name, as your team sees it.
+</ParamField>
+
+<ParamField body="email" type="string" post={["email"]}>
+  The customer's email address.
+</ParamField>
+
+<ParamField body="email_verified" type="boolean">
+  Whether your product has confirmed that the customer owns `email`.
+</ParamField>
+
+<ParamField body="phone" type="string" post={["len ≤ 40"]}>
+  The customer's phone number.
+</ParamField>
+
+<ParamField body="avatar" type="string" post={["https URL", "len ≤ 2048"]}>
+  A link to the customer's picture.
+</ParamField>
+
+<ParamField body="plan" type="string" post={["len ≤ 100"]}>
+  The plan the customer is on in your product.
+</ParamField>
+
+<ParamField body="billing_id" type="string" post={["len ≤ 256", "alias: stripe_customer_id"]}>
+  The customer's ID in your billing system.
+</ParamField>
+
+<ParamField body="company" type="object">
+  The company the customer belongs to.
+
+  <Expandable title="company fields">
+    <ParamField body="id" type="string" post={["len ≤ 256"]}>
+      Your own ID for the company.
+    </ParamField>
+    <ParamField body="name" type="string" post={["len ≤ 256"]}>
+      The company's name.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="signed_up_at" type="string | number" post={["ISO 8601, no zone = UTC", "or Unix seconds or ms"]}>
+  When the customer joined your product.
+</ParamField>
+
+<ParamField body="locale" type="string" post={["language tag", "len ≤ 35"]}>
+  The customer's language, such as `en-GB`.
+</ParamField>
+
+<ParamField body="timezone" type="string" post={["IANA name", "len ≤ 64"]}>
+  The customer's time zone, such as `Europe/London`.
+</ParamField>
+
+### Your own fields
+
+<ParamField body="your_field" type="any JSON" post={["name: A-Z a-z 0-9 _", "name: len ≤ 40", "value ≤ 1024 bytes", "max 50 fields, with those from Update details"]}>
+  Any other field is saved with the customer as an extra detail, and shows under **From your website** marked **Verified**. Fields with a word like `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `card`, `cvv` or `ssn` in their name (`access_token`, `cardNumber`) are not stored, and neither are the reserved names `role`, `roles`, `status`, `billing`, `subscription`, `project_id`, `customer_id`, `external_id`, `assignee_id`, `__proto__`, `prototype` and `constructor`. For larger or nested details, or details of one conversation, use [Update details](/api-reference/update-details).
+</ParamField>
+
+## What you get back
+
+A `200` with two fields. The answer never holds the customer's details.
+
+```json
+{
+  "id": "42",
+  "ignored": [{ "key": "avatar", "reason": "must be an https URL" }]
+}
+```
+
+<ResponseField name="id" type="string">
+  The ID from the address.
+</ResponseField>
+
+<ResponseField name="ignored" type="{ key, reason }[]" post={["empty when all was saved"]}>
+  The fields DeskHoot did not save. Everything else was saved: one bad optional field never fails the call.
+
+  <Expandable title="each item">
+    <ResponseField name="key" type="string">
+      The field's name, such as `"avatar"` or `"company.name"`.
+    </ResponseField>
+    <ResponseField name="reason" type="string">
+      Why it was dropped, such as `"must be an https URL"`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## How it behaves
+
+| When | What happens |
+| --- | --- |
+| **The email address changes** | It starts as not verified, unless the same call sends `email_verified: true`. |
+| **The email address stays the same** | It keeps the verified state it had. |
+| **The customer is blocked** | Their details are still updated. They stay blocked. |
+| **The customer was deleted** | The call is refused with `customer_deleted` for the 30 days they can be restored. After that the ID creates a new customer. |
+| **Any call** | An update never moves the customer's **Last seen** time. A customer created by this call shows the time of the call until they use the chat. |
+
+## Limit
+
+<ResponseField name="Limit" type="rate" post={["600 per minute", "per key"]}>
+  Past it, calls answer `429` with a `Retry-After` header in seconds.
+</ResponseField>
+
+## Errors
+
+A failed call answers with [one `error` object](/api-reference/errors), as the rest of the API does. These are the codes this endpoint gives.
+
+| Status | `code` | What to do |
+| --- | --- | --- |
+| `401` | `integration_key_required` | Send the key as `Authorization: Bearer <key>`. |
+| `401` | `integration_key_invalid` | The key or the project ID is wrong or missing, the key was revoked or has expired, or the two belong to different projects. Check both. |
+| `402` | `billing_required` | The project has no active plan. Its owner chooses one in [**Billing**](https://app.deskhoot.com/app/billing). |
+| `403` | `integration_scope_missing` | The key lacks `customers:write`. Create a new key in the dashboard. |
+| `409` | `customer_deleted` | The customer was deleted and can still be restored. The project owner restores them under [**Deleted customers**](/account/data#delete-customer-data). |
+| `422` | `customer_id_mismatch` | The `id` in the body differs from the ID in the address. Make them match, or leave `id` out. |
+| `422` | `invalid_user_id` | The ID in the address is longer than 256 characters. |
+| `422` | `invalid_user` | The body is longer than 16,384 characters, counted after DeskHoot re-encodes it: each character outside plain ASCII takes 6. Send fewer or shorter fields. |
+| `422` | `validation_error` | The body is not a JSON object. |
+| `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
+| `500` | `internal_error` | Try again. If it keeps failing, send DeskHoot the `request_id`. |
+| `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Update details" icon="edit" href="/api-reference/update-details">Larger details, and details of one conversation.</Card>
+  <Card title="Delete a customer" icon="user-minus" href="/api-reference/delete-customer">Remove a customer and their conversations.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Send the same fields from your website.</Card>
+  <Card title="API keys" icon="key" href="/account/data#api-keys">Make the key these calls use.</Card>
+</CardGroup>

@@ -1,0 +1,357 @@
+---
+title: "Webhook events"
+description: "What a webhook sends, and what DeskHoot does with your answer"
+icon: "webhook"
+---
+
+Each event is one `POST` to your [webhook's](/tools/webhooks) address, with a JSON body. [Check the signature](/api-reference/signatures) before you read it.
+
+```json
+{
+  "id": "0d3b6c1e-7b0a-4f5e-9a55-6d1f0c3c2b10",
+  "type": "message.created",
+  "created_at": "2026-12-05T10:12:30+00:00",
+  "project": "YOUR_PROJECT_ID",
+  "data": {
+    "conversation": {
+      "id": "6f1d2c3b-8a4e-4c1d-9b7a-2e5f8c0d1a34",
+      "inbox": "Support",
+      "status": "open",
+      "url": "https://app.deskhoot.com/app/conversations?project=…&conversation=…"
+    },
+    "customer": {
+      "id": "42",
+      "name": "Maya Chen",
+      "email": "maya@example.com"
+    },
+    "message": {
+      "id": "b2a7e9d4-3c61-4f0e-8d25-7a9c1e4f6b08",
+      "from": "customer",
+      "body": "My deploy is stuck",
+      "created_at": "2026-12-05T10:12:29+00:00"
+    }
+  }
+}
+```
+
+<Note>
+  The real body is one line with no spaces. It is spread out here to be readable.
+</Note>
+
+## Headers
+
+<ResponseField name="DeskHoot-Signature" type="string" required post={["t=<unix seconds>,v1=<hex>"]}>
+  Proves the request came from DeskHoot. See [Check the signature](/api-reference/signatures).
+</ResponseField>
+
+<ResponseField name="Content-Type" type="string">
+  Always `application/json`.
+</ResponseField>
+
+<ResponseField name="User-Agent" type="string">
+  Always `DeskHoot-Webhooks/1.0`.
+</ResponseField>
+
+## The envelope
+
+<ResponseField name="id" type="string" required post={["UUID", "same on a retry"]}>
+  Names this delivery. Use it to [drop duplicates](#duplicates).
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  The event, such as `message.created`. One of the [events](#events) below.
+</ResponseField>
+
+<ResponseField name="created_at" type="string" required post={["ISO 8601", "UTC", "same on a retry"]}>
+  When DeskHoot recorded the event.
+</ResponseField>
+
+<ResponseField name="project" type="string" required post={["prefix: prj_"]}>
+  The public ID of the project the event comes from.
+</ResponseField>
+
+<ResponseField name="data" type="object" required>
+  The details of the event. Every event but the test carries `conversation` and `customer`, plus its own fields.
+</ResponseField>
+
+## In every event
+
+<ResponseField name="data.conversation" type="object">
+  The conversation the event happened in.
+
+  <Expandable title="fields">
+    <ResponseField name="id" type="string" post={["UUID"]}>
+      The conversation's ID.
+    </ResponseField>
+    <ResponseField name="inbox" type="string | null">
+      The name of the inbox it is in.
+    </ResponseField>
+    <ResponseField name="status" type="string" post={["open | waiting | snoozed | resolved"]}>
+      Its [status](/conversations/manage#statuses) when the event was recorded. `open` means a reply is owed, and `waiting` means the customer was answered.
+    </ResponseField>
+    <ResponseField name="url" type="string" post={["https URL"]}>
+      Opens the conversation in DeskHoot, for someone on your team.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="data.customer" type="object | null">
+  The customer in the conversation.
+
+  <Expandable title="fields">
+    <ResponseField name="id" type="string | null">
+      Your own ID for the customer, as [your website signed it](/sdk/identify). `null` for a customer who is not signed in.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      The customer's name.
+    </ResponseField>
+    <ResponseField name="email" type="string | null">
+      The customer's email address.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Events
+
+The name in blue is what the event is called in [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks).
+
+<ResponseField name="conversation.created" type="event" post={["New conversation"]}>
+  A customer sent their first message in a conversation. It carries the same `message` as the `message.created` sent with it.
+
+  <Expandable title="data">
+    <ResponseField name="message" type="object">
+      The customer's first message. Its fields are listed under `message.created`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="message.created" type="event" post={["New message"]}>
+  A customer, a teammate or AutoPilot sent a message the customer can see. Private notes are never sent.
+
+  <Expandable title="data">
+    <ResponseField name="message" type="object">
+      The message.
+
+      <Expandable title="fields">
+        <ResponseField name="id" type="string" post={["UUID"]}>
+          The message's ID.
+        </ResponseField>
+        <ResponseField name="from" type="string" post={["customer | agent | autopilot"]}>
+          Who wrote it. `agent` is anyone on your team.
+        </ResponseField>
+        <ResponseField name="body" type="string">
+          The text of the message.
+        </ResponseField>
+        <ResponseField name="created_at" type="string" post={["ISO 8601"]}>
+          When it was written.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="conversation.handed_off" type="event" post={["Handed off by AutoPilot"]}>
+  AutoPilot passed the conversation [to your team](/autopilot/handoff).
+
+  <Expandable title="data">
+    <ResponseField name="handoff" type="object">
+      Why it was handed off.
+
+      <Expandable title="fields">
+        <ResponseField name="reason" type="string">
+          A fixed word for the reason. One of the [reasons](#handoff-reasons) below.
+        </ResponseField>
+        <ResponseField name="reason_text" type="string">
+          The reason in plain words, fit to show a person.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="conversation.resolved" type="event" post={["Resolved"]}>
+  A conversation was [resolved](/conversations/manage#resolve). `data` holds only `conversation` and `customer`.
+</ResponseField>
+
+<ResponseField name="lead.submitted" type="event" post={["Lead collected"]}>
+  A customer filled in a [Collect leads form](/tools/forms).
+
+  <Expandable title="data">
+    <ResponseField name="form" type="object">
+      The form that was filled in.
+
+      <Expandable title="fields">
+        <ResponseField name="id" type="string" post={["UUID"]}>
+          The form's ID.
+        </ResponseField>
+        <ResponseField name="name" type="string">
+          The form's name.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="answers" type="object">
+      What the customer typed, by each field's label, such as `{"Name": "Maya Chen", "Team size": 12}`. A Number field is a number, a Yes or no field is `true` or `false`, and the rest are text, with a Date field such as `2026-12-05`. A field left empty is left out.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="data.submitted" type="event" post={["Data collected"]}>
+  A customer filled in a Collect data form. `data` has the same `form` and `answers` as `lead.submitted`.
+</ResponseField>
+
+<ResponseField name="action.ran" type="event" post={["Action ran"]}>
+  One of your [actions](/tools/actions) or a [Stripe action](/tools/stripe) succeeded. A declined or failed run sends nothing.
+
+  <Expandable title="data">
+    <ResponseField name="action" type="object">
+      What ran.
+
+      <Expandable title="fields">
+        <ResponseField name="integration" type="string" post={["Your own | Stripe"]}>
+          Where the action belongs.
+        </ResponseField>
+        <ResponseField name="title" type="string">
+          For your own action, its name. For Stripe, what was done, such as "Refunded $20.00".
+        </ResponseField>
+        <ResponseField name="by" type="string">
+          The name of the teammate who ran or approved it, or `AutoPilot`.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="booking.created" type="event" post={["Meeting booked"]}>
+  A customer booked a [meeting](/tools/calendars), by picking a time in the chat, or on the calendar's own page from a link sent in the conversation.
+
+  <Expandable title="data">
+    <ResponseField name="booking" type="object">
+      The meeting.
+
+      <Expandable title="fields">
+        <ResponseField name="id" type="string" post={["UUID"]}>
+          DeskHoot's ID for the booking. It stays the same when the meeting is moved or cancelled.
+        </ResponseField>
+        <ResponseField name="calendar" type="string" post={["Cal.com | Calendly"]}>
+          The calendar it was booked on.
+        </ResponseField>
+        <ResponseField name="event" type="string">
+          The name of the meeting type.
+        </ResponseField>
+        <ResponseField name="start" type="string" post={["ISO 8601"]}>
+          When the meeting starts.
+        </ResponseField>
+        <ResponseField name="end" type="string | null" post={["ISO 8601"]}>
+          When the meeting ends.
+        </ResponseField>
+        <ResponseField name="name" type="string | null">
+          The name the meeting was booked under.
+        </ResponseField>
+        <ResponseField name="email" type="string | null">
+          The email address the meeting was booked under.
+        </ResponseField>
+        <ResponseField name="status" type="string" post={["booked | cancelled"]}>
+          Whether the meeting still stands.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="booking.moved" type="event" post={["Meeting moved"]}>
+  A meeting was moved to another time on the calendar. `data.booking` has the same fields, with the new `start` and `end`.
+</ResponseField>
+
+<ResponseField name="booking.cancelled" type="event" post={["Meeting cancelled"]}>
+  A meeting was cancelled, on the calendar or by a teammate in the conversation. `data.booking` has the same fields, with `status` set to `cancelled`.
+</ResponseField>
+
+<ResponseField name="webhook.test" type="event" post={["Test event"]}>
+  Sent when an admin selects **Send test event**, whichever events the webhook has. A paused webhook cannot be tested. It has no conversation or customer: `data` is `{"message": "This is a test from DeskHoot."}`.
+</ResponseField>
+
+<Info>
+  A conversation [marked as spam](/conversations/manage#spam-and-block) sends no `conversation.created`, `message.created`, `conversation.handed_off` or `conversation.resolved`.
+</Info>
+
+### Handoff reasons
+
+| `reason` | `reason_text` |
+| --- | --- |
+| `not_in_knowledge` | It could not find the answer |
+| `customer_asked` | The customer asked for a person |
+| `attachment` | The customer sent a file |
+| `reply_limit` | It reached its answers for one conversation |
+| `plan_limit` | This month's AI answers are used up |
+| `turned_off` | AutoPilot was switched off for this channel |
+| `ai_unavailable` | The AI was unavailable |
+| `declined` | It could not help with this request |
+| `no_answer` | It had no answer |
+
+## Your answer
+
+| Your server | DeskHoot |
+| --- | --- |
+| Answers `200` to `299` within 10 seconds | Counts the event as received. The body of your answer is not read. |
+| Answers anything else, a redirect included | Counts the try as failed: "It answered 500." |
+| Takes longer than 10 seconds | Counts the try as failed: "It took longer than 10 seconds." |
+| Cannot be reached | Counts the try as failed: "We couldn't reach this address." |
+
+<Tip>
+  Answer first and do the work afterwards. An answer that comes after 10 seconds counts as a failure, even when your server did the work.
+</Tip>
+
+## Retries
+
+A failed event is sent up to 6 times in all. The last try comes a little over five minutes after the first.
+
+| Try | Sent |
+| --- | --- |
+| 1 | Straight away |
+| 2 | About 10 seconds after try 1 failed |
+| 3 | About 20 seconds after try 2 failed |
+| 4 | About 40 seconds after try 3 failed |
+| 5 | About 80 seconds after try 4 failed |
+| 6 | About 160 seconds after try 5 failed |
+
+Each wait can be up to 5 seconds longer.
+
+- A retry has the same body, so the same `id` and `created_at`. Its `t` and signature are new.
+- A retry goes to the webhook's address and is signed with its secret as they are at that moment.
+- Events can arrive out of order: a retry arrives after events that happened later.
+
+### What stops the retries
+
+| | What happens |
+| --- | --- |
+| Your server answers `200` to `299` | The event is received. |
+| The sixth try fails | The event is given up. It is not sent again. |
+| An admin selects **Pause** | Retries still waiting are dropped. They are not sent after **Resume**. |
+| An admin deletes the webhook | Retries still waiting are dropped. |
+
+Taking an event off a webhook does not stop a retry that is already waiting.
+
+## When a webhook shows an error
+
+After any failed try, the webhook shows "Failing since" with the time of the first failure. It goes away when the next delivery succeeds.
+
+<Info>
+  DeskHoot never pauses a failing webhook for you. New events keep being sent, each with its own six tries.
+</Info>
+
+## Duplicates
+
+The same event can reach you more than once, for example when your server did the work but answered too late. Keep the `id` of each event you handled, and skip one you have seen.
+
+<Note>
+  `id` names one delivery to one webhook. Two webhooks that get the same event see different `id`s, and so do the `conversation.created` and `message.created` sent for a customer's first message.
+</Note>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Check the signature" icon="shield-check" href="/api-reference/signatures">Make sure a request came from DeskHoot.</Card>
+  <Card title="Webhooks" icon="settings" href="/tools/webhooks">Add, test and pause a webhook in the dashboard.</Card>
+  <Card title="Actions and your own API" icon="send" href="/api-reference/requests">The other requests DeskHoot sends your server.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+</CardGroup>

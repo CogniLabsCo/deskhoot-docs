@@ -1,6 +1,165 @@
 ---
 title: "Errors"
+description: "What each chat error means and what to do"
 icon: "alert-triangle"
 ---
 
-<Note>This guide is being written.</Note>
+A call that fails rejects its promise with an `Error` that carries a `code`.
+
+```js
+try {
+  await DeskHoot.setUser({ user, hash });
+} catch (error) {
+  error.code;    // "invalid_user_hash"
+  error.message; // "The hash doesn't match this user string under any active signing key."
+}
+```
+
+<ResponseField name="error.code" type="string" post={["len ≤ 80"]}>
+  A fixed word for the problem. Decide what to do from this, not from the message. A few rejections [have no code](#rejections-without-a-code).
+</ResponseField>
+
+<ResponseField name="error.message" type="string" post={["len ≤ 300"]}>
+  The problem in plain words.
+</ResponseField>
+
+## Where errors arrive
+
+<ResponseField name="A rejected promise" type="Error" post={["ready()", "setTheme()", "setUser()", "reset()", "getContext()", "setMetadata()"]}>
+  The call that failed rejects. A call you [queued before the script loaded](/sdk/install#call-deskhoot-before-it-loads) has no promise to reject, so its error is dropped.
+</ResponseField>
+
+<ResponseField name="error" type="event · { code: string }">
+  Fires when a call fails inside the chat, and when the chat cannot load or start. It carries the same `code` as the rejected promise.
+</ResponseField>
+
+<ResponseField name="identity-error" type="event · { code: string }">
+  Fires as well when the chat refuses `setUser()`.
+</ResponseField>
+
+<ResponseField name="The browser console" type="warning" post={["only with DeskHootSettings"]}>
+  When the page signs the customer in through `window.DeskHootSettings`, a refusal is written as "DeskHoot could not verify this customer:" and the code, or the message when there is no code. `hosted_chat_required` is not written.
+</ResponseField>
+
+```js
+DeskHoot.on("error", ({ code }) => {
+  if (code === "widget_unavailable") showContactLink();
+});
+```
+
+<Info>
+  `invalid_request`, `request_timeout`, `widget_destroyed` and `invalid_identity` are raised by the script in your page, not by the chat. They reject the promise and fire no event.
+</Info>
+
+## Codes
+
+### The chat cannot load
+
+These arrive on the `error` event only.
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `widget_unavailable` | The chat did not load within 20 seconds, or its frame failed to load. Most often this website is not in **Allow your websites**, or the project has no active plan. | Add the website on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install). If your site sends a Content Security Policy, [allow DeskHoot in it](/sdk/install#content-security-policy). |
+| `unavailable` | The chat loaded but could not start, and DeskHoot gave no code. The visitor sees "Chat is unavailable." with **Try again**. | Usually the visitor's connection. Nothing to change in your code. |
+| `rate_limited` | One visitor's address started the chat more than 60 times in a minute. | Check that your page does not add the script in a loop. |
+
+### Any call
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `invalid_request` | The arguments are longer than 65,536 characters as JSON, or cannot be turned into JSON. | Send less, and only plain JSON values. |
+| `request_timeout` | The chat did not answer within 15 seconds. | Try again. |
+| `context_changed` | `setUser()` or `reset()` ran while the call was waiting, so it would have reached a different customer. From `setMetadata()`, also when the `context_id` you passed is no longer the current one. | Call `getContext()` again, then repeat the call. |
+| `widget_destroyed` | The call was made after `destroy()`. | Stop calling a chat you have destroyed. |
+| `rate_limited` | Too many calls in a minute: 15 for `setUser()` and 80 for `getContext()` in one chat session, 10 for `setMetadata()` for one customer across their tabs. Each `setMetadata()` also counts as one `getContext()`. | Wait a minute. Call these when something changes, not on a timer. |
+| `widget_error` | The call failed without a code of its own, for example because the connection dropped. | Try again. |
+
+### Signing a customer in
+
+From `setUser()`. See [Verify users](/sdk/identify).
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `invalid_identity` | `user` is not a string of 2 to 16,384 characters, or `hash` is not 64 hex characters. | Pass the string your server signed and its hash. |
+| `invalid_user_hash` | The hash does not match `user` under any active signing key. | Send the exact string you signed, and sign with a key that has not been revoked. |
+| `invalid_user` | `user` is not a JSON object. | Sign `JSON.stringify()` of an object. |
+| `invalid_user_id` | `id` is missing, empty or longer than 256 characters. | Send the customer's ID as `id`. |
+| `customer_blocked` | The customer is blocked in your project, or was [deleted](/api-reference/delete-customer). | Nothing to change in your code. |
+| `invalid_identity_proof` | On `identity-error` only: the sign-in failed without a code of its own. | Try again. |
+
+### Context and details
+
+From `getContext()` and `setMetadata()`.
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `identity_required` | The chat is waiting for a signed-in customer: the visitor was verified on an earlier page, and this page has not signed them in yet. | Call `setUser()` first, or `reset()` to carry on as a guest. |
+| `invalid_metadata` | The argument has the wrong shape. It takes `customer`, `session` or both, each an object, plus `session_id` and `context_id`. | Fix the argument. |
+| `validation_error` | A patch passes a [limit](/sdk/methods#customers), uses a reserved name, or has an unknown field. | Fix the patch. |
+| `metadata_limit` | The patch fits, but the saved details would pass a limit with it. | Remove some details first. |
+| `metadata_version_conflict` | The `expected_version` you passed is not the current one. | Leave it out, or read the versions again with `getContext()`. |
+| `session_changed` | The `session_id` you passed is from an earlier conversation, and the customer has another one open. | Call `getContext()` again. |
+| `session_closed` | The conversation that `session_id` names was resolved. | Call `getContext()` again. With no conversation open, details are held for the next one started on this page. |
+
+### The browser blocks the chat
+
+Some browsers block storage inside embedded chats. The chat then shows **Open chat** and carries on in a separate window. Until that window is open, `getContext()`, `setUser()` and `setMetadata()` cannot run.
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `hosted_chat_required` | The separate window is not open. | Wait for the [`identityRequired`](/sdk/events#events) event. A customer you signed in with `setUser()` is sent again by itself. |
+| `hosted_chat_closed` | The visitor closed or reloaded the window while a call was waiting. | Repeat the call once the window is open again. |
+| `hosted_chat_timeout` | The window did not answer within 12 seconds. | Try again. |
+| `hosted_chat_unavailable` | On the `error` event only: the window opened but the chat in it could not start. | The visitor opens it again. |
+
+### The chat session
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `widget_session_expired` | The visitor's chat session has ended. It lasts 30 days, and ends early when the customer is deleted or the signing key that signed them in is revoked. | Reload the page. |
+| `customer_expired` | The customer was deleted, or merged into another customer. | Call `reset()`, or reload the page. |
+| `customer_blocked` | The customer is blocked in your project. | Nothing to change in your code. |
+| `domain_not_allowed` | This website is no longer in **Allow your websites**. | Add it back on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install). |
+| `billing_required` | The project has no active plan, so the chat is off. | The project owner chooses a plan in [**Billing**](https://app.deskhoot.com/app/billing). |
+| `widget_cookie_unavailable` | The browser did not send the chat's cookie. | Reload the page. The chat then moves to a separate window. |
+| `widget_not_found` | The project no longer exists. | Remove the install code. |
+| `widget_csrf_rejected`, `widget_instance_required`, `widget_instance_conflict`, `widget_origin_rejected` | One of the chat's own safety checks failed. | Reload the page. |
+
+### DeskHoot is having trouble
+
+| `code` | When | What to do |
+| --- | --- | --- |
+| `security_unavailable`, `database_unavailable` | DeskHoot cannot answer right now. | Try again shortly. |
+| `internal_error` | Something failed on DeskHoot's side. | Try again. |
+| `timeout` | On the `error` event only: DeskHoot took more than 20 seconds to answer the chat. The promise has already rejected with `request_timeout`. | Try again. |
+
+## Rejections without a code
+
+These reject with a plain `Error`, so `error.code` is `undefined`.
+
+| Call | `error.message` | When |
+| --- | --- | --- |
+| `ready()`, and any call waiting for the chat to load | "Support could not connect." | The chat did not load within 20 seconds. The `error` event carries `widget_unavailable`. |
+| `ready()`, and any call waiting for the chat to load | "Support could not load." | The chat's frame failed to load. The `error` event carries `widget_unavailable`. |
+| `ready()`, and any call still waiting | "Widget was destroyed." | `destroy()` ran first. |
+| `setTheme()` | "Theme must be light, dark or system." | The theme is not one of the three. |
+
+## Mistakes in the install code
+
+These happen as the script loads, before there is a promise or an event. Look in the browser console.
+
+| What you see | Why |
+| --- | --- |
+| No chat button and no error | `data-project` is missing, or is not 8 to 128 letters, digits, `_` or `-`. The same happens when the script tag has `type="module"`. |
+| "DeskHoot client names must contain 1–64 letters, digits, underscores or hyphens." | `data-client` has another character, or does not start with a letter. |
+| "DeskHoot inbox IDs must contain lowercase letters, digits or hyphens." | `data-inbox` is not an Install ID. Copy it from the widget's [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install) page. |
+| "A DeskHoot client name cannot be reused for another project, inbox or origin." | Two script tags on the page share a `data-client` name but load different widgets. Give each [its own name](/sdk/install#a-second-widget). |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Events" icon="activity" href="/sdk/events">Listen for `error` and `identity-error`.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Sign customers in, and what can refuse them.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/install/troubleshooting">When the chat does not show or open.</Card>
+</CardGroup>

@@ -69,6 +69,7 @@
             "group": "Widgets",
             "pages": [
               "widgets/customize",
+              "widgets/chat",
               "widgets/routing",
               "widgets/notification",
               "widgets/websites",
@@ -106,6 +107,7 @@
           {
             "group": "Conversations",
             "pages": [
+              "conversations/lifecycle",
               "conversations/inbox",
               "conversations/reply",
               "conversations/manage",
@@ -138,7 +140,8 @@
               "autopilot/procedures",
               "autopilot/tools",
               "autopilot/guardrails",
-              "autopilot/handoff"
+              "autopilot/handoff",
+              "autopilot/troubleshooting"
             ]
           },
           {
@@ -210,7 +213,16 @@
             "pages": [
               "api-reference/overview",
               "api-reference/agents",
+              "api-reference/pagination",
               "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Requests to your server",
+            "pages": [
+              "api-reference/signatures",
+              "api-reference/webhook-events",
+              "api-reference/requests"
             ]
           },
           {

@@ -1,6 +1,237 @@
 ---
 title: "Update details"
+description: "Change a customer's extra details, or one conversation's, with a version check"
 icon: "edit"
 ---
 
-<Note>This guide is being written.</Note>
+Sets and removes extra details from your server: about a customer, or about the conversation they have open now. Your team sees them under **From your website** [beside the conversation](/conversations/reply#the-customer-beside-the-conversation). Each change names the version it expects, so two writers never overwrite each other.
+
+<CodeGroup>
+
+```bash cURL
+curl -X PATCH https://app.deskhoot.com/integrations/v1/customers/42/metadata \
+  -H "Authorization: Bearer dhk_your_key" \
+  -H "X-DeskHoot-Project: prj_your_project_id" \
+  -H "Content-Type: application/json" \
+  -d '{"customer": {"set": {"seats": 12, "features": ["sso", "audit"]}, "remove": ["trial_ends"], "expected_version": 0}}'
+```
+
+```js Node.js
+const id = "42";
+
+const response = await fetch(
+  `https://app.deskhoot.com/integrations/v1/customers/${encodeURIComponent(id)}/metadata`,
+  {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${process.env.DESKHOOT_API_KEY}`,
+      "X-DeskHoot-Project": process.env.DESKHOOT_PROJECT_ID,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      customer: {
+        set: { seats: 12, features: ["sso", "audit"] },
+        remove: ["trial_ends"],
+        expected_version: 0,
+      },
+    }),
+  },
+);
+const { customer } = await response.json();
+const nextVersion = customer.version;
+```
+
+```python Python
+import os
+from urllib.parse import quote
+
+import requests
+
+customer_id = "42"
+
+response = requests.patch(
+    f"https://app.deskhoot.com/integrations/v1/customers/{quote(customer_id, safe='')}/metadata",
+    headers={
+        "Authorization": f"Bearer {os.environ['DESKHOOT_API_KEY']}",
+        "X-DeskHoot-Project": os.environ["DESKHOOT_PROJECT_ID"],
+    },
+    json={
+        "customer": {
+            "set": {"seats": 12, "features": ["sso", "audit"]},
+            "remove": ["trial_ends"],
+            "expected_version": 0,
+        },
+    },
+)
+next_version = response.json()["customer"]["version"]
+```
+
+</CodeGroup>
+
+<Note>
+  This endpoint is older than the rest of the API. It lives under `/integrations/v1`, needs the `X-DeskHoot-Project` header, and takes a key [made in the dashboard](/account/data#api-keys). The rest of the API is under `/v1`: see [Overview and keys](/api-reference/overview).
+</Note>
+
+## Which call to use
+
+| | [Create or update a customer](/api-reference/save-customer) | Update details |
+| --- | --- | --- |
+| **Creates the customer** | Yes | No. The customer must exist already. |
+| **Name, email, plan, company** | Yes | No |
+| **Extra details about the customer** | Up to 50 fields, each value up to 1,024 bytes | Up to 100 keys and 16 KB in all, with longer values |
+| **Details of one conversation** | No | Yes |
+| **Removes a detail** | Send `null` | List its name in `remove` |
+| **Version check** | No | Yes |
+
+## Address
+
+`PATCH https://app.deskhoot.com/integrations/v1/customers/{external_id}/metadata`
+
+<ParamField path="external_id" type="string" required>
+  Your own ID for the customer: the `id` you signed when you [verified them](/sdk/identify), or the ID you [created them](/api-reference/save-customer) with.
+</ParamField>
+
+## Headers
+
+<ParamField header="Authorization" type="string" required post={["Bearer dhk_…"]}>
+  An API key made in [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data). It needs `customer_metadata:write` to send `customer` and `session_metadata:write` to send `session`. Every key made there has both.
+</ParamField>
+
+<ParamField header="X-DeskHoot-Project" type="string" required post={["prefix: prj_"]}>
+  Your **Public project ID**, from [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). The key must belong to this project.
+</ParamField>
+
+## Body
+
+Send `customer`, `session` or both. Any other field is refused. When you send both and one fails, neither is saved. A call with neither answers `200` with an empty object and saves nothing, and a `session_id` sent without `session` is ignored.
+
+Unlike [Create or update a customer](/api-reference/save-customer), names here are not limited to letters, numbers and `_`, and names that look like a credential are not filtered out. Do not send secrets.
+
+<ParamField body="customer" type="patch" post={["scope: customer_metadata:write"]}>
+  Changes to the details kept with the customer. They stay with the customer across conversations, and show marked **Verified**.
+</ParamField>
+
+<ParamField body="session" type="patch" post={["scope: session_metadata:write", "needs session_id"]}>
+  Changes to the details of one open conversation. They show under **This visit** while that conversation is open.
+</ParamField>
+
+<ParamField body="session_id" type="string" post={["UUID", "required with session"]}>
+  The conversation the `session` changes are for. Your website reads it from [`DeskHoot.getContext()`](/sdk/methods#customers) and passes it to your server. It must belong to this customer and still be open.
+</ParamField>
+
+### A patch
+
+`customer` and `session` each take these fields.
+
+<ParamField body="set" type="object" default="{}" post={["keys ≤ 100", "key: 1 ≤ len ≤ 64", "depth ≤ 5", "string: len ≤ 4096", "array: len ≤ 100", "size ≤ 16384 bytes"]}>
+  The details to save, by name. Each one replaces the saved value of the same name. A `null` is saved as a value, it does not remove the detail.
+</ParamField>
+
+<ParamField body="remove" type="string[]" default="[]" post={["len ≤ 100", "item: 1 ≤ len ≤ 64"]}>
+  The names of the details to delete. A name cannot be in both `set` and `remove`.
+</ParamField>
+
+<ParamField body="expected_version" type="integer" default="0" post={["value ≥ 0"]}>
+  The version you last saw for these details. See [Versions](#versions).
+</ParamField>
+
+<Info>
+  The limits on `set` count everything kept for that customer, or that conversation, after the change, not only what one call sends. Keys inside nested objects count towards the 100. Numbers must be finite.
+
+  These names are reserved and are refused at any depth: `__proto__`, `prototype`, `constructor`, `project_id`, `role`, `roles`, `assignee_id`, `customer_id`, `external_id`, `billing`, `subscription`, `status`, `email_verified`.
+</Info>
+
+## Versions
+
+The customer's details have a version, and so do each conversation's. A version starts at `0` and goes up by one with every change.
+
+<Warning>
+  These versions are your server's own. They are not the `customer_version` or `session_version` that `getContext()` returns in the browser, which count what the browser reported. [Create or update a customer](/api-reference/save-customer) also raises the customer's version when it saves one of your own fields, so `0` is right only while nothing has written that customer's details.
+</Warning>
+
+<Steps>
+  <Step title="Send the version you expect" icon="send">
+    Put it in `expected_version`. For details nobody has written yet, that is `0`.
+  </Step>
+  <Step title="Keep the new version" icon="device-floppy">
+    The answer carries the new `version`. Send it with your next change.
+  </Step>
+  <Step title="On a conflict, start again" icon="refresh">
+    If the details changed in between, the call answers `409` with `metadata_version_conflict` and nothing is saved. The message names the current version.
+  </Step>
+</Steps>
+
+<Warning>
+  Your calls are not the only thing that raises the customer's version. [Create or update a customer](/api-reference/save-customer) and a [signed user](/sdk/identify) raise it too, each time they change one of [your own fields](/sdk/identify#your-own-fields). If you use them together with this call, expect a conflict now and then.
+</Warning>
+
+## What you get back
+
+A `200` with one entry for each part you sent. Each holds all the details now saved, not only what you changed.
+
+```json
+{
+  "customer": {
+    "version": 1,
+    "data": { "seats": 12, "features": ["sso", "audit"] },
+    "provenance": {
+      "seats": { "source": "backend", "updated_at": "2026-12-05T09:30:00.123456+00:00" },
+      "features": { "source": "backend", "updated_at": "2026-12-05T09:30:00.123456+00:00" }
+    }
+  }
+}
+```
+
+<ResponseField name="customer" type="object" post={["only when you sent customer"]}>
+  The customer's details after the change.
+
+  <Expandable title="fields">
+    <ResponseField name="version" type="integer">
+      The new version. Send it as `expected_version` next time.
+    </ResponseField>
+    <ResponseField name="data" type="object">
+      Every detail now saved, by name.
+    </ResponseField>
+    <ResponseField name="provenance" type="object">
+      Where each detail came from, by name: `source` and `updated_at`. `source` is `backend` for this API and `signed` for a signed user.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="session" type="object" post={["only when you sent session"]}>
+  The conversation's details after the change, with the same three fields.
+</ResponseField>
+
+## Limit
+
+<ResponseField name="Limit" type="rate" post={["120 per minute", "per key"]}>
+  Past it, calls answer `429` with a `Retry-After` header in seconds.
+</ResponseField>
+
+## Errors
+
+A failed call answers with [one `error` object](/api-reference/errors), as the rest of the API does. These are the codes this endpoint gives.
+
+| Status | `code` | What to do |
+| --- | --- | --- |
+| `401` | `integration_key_required` | Send the key as `Authorization: Bearer <key>`. |
+| `401` | `integration_key_invalid` | The key or the project ID is wrong or missing, the key was revoked or has expired, or the two belong to different projects. Check both. |
+| `402` | `billing_required` | The project has no active plan. Its owner chooses one in [**Billing**](https://app.deskhoot.com/app/billing). |
+| `403` | `integration_scope_missing` | The key lacks the scope the message names. Create a new key in the dashboard. |
+| `404` | `customer_not_found` | No customer has this ID, or they were deleted. [Create them](/api-reference/save-customer) first. |
+| `404` | `session_not_found` | `session_id` is missing, belongs to another customer, or its conversation was resolved. Read it again with `DeskHoot.getContext()`. |
+| `409` | `metadata_version_conflict` | `expected_version` is not the current version. The message names the current one. Send your change again with it. |
+| `422` | `validation_error` | The body has an unknown field, a reserved or invalid name, or a patch past a limit. `field_errors` says which part. |
+| `422` | `metadata_limit` | The patch fits, but the saved details would pass a limit with it. Remove some details first. |
+| `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
+| `500` | `internal_error` | Try again. If it keeps failing, send DeskHoot the `request_id`. |
+| `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Create or update a customer" icon="user-edit" href="/api-reference/save-customer">Send a customer's details from your server.</Card>
+  <Card title="Delete a customer" icon="user-minus" href="/api-reference/delete-customer">Remove a customer and their conversations.</Card>
+  <Card title="Methods" icon="function" href="/sdk/methods">Read the open conversation's `session_id` in the browser.</Card>
+  <Card title="Verified customers" icon="id" href="/customers/verified">Which details your team can trust.</Card>
+</CardGroup>

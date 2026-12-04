@@ -21,7 +21,7 @@ AutoPilot answers only from your data sources. Open [**AutoPilot › Data source
     Anything you write or paste in.
   </Card>
   <Card title="Q&A" icon="messages" href="#add-questions-and-answers">
-    Questions with the exact answer to give.
+    Questions customers ask, with your answers.
   </Card>
 </Columns>
 
@@ -33,13 +33,14 @@ Give your website's address, or a sitemap's, then pick the pages AutoPilot shoul
 | --- | --- |
 | **From an address** | Pages on the same site, at or below that address, taken from the site's sitemap or by following links. Up to 500 are listed. |
 | **From a sitemap** | Every page it lists, up to 500. |
+| **Reads as** | `DeskHootBot`. It follows your site's robots.txt, and leaves out the pages that file disallows. |
 | **Skipped** | Pages with almost no text, pages that need scripts to show their text, pages that are not web pages, pages larger than 2 MB, pages the site blocks, and pages that cannot be opened or repeat another page. The source shows how many were skipped. |
 
 If no pages are found, or the site may have more than are shown, try **Add a sitemap instead** with your sitemap's address, often `/sitemap.xml`. A site that does not allow automated reading cannot be added. Paste its text with [Add text](#add-text) instead.
 
-<Warning>
-  A website is not read again by itself. **Read again** re-reads the pages you picked, so use it when those pages change. AutoPilot keeps using the old version until the new one is ready. To add new pages, add the website again and pick them.
-</Warning>
+<Note>
+  A website is read once, when you add it. DeskHoot never reads it again by itself, and there is no schedule. When your pages change, select **Read again**. It re-reads the pages you picked, and AutoPilot keeps using the old version until the new one is ready. To add new pages, add the website again and pick them.
+</Note>
 
 ## Add files
 
@@ -60,7 +61,7 @@ Write or paste anything AutoPilot should know that your website and files do not
 
 ## Add questions and answers
 
-Each question and answer pair becomes its own source. Rows missing a question or an answer are not added, and stay in the sheet to fix.
+Each question and answer pair becomes its own source. AutoPilot reads it like any other source and writes its own reply from it, so a customer may not get your answer word for word. Rows missing a question or an answer are not added, and stay in the sheet to fix.
 
 - **Paste:** copy two columns from a spreadsheet and paste them in.
 - **Import CSV:** a file of up to 5 MB, with questions in the first column and answers in the second. A heading row is skipped.

@@ -26,8 +26,36 @@ curl https://app.deskhoot.com/v1/project \
 </ResponseField>
 
 <ResponseField name="Limit" type="rate" post={["600 per minute", "per key"]}>
-  Past it, calls answer `429` with a `Retry-After` header in seconds.
+  Past it, calls answer `429` with a `Retry-After` header: the seconds until your count starts over.
 </ResponseField>
+
+<ResponseField name="Lists" type="paging" post={["limit", "cursor"]}>
+  Every list pages the same way. See [Paging](/api-reference/pagination).
+</ResponseField>
+
+## Headers on answers
+
+`X-Request-ID` is on every answer. The three `X-RateLimit` headers are on every answer to a call made with a valid key.
+
+<ResponseField name="X-Request-ID" type="string" post={["UUID"]}>
+  Names this call. It is also in every error. Send it when you ask DeskHoot for help.
+</ResponseField>
+
+<ResponseField name="X-RateLimit-Limit" type="integer">
+  How many calls your key may make in a minute.
+</ResponseField>
+
+<ResponseField name="X-RateLimit-Remaining" type="integer">
+  How many are left in this minute.
+</ResponseField>
+
+<ResponseField name="X-RateLimit-Reset" type="integer" post={["seconds"]}>
+  How long until the count starts over.
+</ResponseField>
+
+<Info>
+  Asking for access has its own limits, counted without a key: 20 requests an hour from one network for [`/v1/agent/authorize`](/api-reference/agents/ask-a-person-for-access), and 60 calls a minute for one request on [`/v1/agent/token`](/api-reference/agents/collect-the-key).
+</Info>
 
 ## Get a key
 
@@ -36,7 +64,7 @@ curl https://app.deskhoot.com/v1/project \
     The agent shows a link, a person approves it, and the agent gets a key that can set the project up.
   </Card>
   <Card title="Make one in the dashboard" icon="key" href="/account/data#api-keys">
-    For your own server. These keys send customer details and can delete customers.
+    For your own server. These keys send customer details and can delete customers. See [Create or update a customer](/api-reference/save-customer).
   </Card>
 </Columns>
 
@@ -66,6 +94,18 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 </Note>
 
 [`GET /v1/project`](/api-reference/project/get-the-project) tells you which scopes your key has.
+
+Three finer scopes sit beside the areas. `customers:write` does not include them.
+
+| Scope | Covers |
+| --- | --- |
+| `customers:delete` | [Deleting a customer](/api-reference/delete-customer) |
+| `customer_metadata:write` | [Details about a customer](/api-reference/update-details) |
+| `session_metadata:write` | [Details about one conversation](/api-reference/update-details) |
+
+<Note>
+  The three customer endpoints are older than the rest of the API. They live under `/integrations/v1`, need an `X-DeskHoot-Project` header beside the key, and have their own limits and error codes, listed on their pages.
+</Note>
 
 ## What the API never does
 

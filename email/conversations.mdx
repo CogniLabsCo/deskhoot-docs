@@ -71,7 +71,12 @@ People in Cc are not added to the conversation. Your replies go to the customer 
 | **Signed with** | The name of whoever replied, then your project's name. |
 | **Sent** | One minute after you reply. Replies close together go in one email, up to 20. |
 
-About a minute after you reply, your reply shows <Badge color="blue">Emailing…</Badge> then <Badge color="green">Emailed</Badge> or <Badge color="red">Email failed</Badge>. Point at **Email failed** to see why. Replies from AutoPilot are emailed too, but show no mark.
+About a minute after you reply, your reply shows <Badge color="blue">Emailing…</Badge> then <Badge color="green">Emailed</Badge>. Replies from AutoPilot are emailed too, but show no mark.
+
+| Mark | Meaning | What to do |
+| --- | --- | --- |
+| <Badge color="red">Email failed</Badge> | DeskHoot could not send the email. | Point at the mark to see why. |
+| <Badge color="red">Email bounced</Badge> | The email was sent, but the customer's address did not accept it, so they did not get your reply. It takes the place of **Emailed** once their mail service reports it. | Check the address with the customer. DeskHoot does not send that email again. |
 
 <Warning>
   A file you attach to a reply is not sent with the email. The email only names the file, and the customer cannot open it from there. Share files another way, such as a link.
@@ -104,6 +109,7 @@ DeskHoot leaves these out of your inbox. Each one is listed in **Recent emails**
 
 | Reason shown | What it was |
 | --- | --- |
+| **Not from this conversation's customer** | A reply to one of your [chat reply emails](/widgets/notification#when-the-customer-replies-by-email), sent from an address that is not the customer's own. |
 | **Automatic reply** | An out-of-office message, a newsletter or other automatic email. |
 | **Bounce** | A delivery failure notice. |
 | **Your own email coming back** | One of your own reply emails, sent back to you. |
@@ -115,7 +121,7 @@ DeskHoot leaves these out of your inbox. Each one is listed in **Recent emails**
 
 ## Recent emails
 
-Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select **Recent emails** for the last 100 emails in and out of your project, each with what happened to it: added, left out with the reason above, **Sent**, **Sending…** or **Failed** with the reason. Chat reply emails are in the same list. Emails that came in are listed for 30 days. Only admins can open it.
+Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select **Recent emails** for the last 100 emails in and out of your project, each with what happened to it: added, left out with the reason above, **Sent**, **Sending…** or **Failed** with the reason. An email the customer's address did not accept reads **Bounced · the address did not accept it** in place of **Sent**. Chat reply emails are in the same list. Emails that came in are listed for 30 days. Only admins can open it.
 
 ## Related
 

@@ -12,10 +12,6 @@ A webhook tells your own system when something happens in DeskHoot, such as a ne
 
 To add one, open [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) and select **New webhook**. The address has to start with `https://`, and DeskHoot does not follow redirects.
 
-<Warning>
-  Every event is selected to begin with, but the three meeting events cannot be saved yet. Unselect **Meeting booked**, **Meeting moved** and **Meeting cancelled** before you create or save a webhook. Otherwise you see "Check the highlighted fields."
-</Warning>
-
 <Info>
   Only admins can make or change webhooks. A project can have up to 10.
 </Info>
@@ -26,20 +22,24 @@ To add one, open [**Settings › Webhooks**](https://app.deskhoot.com/app/settin
 | --- | --- |
 | **New conversation** | A customer sends their first message. |
 | **New message** | A customer, a teammate or AutoPilot sends a message the customer can see. Private notes are never sent. |
+| **Handed off by AutoPilot** | AutoPilot passes a conversation [to your team](/autopilot/handoff). The message says why. |
 | **Resolved** | A conversation is [resolved](/conversations/manage#resolve). |
 | **Lead collected** | A customer fills in your [Collect leads form](/tools/forms). |
 | **Data collected** | A customer fills in a Collect data form. |
 | **Action ran** | One of your [actions](/tools/actions) or a [Stripe action](/tools/stripe) succeeds, whether a teammate or AutoPilot ran it. A declined or failed run sends nothing. |
+| **Meeting booked** | A customer books a [meeting](/tools/calendars) in the chat, or from a booking link sent in the conversation. |
+| **Meeting moved** | A booked meeting moves to another time. |
+| **Meeting cancelled** | A booked meeting is cancelled. |
 
-Conversations [marked as spam](/conversations/manage#spam-and-block) send no **New conversation**, **New message** or **Resolved** events.
+Conversations [marked as spam](/conversations/manage#spam-and-block) send no **New conversation**, **New message**, **Handed off by AutoPilot** or **Resolved** events.
 
 ## What is sent
 
-Each message carries the event, when it happened, the conversation with its inbox, status and a link, the customer with their name, email and your own ID for them, and the details of the event, such as a form's answers.
+Your developer finds every field in [Webhook events](/api-reference/webhook-events). Each message carries the event, when it happened, the conversation with its inbox, status and a link, the customer with their name, email and your own ID for them, and the details of the event, such as a form's answers.
 
 ## The signing secret
 
-DeskHoot signs every message, so your server can check that it really came from DeskHoot. The secret is shown once, when the webhook is made. Copy it for your developer.
+DeskHoot signs every message, so your server can check that it really came from DeskHoot. The secret is shown once, when the webhook is made. Copy it for your developer, who can follow [Check the signature](/api-reference/signatures).
 
 <Warning>
   **Replace** makes the old secret stop working straight away. Until your server uses the new one, it cannot check what DeskHoot sends.
@@ -56,7 +56,7 @@ DeskHoot signs every message, so your server can check that it really came from 
 ## Test and pause
 
 - **Send test event** sends a test message. It shows under **Recent deliveries** in a moment.
-- **Pause** stops sending, including retries already waiting. Events that happen while paused are not sent later, and a test event is not sent until you resume.
+- **Pause** stops sending, including retries already waiting. Events that happen while paused are not sent later. A paused webhook cannot be sent a test event: resume it first.
 - Changing a webhook's address or events keeps its secret.
 
 ## Related

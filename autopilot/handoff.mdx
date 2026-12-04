@@ -46,8 +46,22 @@ The conversation stays in the inbox it is already in. That inbox's [assignment](
 | Where | What shows |
 | --- | --- |
 | **[Conversations › AutoPilot](https://app.deskhoot.com/app/conversations?tab=autopilot)** | Every conversation AutoPilot is handling. |
-| **In the conversation** | **AutoPilot** in place of the status, and each AI answer with the sources it used. At handoff a line reads "AI assistant handed this to the team". It does not say why. |
+| **In the conversation** | **AutoPilot** in place of the status, and each AI answer with the sources it used. At handoff a line reads "AI assistant handed this to the team", followed by the reason. |
 | **After a handoff** | The conversation in [**Needs reply**](/conversations/inbox#conversations), and in **Unassigned** or with its new owner. |
+
+The reasons, as the inbox words them:
+
+| The line ends with | When |
+| --- | --- |
+| "it could not find the answer" | AutoPilot decided to hand off by itself: your data sources do not have the answer, your instructions or a procedure step told it to, or a tool failed or was more than it may do. |
+| "the customer asked for a person" | The customer asked for a person. |
+| "the customer sent a file" | The customer sent only files. |
+| "it reached its answers for one conversation" | It reached its limit for the conversation. |
+| "this month’s AI answers are used up" | Your project's monthly AI answers are used up. |
+| "AutoPilot was switched off for this channel" | It was switched off for the channel, and the customer wrote again. |
+| "the AI was unavailable" | The AI failed or took too long. |
+| "it could not help with this request" | The AI declined. |
+| "it had no answer" | The AI had nothing to say. |
 
 While AutoPilot answers, your team is not notified about the customer's messages, and no [reply reminder](/team/reminders) runs. The wait starts at the handoff.
 
