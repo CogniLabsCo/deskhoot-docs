@@ -232,7 +232,8 @@
               "POST /v1/agent/authorize",
               "POST /v1/agent/token",
               "GET /v1/project",
-              "GET /v1/setup"
+              "GET /v1/setup",
+              "POST /v1/autopilot/ask"
             ]
           },
           {

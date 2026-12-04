@@ -130,6 +130,43 @@
      }
     ]
    }
+  },
+  "/v1/autopilot/ask": {
+   "post": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Ask AutoPilot a question",
+    "description": "Get the answer a customer would get, without a customer: nothing is saved and nobody is\ntold. Use it to check the data sources and instructions you set up. It does not use tools or\nprocedures, and it works whether or not AutoPilot is switched on for a channel.",
+    "operationId": "ask_v1_autopilot_ask_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Ask"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "What AutoPilot would answer, and what it used.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Asked"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
   }
  },
  "components": {
@@ -173,6 +210,125 @@
      "url"
     ],
     "title": "Access"
+   },
+   "Ask": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Question",
+      "description": "The question, as a customer would write it."
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/Turn"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "History",
+      "description": "Earlier questions and answers of the same test, oldest first, for a follow-up."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "question"
+    ],
+    "title": "Ask",
+    "example": {
+     "history": [],
+     "question": "How long does shipping take?"
+    }
+   },
+   "Asked": {
+    "properties": {
+     "answer": {
+      "type": "string",
+      "title": "Answer",
+      "description": "What AutoPilot would write to the customer, as plain text."
+     },
+     "handoff": {
+      "type": "boolean",
+      "title": "Handoff",
+      "description": "True when AutoPilot would pass this customer to the team instead of answering."
+     },
+     "handoff_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handoff Reason",
+      "description": "Why, as a fixed word such as not_in_knowledge or customer_asked."
+     },
+     "handoff_reason_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handoff Reason Text",
+      "description": "Why, in words."
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/Source"
+      },
+      "type": "array",
+      "title": "Sources",
+      "description": "The data sources the answer used."
+     },
+     "suggested": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Suggested",
+      "description": "Replies AutoPilot would offer the customer to tap."
+     },
+     "test_answers": {
+      "$ref": "#/components/schemas/TestAnswers",
+      "description": "Where the month's count of test answers stands after this one."
+     }
+    },
+    "type": "object",
+    "required": [
+     "answer",
+     "handoff",
+     "handoff_reason",
+     "handoff_reason_text",
+     "sources",
+     "suggested",
+     "test_answers"
+    ],
+    "title": "Asked",
+    "example": {
+     "answer": "Orders ship within 2 working days and arrive in 3 to 5.",
+     "handoff": false,
+     "sources": [
+      {
+       "title": "Shipping",
+       "url": "https://www.acme.com/shipping"
+      }
+     ],
+     "suggested": [
+      "Do you ship abroad?",
+      "Can I change my address?"
+     ],
+     "test_answers": {
+      "included": 100,
+      "left": 87,
+      "resets_at": "2027-01-02T09:39:54Z",
+      "used": 13
+     }
+    }
    },
    "Authorize": {
     "properties": {
@@ -732,6 +888,40 @@
     ],
     "title": "SetupWidget"
    },
+   "Source": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "The page or source the answer used."
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url",
+      "description": "Its address, when it has one."
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "url"
+    ],
+    "title": "Source"
+   },
    "Step": {
     "properties": {
      "id": {
@@ -756,6 +946,77 @@
      "how"
     ],
     "title": "Step"
+   },
+   "TestAnswers": {
+    "properties": {
+     "used": {
+      "type": "integer",
+      "title": "Used",
+      "description": "Test answers given this month, on the Try it page and through this call."
+     },
+     "included": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Included",
+      "description": "How many the project may have in a month. Null: no limit."
+     },
+     "left": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left",
+      "description": "How many are left. Null: no limit."
+     },
+     "resets_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Resets At",
+      "description": "When the count starts over."
+     }
+    },
+    "type": "object",
+    "required": [
+     "used",
+     "included",
+     "left",
+     "resets_at"
+    ],
+    "title": "TestAnswers"
+   },
+   "Turn": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Question",
+      "description": "What the customer asked."
+     },
+     "answer": {
+      "type": "string",
+      "maxLength": 8000,
+      "title": "Answer",
+      "description": "What AutoPilot answered."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "question",
+     "answer"
+    ],
+    "title": "Turn"
    }
   },
   "securitySchemes": {

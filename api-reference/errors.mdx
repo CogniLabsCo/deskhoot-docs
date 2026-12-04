@@ -51,7 +51,11 @@ A failed call answers with an HTTP status and one `error` object.
 | `422` | `validation_error` | Fix the fields listed in `field_errors`. |
 | `422` | `invalid_cursor` | Start the list again from its first page. See [Paging](/api-reference/pagination). |
 | `422` | `invalid_website` | The website address you offered cannot be used. Send a public `https` address. |
+| `409` | `library_empty` | AutoPilot has no data source that is ready. Add one, wait, then ask again. |
+| `429` | `test_limit` | The month's test answers are used up. `Retry-After` and the message say when they start again. |
 | `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. `X-RateLimit-Reset` says the same on calls made with a key. |
+| `503` | `ai_unavailable` | The AI cannot answer right now. Try again shortly. |
+| `504` | `ai_timeout` | The AI took too long. Try again. |
 | `500` | `internal_error` | Try again. If it keeps failing, send DeskHoot the `request_id`. |
 | `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
 
