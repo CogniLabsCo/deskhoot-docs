@@ -174,48 +174,47 @@ img[src^="/images/icons/"]{box-sizing:border-box;padding-left:100%;-webkit-mask:
 .dark [data-component-part="card-icon"] img[src^="/images/icons/"]{background-color:rgb(var(--primary-light))!important}
 img[src$="/icons/smart-routing.svg"]{-webkit-mask-image:url("/images/icons/smart-routing.svg");mask-image:url("/images/icons/smart-routing.svg")}
 
-/* Ask a question. On wide screens the question is typed in a field in the top bar (deskhoot.js builds
-   it and sets html.dh-ask-on), the theme's own box at the foot of the page is put away, and its
-   Assistant panel opens as a dialog under the field instead of a column on the right. Without the
-   script, and on phones, the Assistant stays as the theme draws it, only with rounder corners. */
-:root{--dh-dim:#10182866;--dh-spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath stroke='none' d='M0 0h24v24H0z' fill='none' /%3E %3Cpath d='M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6' /%3E %3C/svg%3E");--dh-enter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath stroke='none' d='M0 0h24v24H0z' fill='none' /%3E %3Cpath d='M18 6v6a3 3 0 0 1 -3 3h-10l4 -4m0 8l-4 -4' /%3E %3C/svg%3E");--dh-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath stroke='none' d='M0 0h24v24H0z' fill='none' /%3E %3Cpath d='M12 5l0 14' /%3E %3Cpath d='M18 11l-6 -6' /%3E %3Cpath d='M6 11l6 -6' /%3E %3C/svg%3E")}
+/* Search and the Assistant. On wide screens the theme's own search button is drawn as a field in the
+   middle of the top bar. It opens the theme's "Search or ask a question" box, so it is there from the
+   first paint and needs no script. Asking is inside that box, so the theme's "Ask Assistant" link and
+   its box at the foot of the page are put away, and its Assistant panel opens as a dialog under the
+   field (deskhoot.js sets html.dh-ask-on for that). Where the site has no Assistant the field just
+   searches. On phones everything stays as the theme draws it, only with rounder corners. */
+:root{--dh-dim:#10182866;--dh-enter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath stroke='none' d='M0 0h24v24H0z' fill='none' /%3E %3Cpath d='M18 6v6a3 3 0 0 1 -3 3h-10l4 -4m0 8l-4 -4' /%3E %3C/svg%3E")}
 html.dark{--dh-dim:#000000a6}
+[data-component-part="search-modal"]{border-radius:16px!important}
+[data-component-part="search-input-container"]{border-radius:11px!important}
 .chat-assistant-floating-input>div>div:first-child,#chat-assistant-sheet div:has(>div>textarea){border-radius:14px!important}
 .chat-assistant-send-button,#chat-assistant-sheet [aria-label="Stop generating"]{border-radius:50%!important}
 /* The band the theme draws under its box at the foot of the page takes the page's colour. */
 .chat-assistant-floating-input::before{background:var(--dh-page)!important}
 .chat-assistant-floating-input>div>div:first-child{background:var(--dh-card)!important;border-color:var(--dh-line-strong)!important}
 #chat-content [class*="36rem"]{border-radius:14px!important}
-.dh-ask,.dh-ask-try,.dh-ask-dim{display:none}
-
-/* The field, and the questions to try that open under it. */
-.dh-ask-field{display:flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 12px;border:1px solid var(--dh-line);border-radius:10px;background:var(--dh-soft);cursor:text;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
-.dh-ask-field:hover{border-color:var(--dh-line-strong)}
-.dh-ask-mark{flex:none;width:17px;height:17px;background:var(--dh-blue);-webkit-mask:var(--dh-spark) center/contain no-repeat;mask:var(--dh-spark) center/contain no-repeat}
-#navbar .dh-ask-input{flex:1;min-width:0;height:100%;margin:0;padding:0!important;border:0!important;border-radius:0;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--dh-ink);font:500 14px/1.2 inherit}
-#navbar .dh-ask-input::placeholder{color:var(--dh-muted);opacity:1}
-.dh-ask-field kbd{flex:none;padding:4px 6px;border:1px solid var(--dh-line);border-radius:7px;background:var(--dh-card);color:var(--dh-muted);font:600 12px/1 inherit}
-.dh-ask-send{display:none;flex:none;width:24px;height:24px;border:0;border-radius:50%;background:#1749d3;cursor:pointer}
-.dh-ask-send::before{content:"";display:block;width:100%;height:100%;background:#fff;-webkit-mask:var(--dh-up) center/14px no-repeat;mask:var(--dh-up) center/14px no-repeat}
-.dh-ask-send:focus-visible{outline:2px solid var(--dh-blue);outline-offset:2px}
-.dh-ask[data-open] .dh-ask-field{border-color:var(--dh-blue);background:var(--dh-card);box-shadow:0 0 0 4px color-mix(in srgb,var(--dh-blue) 16%,transparent)}
-.dh-ask[data-open] kbd{display:none}
-.dh-ask[data-typed] .dh-ask-send{display:block}
-.dh-ask-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:100%;width:max-content;max-width:90vw;z-index:5;padding:6px;border:1px solid var(--dh-line);border-radius:12px;background:var(--dh-card);box-shadow:var(--dh-lift);animation:dh-dd-in .12s ease-out}
-.dh-ask[data-open]:not([data-typed]) .dh-ask-menu{display:block}
-:is(.dh-ask-menu,.dh-ask-try) small{display:block;padding:8px 10px 6px;color:var(--dh-muted);font:600 12px/1.3 inherit}
-.dh-ask-q{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--dh-ink);font:500 14px/1.3 inherit;text-align:left;cursor:pointer;transition:background-color .12s ease}
+.dh-ask-try,.dh-ask-dim{display:none}
+/* Questions to try, shown in the Assistant before its first question. */
+.dh-ask-try small{display:block;padding:8px 10px 6px;color:var(--dh-muted);font:600 12px/1.3 inherit}
+.dh-ask-q{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--dh-ink);font:500 15px/1.3 inherit;text-align:left;cursor:pointer;transition:background-color .12s ease}
 .dh-ask-q+.dh-ask-q{margin-top:2px}
 .dh-ask-q::after{content:"";flex:none;width:15px;height:15px;background:var(--dh-muted);opacity:0;-webkit-mask:var(--dh-enter) center/contain no-repeat;mask:var(--dh-enter) center/contain no-repeat}
-.dh-ask-q:is(:hover,:focus-visible,[aria-selected=true]){background:color-mix(in srgb,var(--dh-ink) 6%,transparent);outline:0}
-.dh-ask-q:is(:hover,:focus-visible,[aria-selected=true])::after{opacity:1}
+.dh-ask-q:is(:hover,:focus-visible){background:color-mix(in srgb,var(--dh-ink) 6%,transparent);outline:0}
+.dh-ask-q:is(:hover,:focus-visible)::after{opacity:1}
 
 @media (min-width:1025px){
-/* The field takes what the logo, the section links and the buttons on the right leave free. */
-html.dh-ask-on .dh-ask{display:block;position:relative;align-self:center;flex:0 1 clamp(220px,calc(100vw - 760px),440px);margin:0 20px;transition:flex-basis .2s ease}
-html.dh-ask-on .dh-ask[data-open]{flex-basis:clamp(220px,calc(100vw - 760px),560px)}
-html.dh-ask-on .dh-ask~div>#assistant-entry-mobile,html.dh-ask-on .dh-ask~div>#assistant-entry-mobile+div{display:none!important}
-html.dh-ask-on div:has(>.chat-assistant-floating-input){display:none!important}
+/* The field: the theme's search button, moved to the middle of the top bar. Its width is what the
+   logo, the section links and the buttons on the right leave free. */
+#navbar div:has(>#search-bar-entry-mobile){position:relative}
+#navbar #search-bar-entry-mobile{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);justify-content:flex-start!important;gap:10px;width:clamp(220px,calc(100vw - 760px),440px);height:34px;padding:0 6px 0 12px;border:1px solid var(--dh-line);border-radius:10px;background:var(--dh-soft);cursor:text;transition:border-color .14s ease}
+#navbar #search-bar-entry-mobile:hover{border-color:var(--dh-line-strong)}
+#navbar #search-bar-entry-mobile:focus-visible{outline:2px solid var(--dh-blue);outline-offset:2px}
+#navbar #search-bar-entry-mobile svg{order:1;flex:none;width:16px!important;height:16px!important;color:var(--dh-muted)!important}
+/* The button's hidden label becomes the words in the field. */
+#navbar #search-bar-entry-mobile span{position:static!important;order:2;flex:1;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;clip-path:none!important;font-size:0;text-align:left;white-space:nowrap}
+#navbar #search-bar-entry-mobile span::before{content:"Search";color:var(--dh-muted);font-size:14px;font-weight:500;line-height:1.2}
+html:has(#chat-assistant-sheet) #navbar #search-bar-entry-mobile span::before{content:"Search or ask a question"}
+#navbar #search-bar-entry-mobile::after{content:"\2318K";order:3;flex:none;padding:4px 6px;border:1px solid var(--dh-line);border-radius:7px;background:var(--dh-card);color:var(--dh-muted);font-size:12px;font-weight:600;line-height:1}
+html[data-dh-keys=pc] #navbar #search-bar-entry-mobile::after{content:"Ctrl K"}
+#navbar div:has(+#search-bar-entry-mobile),#navbar #assistant-entry-mobile,#navbar #assistant-entry-mobile+div{display:none!important}
+div:has(>.chat-assistant-floating-input){display:none!important}
 
 /* The Assistant as a dialog: under the field, as tall as its conversation, the page dimmed behind it. */
 html.dh-ask-on:has(#chat-assistant-sheet[aria-hidden=false]) .dh-ask-dim{display:block;position:fixed;inset:0;z-index:21;background:var(--dh-dim)}
@@ -245,7 +244,6 @@ html.dh-ask-on #chat-assistant-sheet textarea{max-height:152px;padding:12px 8px 
 html.dh-ask-on #chat-assistant-sheet textarea::placeholder{color:var(--dh-muted)!important;opacity:1}
 /* Before the first question: the questions to try, then the theme's note about AI answers. */
 html.dh-ask-on #chat-assistant-sheet:has(.chat-assistant-disclaimer-text) .dh-ask-try{display:block;order:1;padding:0 12px}
-html.dh-ask-on #chat-assistant-sheet .dh-ask-q{min-height:42px;font-size:15px}
 html.dh-ask-on #chat-assistant-sheet:has(.chat-assistant-disclaimer-text) #chat-content{order:2;flex:none}
 html.dh-ask-on #chat-assistant-sheet #chat-content div:has(>.chat-assistant-disclaimer-text){align-items:flex-start!important;margin-top:8px!important;padding-bottom:14px}
 html.dh-ask-on #chat-assistant-sheet .chat-assistant-disclaimer-text{margin:0!important;color:var(--dh-muted)!important;text-align:left!important}
@@ -254,4 +252,4 @@ html.dh-ask-on #chat-assistant-sheet .chat-assistant-disclaimer-text{margin:0!im
    room; keep that room empty, so nothing jumps behind the dialog. */
 @media (min-width:1280px){html.dh-ask-on:has(#chat-assistant-sheet[aria-hidden=false]) #content-area{margin-right:19rem!important}}
 @keyframes dh-ask-in{from{opacity:0;transform:translateX(-50%) translateY(-6px)}to{opacity:1;transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.dh-ask,.dh-ask-menu,html.dh-ask-on div:has(>#chat-assistant-sheet){transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){html.dh-ask-on div:has(>#chat-assistant-sheet){animation:none!important}}
