@@ -7,7 +7,12 @@
    2. The top bar always shows every section (Guides, Developers) as links, in place of the
       theme's dropdown.
 
-   3. A reader who is signed in to DeskHoot in this browser sees their own details where a page
+   3. On wide screens the question for the Assistant is typed in a field in the top bar, with three
+      questions to try for the part of the docs being read. The question is handed to the theme's
+      own Assistant, which then opens as a dialog under the field (styles: "Ask a question" in
+      style.css). Where the site has no Assistant, such as a local preview, nothing is added.
+
+   4. A reader who is signed in to DeskHoot in this browser sees their own details where a page
       asks for them: their project ID in the examples in place of YOUR_PROJECT_ID, and their email
       in "Account created with email: ...". (In a local preview, links to the app also open the
       local app.)
@@ -98,7 +103,252 @@
   if (document.readyState === "complete") setTimeout(watchSections, 200);
   else window.addEventListener("load", () => setTimeout(watchSections, 200));
 
-  // ---- 3. Your own details on the page ---------------------------------------------------
+  // ---- 3. Ask a question from the top bar ------------------------------------------------
+  // Three questions to try for each part of the docs, chosen by the first part of the address.
+  const ASK = {
+    "": ["How do I add chat to my website?", "How does AutoPilot answer customers?", "How do I invite my team?"],
+    install: ["Where do I paste the code?", "The chat button isn't showing", "How do I install on Shopify?"],
+    widgets: ["How do I change the widget's colour?", "How do chats reach the right inbox?", "Which websites can show my widget?"],
+    email: ["How do I add a support email address?", "How do I connect my own domain?", "How do I forward my existing address?"],
+    conversations: ["How do I assign a conversation?", "How do quick replies work?", "What happens when I go Away?"],
+    team: ["How do I invite a teammate?", "What can each role do?", "How are conversations assigned?"],
+    autopilot: ["How do I turn AutoPilot on?", "What can AutoPilot learn from?", "When does AutoPilot hand off to a person?"],
+    tools: ["How do I connect Stripe?", "How do approvals work?", "How do I set up a webhook?"],
+    customers: ["How do I block a customer?", "What is a verified customer?", "How do I export my customers?"],
+    analytics: ["What do the Analytics numbers mean?", "How is response time measured?", "How do I export my customers?"],
+    account: ["How does billing work?", "How do I create an API key?", "How do I add another project?"],
+    sdk: ["How do I open the chat from my own button?", "How do I verify my users?", "Which events can I listen to?"],
+    "api-reference": ["How do I make my first API request?", "How do I check a request's signature?", "How does pagination work?"],
+  };
+  const askList = () => ASK[location.pathname.split("/")[1]] || ASK[""];
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const askWide = matchMedia("(min-width: 1025px)");
+  const askOn = () => askWide.matches && document.documentElement.classList.contains("dh-ask-on");
+  const sheet = () => document.querySelector("#chat-assistant-sheet");
+  const panelOpen = () => sheet()?.getAttribute("aria-hidden") === "false";
+  const closePanel = () => sheet()?.querySelector(".chat-assistant-sheet-header button:last-child")?.click();
+
+  // Hand a question to the theme's Assistant: put it in its box and press its send button.
+  function sendQuestion(text) {
+    text = text.trim();
+    const panel = sheet();
+    const box = (panelOpen() && panel.querySelector("textarea")) || document.querySelector(".chat-assistant-floating-input textarea") || panel?.querySelector("textarea");
+    if (!text || !box) return;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(box, text);
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    // The send button switches on once the Assistant has drawn the new text.
+    let tries = 0;
+    const press = () => {
+      const button = (box.closest(".chat-assistant-floating-input") || panel)?.querySelector(".chat-assistant-send-button:not([disabled])");
+      if (button) button.click();
+      else if (++tries < 20) setTimeout(press, 50);
+    };
+    setTimeout(press, 30);
+  }
+
+  // The questions to try, as buttons. Shown under the field and in the empty dialog.
+  function questions(list, onPick) {
+    list.replaceChildren(
+      ...askList().map((text, i) => {
+        const row = make("button", "dh-ask-q", text);
+        row.type = "button";
+        row.id = `${list.id}-${i}`;
+        row.setAttribute("role", "option");
+        row.setAttribute("aria-selected", "false");
+        return row;
+      }),
+    );
+    if (list.dataset.wired) return;
+    list.dataset.wired = "1";
+    // Keep the typing place where it is while a question is clicked.
+    list.addEventListener("pointerdown", (event) => event.preventDefault());
+    list.addEventListener("click", (event) => {
+      const row = event.target.closest(".dh-ask-q");
+      if (row) onPick(row.textContent);
+    });
+  }
+
+  let askBar = null; // { root, input, list, path } once the field is built
+  function buildAsk() {
+    const root = make("div", "dh-ask");
+    root.setAttribute("role", "search");
+    const field = make("label", "dh-ask-field");
+    const input = make("input", "dh-ask-input");
+    input.type = "text";
+    input.placeholder = "Ask a question";
+    input.autocomplete = "off";
+    input.enterKeyHint = "send";
+    input.setAttribute("aria-label", "Ask a question");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", "dh-ask-list");
+    const key = make("kbd", "", /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘I" : "Ctrl I");
+    const send = make("button", "dh-ask-send");
+    send.type = "button";
+    send.setAttribute("aria-label", "Send");
+    const mark = make("i", "dh-ask-mark");
+    mark.setAttribute("aria-hidden", "true");
+    field.append(mark, input, key, send);
+    const menu = make("div", "dh-ask-menu");
+    const list = make("div");
+    list.id = "dh-ask-list";
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", "Try asking");
+    menu.append(make("small", "", "Try asking"), list);
+    root.append(field, menu);
+
+    const rows = () => [...list.children];
+    const picked = () => rows().find((row) => row.getAttribute("aria-selected") === "true");
+    const pick = (row) => {
+      rows().forEach((r) => r.setAttribute("aria-selected", String(r === row)));
+      if (row) input.setAttribute("aria-activedescendant", row.id);
+      else input.removeAttribute("aria-activedescendant");
+    };
+    const typed = () => input.value.trim() !== "";
+    const state = () => {
+      const focused = document.activeElement === input;
+      root.toggleAttribute("data-open", focused);
+      root.toggleAttribute("data-typed", typed());
+      input.setAttribute("aria-expanded", String(focused && !typed()));
+      if (!focused || typed()) pick(null);
+    };
+    const go = (text) => {
+      sendQuestion(text);
+      input.value = "";
+      input.blur();
+      state();
+    };
+    input.addEventListener("focus", state);
+    input.addEventListener("blur", state);
+    input.addEventListener("input", state);
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Enter") {
+        const text = typed() ? input.value : picked()?.textContent;
+        if (!text) return;
+        event.preventDefault();
+        go(text);
+      } else if (event.key === "Escape") {
+        input.blur();
+      } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !typed()) {
+        event.preventDefault();
+        const all = rows();
+        const at = all.indexOf(picked());
+        const to = event.key === "ArrowDown" ? (at + 1) % all.length : (at < 0 ? all.length : at) - 1;
+        pick(all[(to + all.length) % all.length]);
+      }
+    });
+    send.addEventListener("click", () => typed() && go(input.value));
+    questions(list, go);
+    return { root, input, list, path: location.pathname };
+  }
+
+  // The Assistant's own box grows from two lines; in the dialog it starts at one.
+  const fitting = new WeakSet();
+  function fit(box) {
+    if (fitting.has(box) || !askOn() || !panelOpen()) return;
+    fitting.add(box);
+    box.style.setProperty("height", "0px", "important");
+    const height = Math.max(32, Math.min(box.scrollHeight, 152));
+    box.style.setProperty("height", height + "px", "important");
+    queueMicrotask(() => fitting.delete(box));
+  }
+  const fitted = new WeakSet();
+  function tidyPanel() {
+    const panel = sheet();
+    const column = panel?.firstElementChild;
+    const foot = column?.lastElementChild;
+    if (!foot) return;
+    // The questions to try, for the dialog before its first question.
+    let block = column.querySelector(":scope > .dh-ask-try");
+    if (!block) {
+      block = make("div", "dh-ask-try");
+      const list = make("div");
+      list.id = "dh-ask-try-list";
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "Try asking");
+      block.append(make("small", "", "Try asking"), list);
+      foot.before(block);
+    }
+    const list = block.lastElementChild;
+    if (list.dataset.path !== location.pathname) {
+      list.dataset.path = location.pathname;
+      questions(list, sendQuestion);
+    }
+    const box = panel.querySelector("textarea");
+    if (box && !fitted.has(box)) {
+      fitted.add(box);
+      new MutationObserver(() => fit(box)).observe(box, { attributes: true, attributeFilter: ["style"] });
+      box.addEventListener("input", () => fit(box));
+    }
+    if (!fitted.has(panel)) {
+      fitted.add(panel);
+      // Opening the dialog gives the box its real width; measure it again then.
+      new MutationObserver(() => requestAnimationFrame(() => panel.querySelectorAll("textarea").forEach(fit))).observe(panel, { attributes: true, attributeFilter: ["aria-hidden"] });
+    }
+    if (box) fit(box);
+  }
+
+  function placeAsk() {
+    // The theme's "Ask Assistant" link in the top bar marks where the Assistant exists.
+    const entry = [...document.querySelectorAll("#navbar #assistant-entry-mobile")].find((button) => button.textContent.trim());
+    const right = entry?.parentElement;
+    const on = Boolean(right?.parentElement && sheet());
+    document.documentElement.classList.toggle("dh-ask-on", on);
+    if (!on) {
+      askBar?.root.remove();
+      return;
+    }
+    if (!askBar) askBar = buildAsk();
+    if (askBar.root.nextElementSibling !== right) right.before(askBar.root);
+    if (askBar.path !== location.pathname) {
+      askBar.path = location.pathname;
+      questions(askBar.list, () => {});
+    }
+    if (!document.querySelector("body > .dh-ask-dim")) {
+      const dim = make("div", "dh-ask-dim");
+      dim.addEventListener("click", closePanel);
+      document.body.append(dim);
+    }
+    tidyPanel();
+  }
+  let askQueued = false;
+  const askSoon = () => {
+    if (askQueued) return;
+    askQueued = true;
+    requestAnimationFrame(() => {
+      askQueued = false;
+      placeAsk();
+    });
+  };
+  const watchAsk = () => {
+    placeAsk();
+    new MutationObserver(askSoon).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "complete") setTimeout(watchAsk, 200);
+  else window.addEventListener("load", () => setTimeout(watchAsk, 200));
+
+  // The shortcut on the field's keycap puts the typing place in the field. With the dialog open it
+  // is left to the theme, which closes it. Escape closes the dialog too.
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!askOn() || !askBar) return;
+      if (event.key === "Escape" && panelOpen() && document.activeElement !== askBar.input) return closePanel();
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "i" || panelOpen()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      askBar.input.focus();
+    },
+    true,
+  );
+
+  // ---- 4. Your own details on the page ---------------------------------------------------
   const host = location.hostname;
   const local = host === "localhost" || host === "127.0.0.1" || /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(host);
   // The app sits beside the docs. Anywhere else (a preview address, a copy of the site) asks nothing.
