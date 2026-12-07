@@ -4,6 +4,12 @@ description: "Send customer details to DeskHoot from your own server"
 icon: "book"
 ---
 
+<Visibility for="agents">
+
+**AI agents setting DeskHoot up for someone: your part of this page starts at "For AI agents".** This page describes two separate APIs. The agent API is at `https://app.deskhoot.com/v1`: you get its key yourself through an approval link, and it sets up widgets and AutoPilot. The three customer endpoints described first are a different API, at `/integrations/v1`, with keys a person makes in the dashboard. Your key does not work there, and those keys do not work on `/v1`.
+
+</Visibility>
+
 Your server can tell DeskHoot who your customers are, so your team sees the right name, plan and details beside every conversation.
 
 <Columns cols={3}>

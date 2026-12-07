@@ -42,7 +42,8 @@ What each call takes and answers is in https://docs.deskhoot.com/api-reference/o
 
 - **Opening the website once.** A widget counts as installed when the chat loads in a real browser. The install check tells you the code is in place; it cannot stand in for that visit.
 - **A plan.** When `GET /v1/project` answers `access.allowed: false`, give them `access.url`, wait, and call again.
-- **What has no call yet:** teammates, inboxes, email addresses and integrations. Tell them these are done in the dashboard at `https://app.deskhoot.com`, and do not guess at endpoints.
+- **Email.** The project already has a support address (`email.address` in `GET /v1/setup`). Tell them it exists; its setup step turns done when an email arrives there.
+- **What has no call yet:** teammates, inboxes, more email addresses and integrations. Tell them these are done in the dashboard at `https://app.deskhoot.com`, and do not guess at endpoints.
 
 ## Rules
 
@@ -50,4 +51,4 @@ What each call takes and answers is in https://docs.deskhoot.com/api-reference/o
 - When an error carries `url`, a person has to take a step first, such as choosing a plan. Give them the link, wait, then repeat the same call.
 - A `429` carries `Retry-After` in seconds. Every answer to a key carries `X-RateLimit-Remaining`.
 - Unknown addresses answer `404` with `not_found`. Do not probe for endpoints: the documented ones are the ones that exist.
-- Keep the key out of any web page, app or commit.
+- Keep the key out of any web page, app or commit, and out of the website's own folder: a file there can be deployed with the site. Use an environment variable or your secret store, and remove any copy you made when you finish.
