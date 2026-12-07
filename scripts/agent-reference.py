@@ -115,6 +115,8 @@ def block(spec):
             continue
         for method, operation in item.items():
             out += [f"### {operation['summary']}", "", f"`{method.upper()} {path}`", ""]
+            if operation.get("operationId"):
+                out += [f"MCP tool: `{operation['operationId']}`, which takes the same fields.", ""]
             for part in operation.get("description", "").split("\n\n"):
                 out += [prose(part), ""]
             asked = [parameter for parameter in operation.get("parameters", []) if parameter["in"] == "query"]

@@ -21,6 +21,10 @@ You need no key to begin. Ask the person for access.
 
 The person needs no account beforehand: the link lets them create one and a project. The key lasts 30 days, covers setup (project, team, inboxes, widgets, email, AutoPilot, tools) and can never read customers or conversations.
 
+## If you are connected to DeskHoot's MCP server
+
+Skip getting a key: you signed in when you connected. Call `get_setup` first and follow `next` in every result, where `next.tool` names the tool to call next. Each call in the table below is a tool with the same fields: `get_project`, `get_setup`, `list_widgets`, `set_widget_websites`, `check_widget_install`, `change_widget`, `add_website_source`, `get_data_source`, `ask_autopilot`, `add_qa_source`, `set_autopilot_channel` and `change_autopilot_instructions`. The server is at `https://app.deskhoot.com/mcp`.
+
 ## Set it up, in order
 
 After every step, follow `next` in the answer: it names the call to make, how long to wait, or what only a person can do. `GET /v1/setup` gives one `next` for each step, so come back to it whenever you finish something.

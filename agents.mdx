@@ -1,0 +1,84 @@
+---
+title: "Set up with an AI agent"
+description: "Let your AI agent set DeskHoot up for you"
+icon: "robot"
+---
+
+Your AI agent can do most of the setup: put the chat on your website, match it to your brand, give AutoPilot your help pages and switch it on. You approve it once.
+
+<Info>
+  An agent sets things up. It cannot read your customers or conversations, pay for anything, or delete your project.
+</Info>
+
+## From a coding agent
+
+For an agent that works in your website's code.
+
+<Steps>
+  <Step title="Give it this prompt">
+    ```text
+    Set up DeskHoot customer support for my site. Start at https://deskhoot.com/agents.md
+    ```
+  </Step>
+  <Step title="Open the link it shows you">
+    Check that the code on the page matches the one your agent shows. Pick your project, or make a new one, and allow.
+  </Step>
+  <Step title="Let it work">
+    It tells you what it did and what is left for you.
+  </Step>
+</Steps>
+
+Access given this way ends after 30 days.
+
+## From an AI app
+
+For an AI app that connects to other services.
+
+<Steps>
+  <Step title="Add DeskHoot as a connector">
+    In your AI app, add a custom connector, also called a remote MCP server, with this address:
+
+    ```text
+    https://app.deskhoot.com/mcp
+    ```
+  </Step>
+  <Step title="Sign in and allow">
+    The app opens DeskHoot. Pick your project and allow. You go back to the app by yourself.
+  </Step>
+  <Step title="Ask it">
+    For example: "Set up DeskHoot for my website."
+  </Step>
+</Steps>
+
+An app connected this way stays connected until you remove it.
+
+## What still needs you
+
+| | Why |
+| --- | --- |
+| **Opening your website once** | The chat counts as installed when it loads in a browser. |
+| **The right answers** | An agent asks you what AutoPilot should say when it does not know. It does not guess. |
+| **Email, teammates, inboxes and integrations** | An agent cannot set these up yet. |
+
+## Remove an agent
+
+Open [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data) and revoke it under [API keys](/account/data#api-keys). It stops working at once.
+
+Every change an agent makes is in the [activity log](/account/data#activity-log) under its name.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Set DeskHoot up yourself.
+  </Card>
+  <Card title="Installation" icon="code" href="/install/website">
+    Where the chat's code goes.
+  </Card>
+  <Card title="Data sources" icon="books" href="/autopilot/sources">
+    What AutoPilot answers from.
+  </Card>
+  <Card title="Data, exports and API keys" icon="key" href="/account/data">
+    Keys, and the activity log.
+  </Card>
+</CardGroup>

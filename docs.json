@@ -50,6 +50,7 @@
             "pages": [
               "index",
               "quickstart",
+              "agents",
               "how-it-works"
             ]
           },

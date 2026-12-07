@@ -108,6 +108,14 @@ You have no API key yet. Ask the person for access: you show them a link, they a
 
 Limits without a key: 20 requests an hour from one network for `/v1/agent/authorize`, and 60 calls a minute for one request on `/v1/agent/token`.
 
+### The MCP server
+
+The same calls are tools on DeskHoot's MCP server, at `https://app.deskhoot.com/mcp` (Streamable HTTP). When you are connected to it, use its tools: there is one for each call below, with the same fields, and each call names its tool. In a tool's result, `next.tool` is the tool to call next.
+
+- **Signing in.** An MCP client signs in with OAuth by itself: the server answers `401` with where to start, and the person approves on the same page as an agent's link. A connection made this way lasts until the person removes it.
+- **With a key you already have.** Send it as `Authorization: Bearer <api_key>`, as on any call.
+- **Which tools you see** depends on the scopes you were given. A tool you are not shown is one you may not call.
+
 ### What your key may do
 
 Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read. The key you are given has every setup area, read and write: `project`, `team`, `inboxes`, `widgets`, `email`, `autopilot` and `tools`. It cannot read customers, conversations or reports, and it stops working after 30 days. An admin can revoke it sooner.
@@ -136,6 +144,8 @@ These stay with a person, in the dashboard: signing in, passwords and account se
 ### Get the project
 
 `GET /v1/project`
+
+MCP tool: `get_project`, which takes the same fields.
 
 The project this key belongs to. A good first call: it tells you the key works, what it may do, and whether the project is ready to be used.
 
@@ -186,6 +196,8 @@ It answers `200` with:
 ### Get what is left to set up
 
 `GET /v1/setup`
+
+MCP tool: `get_setup`, which takes the same fields.
 
 The setup checklist, from what the project has really done. Call it to decide what to do next, and again to confirm a step took. Each step that is not done carries `next`: the call to make, how long to wait, or what only a person can do.
 
@@ -293,6 +305,8 @@ It answers `200` with:
 
 `GET /v1/widgets`
 
+MCP tool: `list_widgets`, which takes the same fields.
+
 Every widget of the project. A new project has one. Each carries its install code, the websites it may load on, and `next`: what is left before customers can use it.
 
 Scope: `widgets:read`.
@@ -338,6 +352,8 @@ It answers `200` with:
 ### Get a widget
 
 `GET /v1/widgets/{widget_id}`
+
+MCP tool: `get_widget`, which takes the same fields.
 
 One widget: its look, its websites, its install code and whether it is installed.
 
@@ -421,6 +437,8 @@ It answers `200` with:
 ### Change a widget
 
 `PATCH /v1/widgets/{widget_id}`
+
+MCP tool: `change_widget`, which takes the same fields.
 
 Change a widget's name or parts of its look. Send only what changes. Customers see the new look on their next page load: there is no separate publish step here.
 
@@ -535,6 +553,8 @@ It answers `200` with:
 
 `PUT /v1/widgets/{widget_id}/websites`
 
+MCP tool: `set_widget_websites`, which takes the same fields.
+
 Say where the chat may load. Send the whole list: a website left off it is removed, and chats open on that website end. The chat refuses to load anywhere else.
 
 Use exact origins: the scheme and the host, with no path. `https://acme.com` and `https://www.acme.com` are two websites.
@@ -633,6 +653,8 @@ It answers `200` with:
 
 `POST /v1/widgets/{widget_id}/install-check`
 
+MCP tool: `check_widget_install`, which takes the same fields.
+
 Read a live page of the website and say whether this widget's install code is in it, and whether the chat would be allowed to load there. Use it after you put the code in place and the website is deployed.
 
 It reads the HTML the server sends, without running scripts. It does not mark the widget installed: that happens when the chat loads in a real browser, on a visit to the website.
@@ -681,6 +703,8 @@ It answers `200` with:
 ### Ask AutoPilot a question
 
 `POST /v1/autopilot/ask`
+
+MCP tool: `ask_autopilot`, which takes the same fields.
 
 Get the answer a customer would get, without a customer: nothing is saved and nobody is told. Use it to check the data sources and instructions you set up. It does not use tools or procedures, and it works whether or not AutoPilot is switched on for a channel.
 
@@ -742,6 +766,8 @@ It answers `200` with:
 ### Get AutoPilot's state
 
 `GET /v1/autopilot`
+
+MCP tool: `get_autopilot`, which takes the same fields.
 
 Where AutoPilot stands: whether it has something to answer from, where it is switched on, and `next`, the step that gets it answering customers.
 
@@ -810,6 +836,8 @@ It answers `200` with:
 ### Switch AutoPilot on or off for a channel
 
 `PUT /v1/autopilot/channels/{kind}/{channel_id}`
+
+MCP tool: `set_autopilot_channel`, which takes the same fields.
 
 Let AutoPilot answer first on one widget or one email address, or stop it. `channel_id` is the widget's or the email address's ID, as GET /v1/autopilot lists them.
 
@@ -892,6 +920,8 @@ It answers `200` with:
 
 `GET /v1/autopilot/instructions`
 
+MCP tool: `get_autopilot_instructions`, which takes the same fields.
+
 How AutoPilot is told to reply: a ready-made template, or the project's own words.
 
 Scope: `autopilot:read`.
@@ -930,6 +960,8 @@ It answers `200` with:
 ### Change AutoPilot's instructions
 
 `PATCH /v1/autopilot/instructions`
+
+MCP tool: `change_autopilot_instructions`, which takes the same fields.
 
 Change how AutoPilot replies. Send only what changes. Sending `general` or `guardrails` without `template` switches to custom, so the words you sent are the ones followed.
 
@@ -986,6 +1018,8 @@ It answers `200` with:
 
 `GET /v1/autopilot/sources`
 
+MCP tool: `list_data_sources`, which takes the same fields.
+
 What AutoPilot answers from, newest first.
 
 Scope: `autopilot:read`.
@@ -1023,6 +1057,8 @@ It answers `200` with:
 ### Add a website as a data source
 
 `POST /v1/autopilot/sources/website`
+
+MCP tool: `add_website_source`, which takes the same fields.
 
 Have DeskHoot read a website, or some of its pages, for AutoPilot to answer from. Reading runs in the background and takes from seconds to a few minutes: follow `next`, which asks again every 10 seconds until `status` is `ready`.
 
@@ -1099,6 +1135,8 @@ It answers `201` with:
 
 `POST /v1/autopilot/sources/text`
 
+MCP tool: `add_text_source`, which takes the same fields.
+
 Give AutoPilot a piece of text to answer from, such as a policy or a set of instructions for customers that is on no public page.
 
 Scope: `autopilot:write`.
@@ -1167,6 +1205,8 @@ It answers `201` with:
 ### Add a question and its answer
 
 `POST /v1/autopilot/sources/qa`
+
+MCP tool: `add_qa_source`, which takes the same fields.
 
 Give AutoPilot the answer to one question. Use it for what customers ask often and for anything AutoPilot answered wrongly or could not answer.
 
@@ -1237,6 +1277,8 @@ It answers `201` with:
 
 `GET /v1/autopilot/sources/{source_id}`
 
+MCP tool: `get_data_source`, which takes the same fields.
+
 One data source: how far reading has come, and the pages read from it.
 
 Scope: `autopilot:read`.
@@ -1295,6 +1337,8 @@ It answers `200` with:
 ### Remove a data source
 
 `DELETE /v1/autopilot/sources/{source_id}`
+
+MCP tool: `delete_data_source`, which takes the same fields.
 
 Remove a data source and everything read from it. To bring it back, add it again.
 
