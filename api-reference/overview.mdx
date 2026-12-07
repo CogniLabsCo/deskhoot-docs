@@ -133,9 +133,11 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `customers` | Customers, leads and collected data |
 | `reports` | Analytics and the activity log. Read only. |
 
-The endpoints below are the ones that exist: the project, widgets and AutoPilot so far. Do not guess at others: an address nothing answers at gives `404` with `not_found`. For anything that has no endpoint yet (teammates, inboxes, email addresses, integrations), tell the person where to do it in the dashboard at `https://app.deskhoot.com`.
+The endpoints below are the ones that exist. They cover the whole setup: the project and its hours, widgets, inboxes, the team, email, AutoPilot and tools. Do not guess at others: an address nothing answers at gives `404` with `not_found`.
 
-These stay with a person, in the dashboard: signing in, passwords and account settings; choosing a plan and paying; transferring or deleting a project.
+These stay with a person, in the dashboard: signing in, passwords and account settings; choosing a plan and paying; transferring or deleting a project; and connecting Stripe, Cal.com or Calendly, which each need them to sign in there.
+
+Ask the person before a call that deletes or removes something, and before you invite anyone. Over MCP those tools are marked as destructive, so an app asks them before it runs one.
 
 ## Endpoints for agents
 
@@ -192,6 +194,35 @@ It answers `200` with:
   "website_url": "https://www.acme.com"
 }
 ```
+
+### Change the project
+
+`PATCH /v1/project`
+
+MCP tool: `change_project`, which takes the same fields.
+
+Change the project's name, timezone or how long a resolved conversation can be reopened. Send only what changes. Deleting the project, its plan and its owner stay with a person.
+
+Scope: `project:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 100 characters): The business's name, as the team and its customers see it.
+- `timezone` (string | null): An IANA timezone such as `Europe/Berlin`. Dates in the dashboard and the business hours follow it.
+- `reopen_window_days` (integer | null, 1 to 90): How many days a resolved conversation can be reopened by the customer.
+
+```json
+{
+  "name": "Acme",
+  "timezone": "Europe/Berlin"
+}
+```
+
+It answers `200` with:
+
+- `name` (string)
+- `timezone` (string)
+- `reopen_window_days` (integer)
 
 ### Get what is left to set up
 
@@ -278,9 +309,9 @@ It answers `200` with:
       "how": "An integration is connected.",
       "id": "tools",
       "next": {
-        "action": "person",
-        "note": "Connecting Stripe, a calendar or the business's own API is done in the dashboard for now.",
-        "url": "https://app.deskhoot.com/app/integrations"
+        "action": "call",
+        "call": "POST /v1/tools/integrations",
+        "note": "Connect the business's own API with this call, if it has one. Stripe, Cal.com and Calendly are connected by the person, at https://app.deskhoot.com/app/integrations."
       }
     }
   ],
@@ -297,6 +328,165 @@ It answers `200` with:
     "websites": [
       "https://www.acme.com"
     ]
+  }
+}
+```
+
+### Get business hours and reminders
+
+`GET /v1/hours`
+
+MCP tool: `get_hours`, which takes the same fields.
+
+When the team answers, and whether it is reminded of customers left waiting.
+
+Scope: `project:read`.
+
+It answers `200` with:
+
+- `business_hours` (object): When the team answers. `timezone`; `weekly`: for each weekday `"0"` (Monday) to `"6"` (Sunday), up to four `[start, end]` times such as `["09:00", "17:00"]`, a day left out being closed; `exceptions`: the same for single dates such as `"2026-12-25"`, an empty list being closed all day; `labels`: a name for an exception. Empty: open at all hours.
+- `reminders` (object): Reminders for the team when a customer waits for a reply. `enabled`; `minutes`: how long a customer waits before the reminder, 5 to 10080; `inbox_ids`: the inboxes it applies to, empty meaning all.
+
+```json
+{
+  "business_hours": {
+    "exceptions": {
+      "2026-12-25": []
+    },
+    "labels": {
+      "2026-12-25": "Christmas"
+    },
+    "timezone": "Europe/Berlin",
+    "weekly": {
+      "0": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "1": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "2": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "3": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "4": [
+        [
+          "09:00",
+          "15:00"
+        ]
+      ]
+    }
+  },
+  "reminders": {
+    "enabled": true,
+    "inbox_ids": [],
+    "minutes": 30
+  }
+}
+```
+
+### Set business hours and reminders
+
+`PUT /v1/hours`
+
+MCP tool: `set_hours`, which takes the same fields.
+
+Set when the team answers, and the reminders for customers left waiting. Ask the person for their hours: they are shown to customers.
+
+Scope: `project:write`.
+
+Send a JSON body:
+
+- `business_hours` (object | null): The whole of the business hours, in the form `GET /v1/hours` answers with. Left out: they stay.
+- `reminders` (object | null): The whole of the reminders setting. Left out: it stays.
+
+```json
+{
+  "business_hours": {
+    "timezone": "Europe/Berlin",
+    "weekly": {
+      "0": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "1": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ]
+    }
+  }
+}
+```
+
+It answers `200` with:
+
+- `business_hours` (object): When the team answers. `timezone`; `weekly`: for each weekday `"0"` (Monday) to `"6"` (Sunday), up to four `[start, end]` times such as `["09:00", "17:00"]`, a day left out being closed; `exceptions`: the same for single dates such as `"2026-12-25"`, an empty list being closed all day; `labels`: a name for an exception. Empty: open at all hours.
+- `reminders` (object): Reminders for the team when a customer waits for a reply. `enabled`; `minutes`: how long a customer waits before the reminder, 5 to 10080; `inbox_ids`: the inboxes it applies to, empty meaning all.
+
+```json
+{
+  "business_hours": {
+    "exceptions": {
+      "2026-12-25": []
+    },
+    "labels": {
+      "2026-12-25": "Christmas"
+    },
+    "timezone": "Europe/Berlin",
+    "weekly": {
+      "0": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "1": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "2": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "3": [
+        [
+          "09:00",
+          "17:00"
+        ]
+      ],
+      "4": [
+        [
+          "09:00",
+          "15:00"
+        ]
+      ]
+    }
+  },
+  "reminders": {
+    "enabled": true,
+    "inbox_ids": [],
+    "minutes": 30
   }
 }
 ```
@@ -323,6 +513,20 @@ It answers `200` with:
   - `installed_at` (time | null)
   - `install_code` (string): The HTML to put before `</body>` on every page of the website.
   - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+  - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+    - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+    - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+    - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+    - `options` (list of objects): What the customer chooses between in `menu` mode.
+      - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+      - `label` (string): What the customer picks.
+      - `inbox_id` (string | null): The inbox chats that pick this go to.
+      - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+    - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+    - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+  - `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+    - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+    - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
   - `look` (object): How the chat looks and what it says.
     - `title` (string): The name at the top of the chat.
     - `welcome_message` (string): The greeting on the chat's first screen.
@@ -349,17 +553,31 @@ It answers `200` with:
     - `note` (string): What this step is, in words.
 - `next_cursor` (string | null): Always null: a project's widgets come in one page.
 
-### Get a widget
+### Create a widget
 
-`GET /v1/widgets/{widget_id}`
+`POST /v1/widgets`
 
-MCP tool: `get_widget`, which takes the same fields.
+MCP tool: `create_widget`, which takes the same fields.
 
-One widget: its look, its websites, its install code and whether it is installed.
+Add another chat to the project: one with its own greeting, look, websites and routing, for a second website or a second place on the same one (a landing page and the product behind the sign-in, say).
 
-Scope: `widgets:read`.
+It starts with the default widget's look and sends its chats to the default inbox. It loads nowhere until you give it websites, and its install code carries `data-inbox`, so both widgets can sit on one site.
 
-It answers `200` with:
+Scope: `widgets:write`.
+
+Send a JSON body:
+
+- `name` (string, required, 1 to 60 characters): The widget's name in the dashboard. It also becomes the title at the top of the chat, which `PATCH /v1/widgets/{widget_id}` changes.
+- `install_id` (string | null, up to 40 characters): What its install code names it by (`data-inbox`). Lowercase letters, numbers and dashes. Left out: made from the name.
+
+```json
+{
+  "install_id": "dashboard",
+  "name": "Dashboard chat"
+}
+```
+
+It answers `201` with:
 
 - `id` (string)
 - `name` (string): The widget's name in the dashboard. Customers never see it.
@@ -370,6 +588,20 @@ It answers `200` with:
 - `installed_at` (time | null)
 - `install_code` (string): The HTML to put before `</body>` on every page of the website.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
 - `look` (object): How the chat looks and what it says.
   - `title` (string): The name at the top of the chat.
   - `welcome_message` (string): The greeting on the chat's first screen.
@@ -426,6 +658,127 @@ It answers `200` with:
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
     "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Get a widget
+
+`GET /v1/widgets/{widget_id}`
+
+MCP tool: `get_widget`, which takes the same fields.
+
+One widget: its look, its websites, its install code and whether it is installed.
+
+Scope: `widgets:read`.
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
   },
   "unpublished_changes": false,
   "websites": [
@@ -485,6 +838,20 @@ It answers `200` with:
 - `installed_at` (time | null)
 - `install_code` (string): The HTML to put before `</body>` on every page of the website.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
 - `look` (object): How the chat looks and what it says.
   - `title` (string): The name at the top of the chat.
   - `welcome_message` (string): The greeting on the chat's first screen.
@@ -542,12 +909,37 @@ It answers `200` with:
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
     "note": "Put install_code before </body> on every page of the website, then check a live page."
   },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
+  },
   "unpublished_changes": false,
   "websites": [
     "https://www.acme.com"
   ]
 }
 ```
+
+### Delete a widget
+
+`DELETE /v1/widgets/{widget_id}`
+
+MCP tool: `delete_widget`, which takes the same fields.
+
+Delete a widget nobody has chatted through. This cannot be undone: ask the person first.
+
+The default widget cannot be deleted (`default_widget_required`: make another one the default first), and neither can one customers have chatted through (`widget_in_use`: it keeps their history, so take its install code off the website instead).
+
+Scope: `widgets:write`.
+
+It answers `204` with no body.
 
 ### Set a widget's websites
 
@@ -585,6 +977,20 @@ It answers `200` with:
 - `installed_at` (time | null)
 - `install_code` (string): The HTML to put before `</body>` on every page of the website.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
 - `look` (object): How the chat looks and what it says.
   - `title` (string): The name at the top of the chat.
   - `welcome_message` (string): The greeting on the chat's first screen.
@@ -641,6 +1047,378 @@ It answers `200` with:
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
     "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Make a widget the default
+
+`POST /v1/widgets/{widget_id}/default`
+
+MCP tool: `make_widget_default`, which takes the same fields.
+
+Make this the widget an install code without `data-inbox` opens. The widget that was the default until now needs `data-inbox` in its install code from here on: read its new `install_code` and update the website, or its pages open this widget instead.
+
+Scope: `widgets:write`.
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Set where a widget's chats go
+
+`PUT /v1/widgets/{widget_id}/routing`
+
+MCP tool: `set_widget_routing`, which takes the same fields.
+
+Say which inbox this widget's chats go to: one inbox, the one Smart Routing picks from the first message, or the one the customer picks from a menu. Send the whole setting.
+
+Scope: `widgets:write`.
+
+Send a JSON body:
+
+- `mode` (string, required, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`. `menu`: the customer picks one of `options`.
+- `inbox_id` (string, required): The inbox chats go to, and the fallback in the other two modes. `GET /v1/inboxes` lists them.
+- `routing_inboxes` (list of strings, up to 50 items): For `smart`: the inboxes to choose between. At least one.
+- `options` (list of objects, up to 8 items): For `menu`: what the customer chooses between.
+  - `id` (string | null): The option's ID from `routing.options`, to keep it. Left out: a new option.
+  - `label` (string, 1 to 60 characters): What the customer picks.
+  - `inbox_id` (string): The inbox chats that pick this go to.
+  - `reply` (string, up to 500 characters): What the chat says back when this is picked.
+- `ask_details` (boolean, default `true`): Whether the chat asks a guest for their name and email.
+- `ask_message` (string, up to 500 characters): The words it asks with. Empty: DeskHoot's own.
+
+```json
+{
+  "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+  "mode": "inbox"
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Set a widget's customer emails
+
+`PUT /v1/widgets/{widget_id}/notification`
+
+MCP tool: `set_widget_notification`, which takes the same fields.
+
+Say what this widget's customers get by email when a reply stays unseen in the chat, and which address it comes from. `notification_not_ready` means email cannot be sent yet for the choice you made; its message says why.
+
+Scope: `widgets:write`.
+
+Send a JSON body:
+
+- `mode` (string, required, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+- `email_id` (string | null): The email address these are sent from. Null: the project's main one. Left out: the one it has.
+
+```json
+{
+  "mode": "full"
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
+  - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
+  - `inbox_id` (string): The inbox chats go to, and the fallback in the other two modes.
+  - `routing_inboxes` (list of strings): The inboxes Smart Routing chooses between.
+  - `options` (list of objects): What the customer chooses between in `menu` mode.
+    - `id` (string): Kept when the option is edited, so a chat that is already open still sends a known one.
+    - `label` (string): What the customer picks.
+    - `inbox_id` (string | null): The inbox chats that pick this go to.
+    - `reply` (string): What the chat says back when this is picked. Empty: nothing.
+  - `ask_details` (boolean): Whether the chat asks a guest for their name and email.
+  - `ask_message` (string): The words it asks with. Empty: DeskHoot's own.
+- `notification` (object): What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`.
+  - `mode` (string, one of `off`, `notify`, `full`): `full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing.
+  - `email_id` (string | null): The email address (`GET /v1/emails`) these are sent from. Null: the project's main one.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "notification": {
+    "mode": "full"
+  },
+  "routing": {
+    "ask_details": true,
+    "ask_message": "",
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "options": [],
+    "routing_inboxes": []
   },
   "unpublished_changes": false,
   "websites": [
@@ -699,6 +1477,1348 @@ It answers `200` with:
   "url": "https://www.acme.com/pricing"
 }
 ```
+
+### List inboxes
+
+`GET /v1/inboxes`
+
+MCP tool: `list_inboxes`, which takes the same fields.
+
+Every inbox, with how conversations are handed out in it and which widgets and email addresses send theirs to it. A new project has one, named Support.
+
+Scope: `inboxes:read`.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `name` (string)
+  - `description` (string): What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.
+  - `icon` (string | null): An icon key, or null for the inbox's first letter.
+  - `assignment` (string, one of `manual`, `auto`): `manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.
+  - `is_default` (boolean): True for the inbox that takes whatever is sent nowhere else. There is always one.
+  - `archived` (boolean): True when it takes no new conversations and keeps its history.
+  - `member_count` (integer): Teammates in it. Admins are in every inbox and are not counted.
+  - `leads` (list of strings): The names of its leaders.
+  - `used_by` (list of objects): The widgets and email addresses that send conversations here.
+    - `kind` (string, one of `widget`, `email`)
+    - `id` (string)
+    - `name` (string)
+  - `created_at` (time)
+- `next_cursor` (string | null): Always null: a project's inboxes come in one page.
+
+### Create an inbox
+
+`POST /v1/inboxes`
+
+MCP tool: `create_inbox`, which takes the same fields.
+
+Add an inbox. Nothing is sent to it until a widget's routing (`PUT /v1/widgets/{widget_id}/routing`) or an email address's names it, and only admins see it until members are added.
+
+Scope: `inboxes:write`.
+
+Send a JSON body:
+
+- `name` (string, required, 1 to 60 characters)
+- `description` (string, up to 200 characters): What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.
+- `icon` (string | null): An icon key such as `credit-card`, `wrench` or `users`. Left out: the inbox's first letter.
+- `assignment` (string, one of `manual`, `auto`, default `manual`): `manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.
+
+```json
+{
+  "assignment": "auto",
+  "description": "Invoices, refunds and plan changes",
+  "name": "Billing"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `name` (string)
+- `description` (string): What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.
+- `icon` (string | null): An icon key, or null for the inbox's first letter.
+- `assignment` (string, one of `manual`, `auto`): `manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.
+- `is_default` (boolean): True for the inbox that takes whatever is sent nowhere else. There is always one.
+- `archived` (boolean): True when it takes no new conversations and keeps its history.
+- `member_count` (integer): Teammates in it. Admins are in every inbox and are not counted.
+- `leads` (list of strings): The names of its leaders.
+- `used_by` (list of objects): The widgets and email addresses that send conversations here.
+  - `kind` (string, one of `widget`, `email`)
+  - `id` (string)
+  - `name` (string)
+- `created_at` (time)
+
+```json
+{
+  "archived": false,
+  "assignment": "auto",
+  "created_at": "2026-12-02T09:39:54Z",
+  "description": "Invoices, refunds and plan changes",
+  "icon": "credit-card",
+  "id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+  "is_default": false,
+  "leads": [
+    "Sam Kowalski"
+  ],
+  "member_count": 2,
+  "name": "Billing",
+  "used_by": [
+    {
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "kind": "widget",
+      "name": "Acme"
+    }
+  ]
+}
+```
+
+### Get an inbox
+
+`GET /v1/inboxes/{inbox_id}`
+
+MCP tool: `get_inbox`, which takes the same fields.
+
+One inbox.
+
+Scope: `inboxes:read`.
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string)
+- `description` (string): What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.
+- `icon` (string | null): An icon key, or null for the inbox's first letter.
+- `assignment` (string, one of `manual`, `auto`): `manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.
+- `is_default` (boolean): True for the inbox that takes whatever is sent nowhere else. There is always one.
+- `archived` (boolean): True when it takes no new conversations and keeps its history.
+- `member_count` (integer): Teammates in it. Admins are in every inbox and are not counted.
+- `leads` (list of strings): The names of its leaders.
+- `used_by` (list of objects): The widgets and email addresses that send conversations here.
+  - `kind` (string, one of `widget`, `email`)
+  - `id` (string)
+  - `name` (string)
+- `created_at` (time)
+
+```json
+{
+  "archived": false,
+  "assignment": "auto",
+  "created_at": "2026-12-02T09:39:54Z",
+  "description": "Invoices, refunds and plan changes",
+  "icon": "credit-card",
+  "id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+  "is_default": false,
+  "leads": [
+    "Sam Kowalski"
+  ],
+  "member_count": 2,
+  "name": "Billing",
+  "used_by": [
+    {
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "kind": "widget",
+      "name": "Acme"
+    }
+  ]
+}
+```
+
+### Change an inbox
+
+`PATCH /v1/inboxes/{inbox_id}`
+
+MCP tool: `change_inbox`, which takes the same fields.
+
+Change an inbox. Send only what changes. An inbox a widget or an email address still sends to cannot be archived (`inbox_in_use`): move their routing first.
+
+Scope: `inboxes:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters)
+- `description` (string | null, up to 200 characters)
+- `icon` (string | null): An icon key. Send an empty string to go back to the inbox's first letter.
+- `assignment` (string | null, one of `manual`, `auto`)
+- `archived` (boolean | null): True stops new conversations coming here and keeps the history. False brings it back.
+
+```json
+{
+  "assignment": "auto"
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string)
+- `description` (string): What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.
+- `icon` (string | null): An icon key, or null for the inbox's first letter.
+- `assignment` (string, one of `manual`, `auto`): `manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.
+- `is_default` (boolean): True for the inbox that takes whatever is sent nowhere else. There is always one.
+- `archived` (boolean): True when it takes no new conversations and keeps its history.
+- `member_count` (integer): Teammates in it. Admins are in every inbox and are not counted.
+- `leads` (list of strings): The names of its leaders.
+- `used_by` (list of objects): The widgets and email addresses that send conversations here.
+  - `kind` (string, one of `widget`, `email`)
+  - `id` (string)
+  - `name` (string)
+- `created_at` (time)
+
+```json
+{
+  "archived": false,
+  "assignment": "auto",
+  "created_at": "2026-12-02T09:39:54Z",
+  "description": "Invoices, refunds and plan changes",
+  "icon": "credit-card",
+  "id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+  "is_default": false,
+  "leads": [
+    "Sam Kowalski"
+  ],
+  "member_count": 2,
+  "name": "Billing",
+  "used_by": [
+    {
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "kind": "widget",
+      "name": "Acme"
+    }
+  ]
+}
+```
+
+### Delete an inbox
+
+`DELETE /v1/inboxes/{inbox_id}`
+
+MCP tool: `delete_inbox`, which takes the same fields.
+
+Delete an inbox that was never used. This cannot be undone: ask the person first.
+
+The default inbox cannot be deleted, and neither can one that a widget or an email address sends to or that has held conversations (`inbox_in_use`): archive that one instead, with `PATCH /v1/inboxes/{inbox_id}`.
+
+Scope: `inboxes:write`.
+
+It answers `204` with no body.
+
+### Make an inbox the default
+
+`POST /v1/inboxes/{inbox_id}/default`
+
+MCP tool: `make_inbox_default`, which takes the same fields.
+
+Make this the inbox that takes whatever is sent nowhere else.
+
+Scope: `inboxes:write`.
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string)
+- `description` (string): What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.
+- `icon` (string | null): An icon key, or null for the inbox's first letter.
+- `assignment` (string, one of `manual`, `auto`): `manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.
+- `is_default` (boolean): True for the inbox that takes whatever is sent nowhere else. There is always one.
+- `archived` (boolean): True when it takes no new conversations and keeps its history.
+- `member_count` (integer): Teammates in it. Admins are in every inbox and are not counted.
+- `leads` (list of strings): The names of its leaders.
+- `used_by` (list of objects): The widgets and email addresses that send conversations here.
+  - `kind` (string, one of `widget`, `email`)
+  - `id` (string)
+  - `name` (string)
+- `created_at` (time)
+
+```json
+{
+  "archived": false,
+  "assignment": "auto",
+  "created_at": "2026-12-02T09:39:54Z",
+  "description": "Invoices, refunds and plan changes",
+  "icon": "credit-card",
+  "id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+  "is_default": false,
+  "leads": [
+    "Sam Kowalski"
+  ],
+  "member_count": 2,
+  "name": "Billing",
+  "used_by": [
+    {
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "kind": "widget",
+      "name": "Acme"
+    }
+  ]
+}
+```
+
+### List an inbox's members
+
+`GET /v1/inboxes/{inbox_id}/members`
+
+MCP tool: `list_inbox_members`, which takes the same fields.
+
+Everyone in the inbox. Admins are in every inbox.
+
+Scope: `inboxes:read`.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `user_id` (string)
+  - `name` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`): Their role in the project.
+  - `is_lead` (boolean): Whether they lead this inbox: a leader sees and assigns everything in it.
+- `next_cursor` (string | null): Always null.
+
+### Add teammates to an inbox
+
+`POST /v1/inboxes/{inbox_id}/members`
+
+MCP tool: `add_inbox_members`, which takes the same fields.
+
+Put teammates in an inbox, so they see its conversations. Someone who is not on the team yet is invited first, with `POST /v1/team/invitations`, which can name their inboxes.
+
+Scope: `inboxes:write`.
+
+Send a JSON body:
+
+- `user_ids` (list of strings, required, up to 100 items): Teammates of the project, by `user_id` from `GET /v1/team`.
+
+```json
+{
+  "user_ids": [
+    "0b8f6a55-3c0b-4a67-9a52-58f2f5a0c0de"
+  ]
+}
+```
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `user_id` (string)
+  - `name` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`): Their role in the project.
+  - `is_lead` (boolean): Whether they lead this inbox: a leader sees and assigns everything in it.
+- `next_cursor` (string | null): Always null.
+
+### Make someone a leader of an inbox, or not
+
+`PUT /v1/inboxes/{inbox_id}/members/{user_id}`
+
+MCP tool: `set_inbox_member`, which takes the same fields.
+
+Say whether a member leads this inbox. Admins cannot be changed here (`admin_locked`).
+
+Scope: `inboxes:write`.
+
+Send a JSON body:
+
+- `is_lead` (boolean, required): Whether they lead this inbox.
+
+```json
+{
+  "is_lead": true
+}
+```
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `user_id` (string)
+  - `name` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`): Their role in the project.
+  - `is_lead` (boolean): Whether they lead this inbox: a leader sees and assigns everything in it.
+- `next_cursor` (string | null): Always null.
+
+### Take someone out of an inbox
+
+`DELETE /v1/inboxes/{inbox_id}/members/{user_id}`
+
+MCP tool: `remove_inbox_member`, which takes the same fields.
+
+Take a teammate out of an inbox. Their open conversations there go back to unassigned. They stay on the team. Admins are in every inbox and cannot be taken out (`admin_locked`).
+
+Scope: `inboxes:write`.
+
+It answers `204` with no body.
+
+### Get the team
+
+`GET /v1/team`
+
+MCP tool: `get_team`, which takes the same fields.
+
+Everyone on the project with their role and inboxes, the invitations still open, and how many seats are used.
+
+Scope: `team:read`.
+
+It answers `200` with:
+
+- `members` (list of objects)
+  - `user_id` (string)
+  - `name` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`): `admin`: sees and changes everything. `agent`: answers conversations in their inboxes.
+  - `is_owner` (boolean): True for the project's owner, who cannot be removed or made an agent.
+  - `inbox_ids` (list of strings): The inboxes they are in. Admins are in every inbox, so theirs is empty.
+  - `lead_inbox_ids` (list of strings): The inboxes they lead.
+- `invitations` (list of objects): Invitations nobody has accepted yet.
+  - `id` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`)
+  - `inbox_ids` (list of strings): The inboxes they join when they accept.
+  - `status` (string): `pending` until they accept. `expired` after seven days: send it again.
+  - `expires_at` (time)
+  - `created_at` (time)
+- `seats` (object)
+  - `used` (integer): Teammates plus invitations that are still open.
+  - `limit` (integer): How many the project's plan allows.
+
+```json
+{
+  "invitations": [
+    {
+      "created_at": "2026-12-07T09:39:54Z",
+      "email": "ada@acme.com",
+      "expires_at": "2026-12-14T09:39:54Z",
+      "id": "7a1d2b1e-3a55-4f0d-8c39-2f9a8f1c7d10",
+      "inbox_ids": [
+        "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+      ],
+      "role": "agent",
+      "status": "pending"
+    }
+  ],
+  "members": [
+    {
+      "email": "sam@acme.com",
+      "inbox_ids": [],
+      "is_owner": true,
+      "lead_inbox_ids": [],
+      "name": "Sam Kowalski",
+      "role": "admin",
+      "user_id": "0b8f6a55-3c0b-4a67-9a52-58f2f5a0c0de"
+    }
+  ],
+  "seats": {
+    "limit": 10,
+    "used": 2
+  }
+}
+```
+
+### Invite a teammate
+
+`POST /v1/team/invitations`
+
+MCP tool: `invite_teammate`, which takes the same fields.
+
+Send someone an invitation by email. It carries the name of the person who let you in, and lasts seven days. Ask the person who they want on the team before you send any: an invitation goes to a real inbox.
+
+`seats_full` means the plan has no seat left; `already_member` that they are on the team.
+
+Scope: `team:write`.
+
+Send a JSON body:
+
+- `email` (string, required)
+- `role` (string, one of `admin`, `agent`, default `agent`): `agent` answers conversations in their inboxes. `admin` sees and changes everything.
+- `inbox_ids` (list of strings, up to 100 items): The inboxes they join. Left empty: the default inbox.
+
+```json
+{
+  "email": "ada@acme.com",
+  "inbox_ids": [
+    "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+  ],
+  "role": "agent"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `email` (string)
+- `role` (string, one of `admin`, `agent`)
+- `inbox_ids` (list of strings): The inboxes they join when they accept.
+- `status` (string): `pending` until they accept. `expired` after seven days: send it again.
+- `expires_at` (time)
+- `created_at` (time)
+
+### Send an invitation again
+
+`POST /v1/team/invitations/{invitation_id}/resend`
+
+MCP tool: `resend_invitation`, which takes the same fields.
+
+Send an open or expired invitation again. The old link stops working and the new invitation has a new ID.
+
+Scope: `team:write`.
+
+It answers `200` with:
+
+- `id` (string)
+- `email` (string)
+- `role` (string, one of `admin`, `agent`)
+- `inbox_ids` (list of strings): The inboxes they join when they accept.
+- `status` (string): `pending` until they accept. `expired` after seven days: send it again.
+- `expires_at` (time)
+- `created_at` (time)
+
+### Take an invitation back
+
+`DELETE /v1/team/invitations/{invitation_id}`
+
+MCP tool: `revoke_invitation`, which takes the same fields.
+
+Take back an invitation nobody has accepted. Its link stops working and its seat is free.
+
+Scope: `team:write`.
+
+It answers `204` with no body.
+
+### Change a teammate's role or inboxes
+
+`PATCH /v1/team/{user_id}`
+
+MCP tool: `change_teammate`, which takes the same fields.
+
+Change someone's role, or the inboxes they are in. Send only what changes. The owner stays an admin, and the last admin cannot be made an agent.
+
+Scope: `team:write`.
+
+Send a JSON body:
+
+- `role` (string | null, one of `admin`, `agent`)
+- `inbox_ids` (list of strings | null, up to 100 items): Every inbox they should be in. An inbox left off the list is one they leave.
+
+```json
+{
+  "inbox_ids": [
+    "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+  ]
+}
+```
+
+It answers `200` with:
+
+- `members` (list of objects)
+  - `user_id` (string)
+  - `name` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`): `admin`: sees and changes everything. `agent`: answers conversations in their inboxes.
+  - `is_owner` (boolean): True for the project's owner, who cannot be removed or made an agent.
+  - `inbox_ids` (list of strings): The inboxes they are in. Admins are in every inbox, so theirs is empty.
+  - `lead_inbox_ids` (list of strings): The inboxes they lead.
+- `invitations` (list of objects): Invitations nobody has accepted yet.
+  - `id` (string)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`)
+  - `inbox_ids` (list of strings): The inboxes they join when they accept.
+  - `status` (string): `pending` until they accept. `expired` after seven days: send it again.
+  - `expires_at` (time)
+  - `created_at` (time)
+- `seats` (object)
+  - `used` (integer): Teammates plus invitations that are still open.
+  - `limit` (integer): How many the project's plan allows.
+
+```json
+{
+  "invitations": [
+    {
+      "created_at": "2026-12-07T09:39:54Z",
+      "email": "ada@acme.com",
+      "expires_at": "2026-12-14T09:39:54Z",
+      "id": "7a1d2b1e-3a55-4f0d-8c39-2f9a8f1c7d10",
+      "inbox_ids": [
+        "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+      ],
+      "role": "agent",
+      "status": "pending"
+    }
+  ],
+  "members": [
+    {
+      "email": "sam@acme.com",
+      "inbox_ids": [],
+      "is_owner": true,
+      "lead_inbox_ids": [],
+      "name": "Sam Kowalski",
+      "role": "admin",
+      "user_id": "0b8f6a55-3c0b-4a67-9a52-58f2f5a0c0de"
+    }
+  ],
+  "seats": {
+    "limit": 10,
+    "used": 2
+  }
+}
+```
+
+### Remove a teammate
+
+`DELETE /v1/team/{user_id}`
+
+MCP tool: `remove_teammate`, which takes the same fields.
+
+Take someone off the project. They lose access at once and their open conversations go back to unassigned. Ask the person first: putting them back takes a new invitation.
+
+The owner cannot be removed (`owner_required`).
+
+Scope: `team:write`.
+
+It answers `204` with no body.
+
+### List email addresses
+
+`GET /v1/emails`
+
+MCP tool: `list_emails`, which takes the same fields.
+
+The project's support addresses. Every project has one from the start: customers can write to it at once, and their emails arrive in the inbox it is routed to.
+
+Scope: `email:read`.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `name` (string): Its name in the dashboard.
+  - `kind` (string, one of `free`, `custom`): `free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains.
+  - `address` (string | null): The address customers write to.
+  - `ready` (boolean): False while a custom address waits for its domain to be connected.
+  - `domain_id` (string | null): The domain a custom address is on.
+  - `autopilot` (boolean): Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`.
+  - `routing` (object)
+    - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
+    - `inbox_id` (string)
+    - `routing_inboxes` (list of strings)
+  - `last_received_at` (time | null): When an email last arrived here. Null: none has.
+  - `created_at` (time)
+- `next_cursor` (string | null): Always null.
+
+### Add an email address
+
+`POST /v1/emails`
+
+MCP tool: `add_email`, which takes the same fields.
+
+Add a support address. A free one works at once. A custom one needs a domain that is connected (`domain_not_verified` otherwise): add the domain with `POST /v1/email-domains`. Its emails go to the default inbox until its routing says otherwise.
+
+Scope: `email:write`.
+
+Send a JSON body:
+
+- `name` (string, required, 1 to 60 characters): Its name in the dashboard, such as Billing.
+- `kind` (string, one of `free`, `custom`, default `free`): `free`: DeskHoot makes an address. `custom`: `local_part` at one of the project's connected domains.
+- `local_part` (string | null, up to 64 characters): For `custom`: the part before the @, such as `billing`.
+- `domain_id` (string | null): For `custom`: a connected domain from `GET /v1/email-domains`.
+
+```json
+{
+  "domain_id": "3f2b7f6a-7a51-4c1b-9c3d-0f6a7d1e2b3c",
+  "kind": "custom",
+  "local_part": "billing",
+  "name": "Billing"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `name` (string): Its name in the dashboard.
+- `kind` (string, one of `free`, `custom`): `free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains.
+- `address` (string | null): The address customers write to.
+- `ready` (boolean): False while a custom address waits for its domain to be connected.
+- `domain_id` (string | null): The domain a custom address is on.
+- `autopilot` (boolean): Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`.
+- `routing` (object)
+  - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
+  - `inbox_id` (string)
+  - `routing_inboxes` (list of strings)
+- `last_received_at` (time | null): When an email last arrived here. Null: none has.
+- `created_at` (time)
+
+```json
+{
+  "address": "acme-support-k3f9@reply.deskhoot.com",
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
+  "kind": "free",
+  "name": "Support",
+  "ready": true,
+  "routing": {
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "routing_inboxes": []
+  }
+}
+```
+
+### Get an email address
+
+`GET /v1/emails/{email_id}`
+
+MCP tool: `get_email`, which takes the same fields.
+
+One support address.
+
+Scope: `email:read`.
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): Its name in the dashboard.
+- `kind` (string, one of `free`, `custom`): `free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains.
+- `address` (string | null): The address customers write to.
+- `ready` (boolean): False while a custom address waits for its domain to be connected.
+- `domain_id` (string | null): The domain a custom address is on.
+- `autopilot` (boolean): Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`.
+- `routing` (object)
+  - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
+  - `inbox_id` (string)
+  - `routing_inboxes` (list of strings)
+- `last_received_at` (time | null): When an email last arrived here. Null: none has.
+- `created_at` (time)
+
+```json
+{
+  "address": "acme-support-k3f9@reply.deskhoot.com",
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
+  "kind": "free",
+  "name": "Support",
+  "ready": true,
+  "routing": {
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "routing_inboxes": []
+  }
+}
+```
+
+### Change an email address
+
+`PATCH /v1/emails/{email_id}`
+
+MCP tool: `change_email`, which takes the same fields.
+
+Rename a support address, or move it onto one of the project's domains.
+
+Scope: `email:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters)
+- `kind` (string | null, one of `free`, `custom`): Send it to give the address a new form. Left out: the address stays.
+- `local_part` (string | null, up to 64 characters)
+- `domain_id` (string | null)
+
+```json
+{
+  "name": "Billing"
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): Its name in the dashboard.
+- `kind` (string, one of `free`, `custom`): `free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains.
+- `address` (string | null): The address customers write to.
+- `ready` (boolean): False while a custom address waits for its domain to be connected.
+- `domain_id` (string | null): The domain a custom address is on.
+- `autopilot` (boolean): Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`.
+- `routing` (object)
+  - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
+  - `inbox_id` (string)
+  - `routing_inboxes` (list of strings)
+- `last_received_at` (time | null): When an email last arrived here. Null: none has.
+- `created_at` (time)
+
+```json
+{
+  "address": "acme-support-k3f9@reply.deskhoot.com",
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
+  "kind": "free",
+  "name": "Support",
+  "ready": true,
+  "routing": {
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "routing_inboxes": []
+  }
+}
+```
+
+### Delete an email address
+
+`DELETE /v1/emails/{email_id}`
+
+MCP tool: `delete_email`, which takes the same fields.
+
+Delete a support address. Emails sent to it afterwards are not received. This cannot be undone: ask the person first. A project keeps at least one address.
+
+Scope: `email:write`.
+
+It answers `204` with no body.
+
+### Set where an address's emails go
+
+`PUT /v1/emails/{email_id}/routing`
+
+MCP tool: `set_email_routing`, which takes the same fields.
+
+Say which inbox this address's emails go to: one inbox, or the one Smart Routing picks.
+
+Scope: `email:write`.
+
+Send a JSON body:
+
+- `mode` (string, required, one of `inbox`, `smart`)
+- `inbox_id` (string, required): The inbox its emails go to, and the fallback for `smart`.
+- `routing_inboxes` (list of strings, up to 50 items): For `smart`: the inboxes to choose between.
+
+```json
+{
+  "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+  "mode": "inbox"
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): Its name in the dashboard.
+- `kind` (string, one of `free`, `custom`): `free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains.
+- `address` (string | null): The address customers write to.
+- `ready` (boolean): False while a custom address waits for its domain to be connected.
+- `domain_id` (string | null): The domain a custom address is on.
+- `autopilot` (boolean): Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`.
+- `routing` (object)
+  - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
+  - `inbox_id` (string)
+  - `routing_inboxes` (list of strings)
+- `last_received_at` (time | null): When an email last arrived here. Null: none has.
+- `created_at` (time)
+
+```json
+{
+  "address": "acme-support-k3f9@reply.deskhoot.com",
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
+  "kind": "free",
+  "name": "Support",
+  "ready": true,
+  "routing": {
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "routing_inboxes": []
+  }
+}
+```
+
+### List the project's email domains
+
+`GET /v1/email-domains`
+
+MCP tool: `list_email_domains`, which takes the same fields.
+
+The project's own domains for support addresses, and the DNS records each still needs.
+
+Scope: `email:read`.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `domain` (string)
+  - `status` (string): `verified` once its DNS records are found. Until then the person, or you if you manage their DNS, has to add `records`.
+  - `records` (list of objects): The DNS records to add at the domain's DNS host, each with its type, name and value.
+  - `dns_provider` (string | null): Who hosts the domain's DNS, when it can be told.
+  - `addresses` (list of strings): The support addresses on this domain.
+  - `checked_at` (time | null)
+  - `verified_at` (time | null)
+  - `created_at` (time)
+- `limit` (integer): How many domains the project's plan includes.
+- `next_cursor` (string | null): Always null.
+
+### Connect a domain for email
+
+`POST /v1/email-domains`
+
+MCP tool: `add_email_domain`, which takes the same fields.
+
+Start connecting one of the business's own domains, so support addresses can be on it. The answer carries the DNS records to add at the domain's DNS host. Add them if you manage that DNS; otherwise give them to the person. Then call the check until `status` is `verified`, which can take from minutes to a day.
+
+Scope: `email:write`.
+
+Send a JSON body:
+
+- `domain` (string, required, up to 260 characters): A subdomain the business owns, such as help.acme.com. Emails to addresses on it then arrive in DeskHoot.
+
+```json
+{
+  "domain": "help.acme.com"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `domain` (string)
+- `status` (string): `verified` once its DNS records are found. Until then the person, or you if you manage their DNS, has to add `records`.
+- `records` (list of objects): The DNS records to add at the domain's DNS host, each with its type, name and value.
+- `dns_provider` (string | null): Who hosts the domain's DNS, when it can be told.
+- `addresses` (list of strings): The support addresses on this domain.
+- `checked_at` (time | null)
+- `verified_at` (time | null)
+- `created_at` (time)
+
+### Check a domain's DNS records
+
+`POST /v1/email-domains/{domain_id}/check`
+
+MCP tool: `check_email_domain`, which takes the same fields.
+
+Look for the domain's DNS records again. DeskHoot also checks by itself, so this only saves waiting.
+
+Scope: `email:write`.
+
+It answers `200` with:
+
+- `id` (string)
+- `domain` (string)
+- `status` (string): `verified` once its DNS records are found. Until then the person, or you if you manage their DNS, has to add `records`.
+- `records` (list of objects): The DNS records to add at the domain's DNS host, each with its type, name and value.
+- `dns_provider` (string | null): Who hosts the domain's DNS, when it can be told.
+- `addresses` (list of strings): The support addresses on this domain.
+- `checked_at` (time | null)
+- `verified_at` (time | null)
+- `created_at` (time)
+
+### Remove an email domain
+
+`DELETE /v1/email-domains/{domain_id}`
+
+MCP tool: `remove_email_domain`, which takes the same fields.
+
+Disconnect a domain. Addresses that exist only on it have to be deleted first (`domain_in_use`). Ask the person first.
+
+Scope: `email:write`.
+
+It answers `204` with no body.
+
+### Get AutoPilot's guardrails
+
+`GET /v1/autopilot/guardrails`
+
+MCP tool: `get_autopilot_guardrails`, which takes the same fields.
+
+How many messages a customer may send AutoPilot in a stretch of time, what it says when they pass that, and whether it sets spam aside.
+
+Scope: `autopilot:read`.
+
+### Set AutoPilot's guardrails
+
+`PUT /v1/autopilot/guardrails`
+
+MCP tool: `set_autopilot_guardrails`, which takes the same fields.
+
+Set the message limit (`rate_messages` in `rate_seconds`), the words shown at the limit (`rate_message`), and spam detection (`spam_enabled`, `spam_rules`). Send the whole setting; an emptied text goes back to DeskHoot's own.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `rate_messages` (integer, required, 1 to 100)
+- `rate_seconds` (integer, required, 10 to 3600)
+- `rate_message` (string, required, up to 200 characters)
+- `spam_enabled` (boolean, required)
+- `spam_rules` (string, required, up to 2,000 characters)
+
+### List AutoPilot's procedures
+
+`GET /v1/autopilot/procedures`
+
+MCP tool: `list_procedures`, which takes the same fields.
+
+Every procedure: steps AutoPilot follows for one kind of request, such as a refund, which may use the project's actions and forms. `problems` says why one cannot run as it is.
+
+Scope: `autopilot:read`.
+
+### Add a procedure
+
+`POST /v1/autopilot/procedures`
+
+MCP tool: `add_procedure`, which takes the same fields.
+
+Start a procedure. It is off until `PATCH /v1/autopilot/procedures/{procedure_id}` sets `status` to `active`.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `template` (string | null, up to 40 characters): A template's key from `GET /v1/autopilot/procedures`, to start from. Left out: an empty procedure.
+
+```json
+{}
+```
+
+### Get a procedure
+
+`GET /v1/autopilot/procedures/{procedure_id}`
+
+MCP tool: `get_procedure`, which takes the same fields.
+
+One procedure.
+
+Scope: `autopilot:read`.
+
+### Change a procedure
+
+`PATCH /v1/autopilot/procedures/{procedure_id}`
+
+MCP tool: `change_procedure`, which takes the same fields.
+
+Change a procedure's name, when AutoPilot should use it (`when_to_use`), its `steps`, or switch it on. Send only what changes. Ask the person before switching on a procedure that runs an action: AutoPilot then acts in their system by itself.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters)
+- `when_to_use` (string | null, up to 1,200 characters)
+- `steps` (list of objects | null, up to 60 items)
+  - `type` (string, one of `step`, `branch`, default `step`)
+  - `text` (string, up to 1,200 characters)
+  - `paths` (list of objects, up to 20 items)
+    - `when` (string, up to 500 characters)
+    - `steps` (list of strings, up to 20 items)
+    - `then` (string, one of `continue`, `end`, default `continue`)
+  - `otherwise` (object | null)
+    - `when` (string, up to 500 characters)
+    - `steps` (list of strings, up to 20 items)
+    - `then` (string, one of `continue`, `end`, default `continue`)
+- `status` (string | null, one of `active`, `off`)
+
+### Remove a procedure
+
+`DELETE /v1/autopilot/procedures/{procedure_id}`
+
+MCP tool: `remove_procedure`, which takes the same fields.
+
+Remove a procedure. This cannot be undone: ask the person first.
+
+Scope: `autopilot:write`.
+
+It answers `204` with no body.
+
+### List integrations
+
+`GET /v1/tools/integrations`
+
+MCP tool: `list_integrations`, which takes the same fields.
+
+Every integration of the project: Stripe and calendars a person connected, and the business's own APIs. An integration shows the team facts about the customer they are talking to, loaded from an address when a conversation opens.
+
+Scope: `tools:read`.
+
+### Add an integration for the business's own API
+
+`POST /v1/tools/integrations`
+
+MCP tool: `add_integration`, which takes the same fields.
+
+Start an integration with the business's own API. It is a draft nobody sees until you give it an address and fields with `PATCH /v1/tools/integrations/{integration_id}` and set `status` to `active`.
+
+The answer carries `secret` this once: DeskHoot signs each request with it, so the API can check that the request is DeskHoot's. Store it where the API's code reads its secrets.
+
+Scope: `tools:write`.
+
+### Change an integration
+
+`PATCH /v1/tools/integrations/{integration_id}`
+
+MCP tool: `change_integration`, which takes the same fields.
+
+Give an integration its name, the address DeskHoot loads from (`endpoint_url`, which may carry variables such as `{customer.email}`), the `fields` to show from the answer, and the inboxes that see it. Send only what changes. Set `status` to `active` to show it to the team.
+
+Scope: `tools:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters)
+- `icon` (string | null, 1 to 40 characters)
+- `endpoint_url` (string | null, up to 2,048 characters)
+- `method` (string | null, one of `GET`, `POST`)
+- `headers` (list of objects | null, up to 10 items)
+  - `name` (string, 1 to 64 characters)
+  - `value` (string | null, up to 2,000 characters)
+- `fields` (list of objects | null, up to 40 items)
+  - `path` (string, 1 to 200 characters)
+  - `label` (string, up to 40 characters)
+  - `format` (string, up to 20 characters, default `text`)
+  - `shown` (boolean, default `false`)
+  - `see` (object)
+- `load_mode` (string | null, one of `auto`, `on_demand`)
+- `inbox_ids` (list of strings | null, up to 50 items)
+- `status` (string | null, one of `active`, `off`)
+- `command` (string | null, up to 40 characters)
+- `actions` (object | null)
+- `limit_currency` (string | null, up to 3 characters)
+
+### Remove an integration
+
+`DELETE /v1/tools/integrations/{integration_id}`
+
+MCP tool: `remove_integration`, which takes the same fields.
+
+Remove an integration with the business's own API. The team stops seeing its facts at once. This cannot be undone: ask the person first.
+
+Scope: `tools:write`.
+
+It answers `204` with no body.
+
+### Replace an integration's signing secret
+
+`POST /v1/tools/integrations/{integration_id}/secret`
+
+MCP tool: `replace_integration_secret`, which takes the same fields.
+
+Make a new signing secret. The old one stops working at once, so update the API's code in the same step.
+
+Scope: `tools:write`.
+
+### List actions
+
+`GET /v1/tools/actions`
+
+MCP tool: `list_actions`, which takes the same fields.
+
+Every action of the project. An action calls an address in the business's own system when a teammate, or AutoPilot, runs it in a conversation: extend a trial, resend an invoice.
+
+Scope: `tools:read`.
+
+### Add an action
+
+`POST /v1/tools/actions`
+
+MCP tool: `add_action`, which takes the same fields.
+
+Start an action. It is a draft nobody can run until you give it a name, an address and its inputs with `PATCH /v1/tools/actions/{action_id}` and set `status` to `active`. The answer carries its signing `secret` this once.
+
+Scope: `tools:write`.
+
+### Change an action
+
+`PATCH /v1/tools/actions/{action_id}`
+
+MCP tool: `change_action`, which takes the same fields.
+
+Give an action its name, what it does (`description`, which AutoPilot reads to decide when to offer it), the request it makes (`method`, `url`, `headers`, `body`), what it asks for (`inputs`), and who may run it (`rules`: for `agent` and `leader`, one of `free`, `approval` or `off`; for `autopilot`, one of `free`, `procedure` or `off`). Send only what changes.
+
+Ask the person before letting AutoPilot run an action without asking: it then acts in their system on a customer's word.
+
+Scope: `tools:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters)
+- `command` (string | null, up to 40 characters)
+- `description` (string | null, up to 600 characters)
+- `method` (string | null, one of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`)
+- `url` (string | null, up to 2,048 characters)
+- `headers` (list of objects | null, up to 10 items)
+  - `name` (string, 1 to 64 characters)
+  - `value` (string | null, up to 2,000 characters)
+- `body` (string | null, up to 8,000 characters)
+- `inputs` (list of objects | null, up to 40 items)
+  - `key` (string, 1 to 40 characters)
+  - `type` (string, up to 20 characters, default `text`)
+  - `description` (string, up to 200 characters)
+  - `required` (boolean, default `true`)
+  - `test` (string, up to 300 characters)
+- `rules` (object | null)
+- `see` (string | null, one of `all`, `picked`)
+- `see_fields` (list of strings | null, up to 40 items)
+- `inbox_ids` (list of strings | null, up to 100 items)
+- `status` (string | null, one of `active`, `off`)
+
+### Remove an action
+
+`DELETE /v1/tools/actions/{action_id}`
+
+MCP tool: `remove_action`, which takes the same fields.
+
+Remove an action. This cannot be undone: ask the person first.
+
+Scope: `tools:write`.
+
+It answers `204` with no body.
+
+### Replace an action's signing secret
+
+`POST /v1/tools/actions/{action_id}/secret`
+
+MCP tool: `replace_action_secret`, which takes the same fields.
+
+Make a new signing secret. The old one stops working at once.
+
+Scope: `tools:write`.
+
+### List forms
+
+`GET /v1/tools/forms`
+
+MCP tool: `list_forms`, which takes the same fields.
+
+Every form of the project. A form asks a customer for details inside the chat: a lead's contact details, or any fields the business needs. What customers answered is not read here.
+
+Scope: `tools:read`.
+
+### Add a form
+
+`POST /v1/tools/forms`
+
+MCP tool: `add_form`, which takes the same fields.
+
+Start a form: `lead` collects contact details, `data` any fields you name. Fill it in with `PATCH /v1/tools/forms/{form_id}`.
+
+Scope: `tools:write`.
+
+Send a JSON body:
+
+- `kind` (string, required, one of `lead`, `data`)
+
+### Change a form
+
+`PATCH /v1/tools/forms/{form_id}`
+
+MCP tool: `change_form`, which takes the same fields.
+
+Change a form's name, the words it opens with (`message`), its `fields`, and who may send it (`use`: `agent`, `autopilot`). Send only what changes.
+
+Scope: `tools:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters)
+- `command` (string | null, up to 40 characters)
+- `message` (string | null, up to 500 characters)
+- `fields` (list of objects | null, up to 20 items)
+  - `key` (string, up to 45 characters)
+  - `label` (string, 1 to 60 characters)
+  - `type` (string, up to 20 characters, default `text`)
+  - `required` (boolean, default `false`)
+- `use` (object | null)
+- `status` (string | null, one of `active`, `off`)
+
+### Remove a form
+
+`DELETE /v1/tools/forms/{form_id}`
+
+MCP tool: `remove_form`, which takes the same fields.
+
+Remove a form. What customers already answered is kept. Ask the person first.
+
+Scope: `tools:write`.
+
+It answers `204` with no body.
+
+### List webhooks
+
+`GET /v1/tools/webhooks`
+
+MCP tool: `list_webhooks`, which takes the same fields.
+
+Every webhook of the project: an address DeskHoot sends events to as they happen.
+
+Scope: `tools:read`.
+
+### Add a webhook
+
+`POST /v1/tools/webhooks`
+
+MCP tool: `add_webhook`, which takes the same fields.
+
+Send events to an address on the business's own server. The answer carries the signing `secret` this once: the server checks each delivery's signature with it.
+
+Scope: `tools:write`.
+
+Send a JSON body:
+
+- `url` (string, required, 1 to 2,048 characters)
+- `events` (list of strings, required, up to 20 items)
+
+### Get a webhook
+
+`GET /v1/tools/webhooks/{webhook_id}`
+
+MCP tool: `get_webhook`, which takes the same fields.
+
+One webhook, with its latest deliveries and whether each got through.
+
+Scope: `tools:read`.
+
+### Change a webhook
+
+`PATCH /v1/tools/webhooks/{webhook_id}`
+
+MCP tool: `change_webhook`, which takes the same fields.
+
+Change a webhook's address or events, or pause it. Send only what changes.
+
+Scope: `tools:write`.
+
+Send a JSON body:
+
+- `url` (string | null, 1 to 2,048 characters)
+- `events` (list of strings | null, up to 20 items)
+- `paused` (boolean | null)
+
+### Remove a webhook
+
+`DELETE /v1/tools/webhooks/{webhook_id}`
+
+MCP tool: `remove_webhook`, which takes the same fields.
+
+Remove a webhook. Events stop going to its address. Ask the person first.
+
+Scope: `tools:write`.
+
+It answers `204` with no body.
+
+### Send a test delivery
+
+`POST /v1/tools/webhooks/{webhook_id}/test`
+
+MCP tool: `test_webhook`, which takes the same fields.
+
+Send a test event to the webhook's address and say what came back.
+
+Scope: `tools:write`.
+
+### Replace a webhook's signing secret
+
+`POST /v1/tools/webhooks/{webhook_id}/secret`
+
+MCP tool: `replace_webhook_secret`, which takes the same fields.
+
+Make a new signing secret. The old one stops working at once.
+
+Scope: `tools:write`.
 
 ### Ask AutoPilot a question
 

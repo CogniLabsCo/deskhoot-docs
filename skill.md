@@ -47,7 +47,10 @@ What each call takes and answers is in https://docs.deskhoot.com/api-reference/o
 - **Opening the website once.** A widget counts as installed when the chat loads in a real browser. The install check tells you the code is in place; it cannot stand in for that visit.
 - **A plan.** When `GET /v1/project` answers `access.allowed: false`, give them `access.url`, wait, and call again.
 - **Email.** The project already has a support address (`email.address` in `GET /v1/setup`). Tell them it exists; its setup step turns done when an email arrives there.
-- **What has no call yet:** teammates, inboxes, more email addresses and integrations. Tell them these are done in the dashboard at `https://app.deskhoot.com`, and do not guess at endpoints.
+- **Signing in to Stripe, Cal.com or Calendly.** These are connected by the person, at `https://app.deskhoot.com/app/integrations`. The business's own API you connect yourself.
+- **Paying, and deleting or handing over the project.** These stay in the dashboard.
+
+Everything else has a call: more widgets and their routing, inboxes and who is in them, teammates and invitations, email addresses and domains, integrations with the business's own API, actions, forms, webhooks, business hours, and AutoPilot's guardrails and procedures. The API reference lists each one. Ask the person before you invite anyone, and before any call that deletes or removes something.
 
 ## Rules
 

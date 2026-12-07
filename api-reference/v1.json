@@ -102,6 +102,41 @@
       "apiKey": []
      }
     ]
+   },
+   "patch": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Change the project",
+    "description": "Change the project's name, timezone or how long a resolved conversation can be reopened.\nSend only what changes. Deleting the project, its plan and its owner stay with a person.\n\nScope: `project:write`.",
+    "operationId": "change_project",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProjectChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The project's settings after the change.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectSettings"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
    }
   },
   "/v1/setup": {
@@ -131,6 +166,68 @@
     ]
    }
   },
+  "/v1/hours": {
+   "get": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Get business hours and reminders",
+    "description": "When the team answers, and whether it is reminded of customers left waiting.\n\nScope: `project:read`.",
+    "operationId": "get_hours",
+    "responses": {
+     "200": {
+      "description": "The business hours and the reply reminders.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Hours"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Set business hours and reminders",
+    "description": "Set when the team answers, and the reminders for customers left waiting. Ask the person\nfor their hours: they are shown to customers.\n\nScope: `project:write`.",
+    "operationId": "set_hours",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HoursChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The business hours and reminders after the change.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Hours"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
   "/v1/widgets": {
    "get": {
     "tags": [
@@ -146,6 +243,41 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/WidgetList"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Widgets"
+    ],
+    "summary": "Create a widget",
+    "description": "Add another chat to the project: one with its own greeting, look, websites and routing, for\na second website or a second place on the same one (a landing page and the product behind\nthe sign-in, say).\n\nIt starts with the default widget's look and sends its chats to the default inbox. It loads\nnowhere until you give it websites, and its install code carries `data-inbox`, so both\nwidgets can sit on one site.\n\nScope: `widgets:write`.",
+    "operationId": "create_widget",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewWidget"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The new widget.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Widget"
         }
        }
       }
@@ -242,6 +374,36 @@
       "apiKey": []
      }
     ]
+   },
+   "delete": {
+    "tags": [
+     "Widgets"
+    ],
+    "summary": "Delete a widget",
+    "description": "Delete a widget nobody has chatted through. This cannot be undone: ask the person first.\n\nThe default widget cannot be deleted (`default_widget_required`: make another one the\ndefault first), and neither can one customers have chatted through (`widget_in_use`: it\nkeeps their history, so take its install code off the website instead).\n\nScope: `widgets:write`.",
+    "operationId": "delete_widget",
+    "parameters": [
+     {
+      "name": "widget_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Widget Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Deleted."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
    }
   },
   "/v1/widgets/{widget_id}/websites": {
@@ -277,6 +439,143 @@
     "responses": {
      "200": {
       "description": "The widget with its new list of websites.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Widget"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/widgets/{widget_id}/default": {
+   "post": {
+    "tags": [
+     "Widgets"
+    ],
+    "summary": "Make a widget the default",
+    "description": "Make this the widget an install code without `data-inbox` opens. The widget that was the\ndefault until now needs `data-inbox` in its install code from here on: read its new\n`install_code` and update the website, or its pages open this widget instead.\n\nScope: `widgets:write`.",
+    "operationId": "make_widget_default",
+    "parameters": [
+     {
+      "name": "widget_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Widget Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The widget, now the default.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Widget"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/widgets/{widget_id}/routing": {
+   "put": {
+    "tags": [
+     "Widgets"
+    ],
+    "summary": "Set where a widget's chats go",
+    "description": "Say which inbox this widget's chats go to: one inbox, the one Smart Routing picks from the\nfirst message, or the one the customer picks from a menu. Send the whole setting.\n\nScope: `widgets:write`.",
+    "operationId": "set_widget_routing",
+    "parameters": [
+     {
+      "name": "widget_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Widget Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoutingChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The widget with its new routing.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Widget"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/widgets/{widget_id}/notification": {
+   "put": {
+    "tags": [
+     "Widgets"
+    ],
+    "summary": "Set a widget's customer emails",
+    "description": "Say what this widget's customers get by email when a reply stays unseen in the chat, and\nwhich address it comes from. `notification_not_ready` means email cannot be sent yet for the\nchoice you made; its message says why.\n\nScope: `widgets:write`.",
+    "operationId": "set_widget_notification",
+    "parameters": [
+     {
+      "name": "widget_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Widget Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NotificationChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The widget with its new setting.",
       "content": {
        "application/json": {
         "schema": {
@@ -331,6 +630,1913 @@
         "schema": {
          "$ref": "#/components/schemas/Check"
         }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/inboxes": {
+   "get": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "List inboxes",
+    "description": "Every inbox, with how conversations are handed out in it and which widgets and email\naddresses send theirs to it. A new project has one, named Support.\n\nScope: `inboxes:read`.",
+    "operationId": "list_inboxes",
+    "responses": {
+     "200": {
+      "description": "Every inbox of the project, the default one first.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxList"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Create an inbox",
+    "description": "Add an inbox. Nothing is sent to it until a widget's routing (`PUT\n/v1/widgets/{widget_id}/routing`) or an email address's names it, and only admins see it\nuntil members are added.\n\nScope: `inboxes:write`.",
+    "operationId": "create_inbox",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewInbox"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The new inbox.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Inbox"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/inboxes/{inbox_id}": {
+   "get": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Get an inbox",
+    "description": "One inbox.\n\nScope: `inboxes:read`.",
+    "operationId": "get_inbox",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The inbox.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Inbox"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "patch": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Change an inbox",
+    "description": "Change an inbox. Send only what changes. An inbox a widget or an email address still sends\nto cannot be archived (`inbox_in_use`): move their routing first.\n\nScope: `inboxes:write`.",
+    "operationId": "change_inbox",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InboxChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The inbox after the change.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Inbox"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Delete an inbox",
+    "description": "Delete an inbox that was never used. This cannot be undone: ask the person first.\n\nThe default inbox cannot be deleted, and neither can one that a widget or an email address\nsends to or that has held conversations (`inbox_in_use`): archive that one instead, with\n`PATCH /v1/inboxes/{inbox_id}`.\n\nScope: `inboxes:write`.",
+    "operationId": "delete_inbox",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Deleted."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/inboxes/{inbox_id}/default": {
+   "post": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Make an inbox the default",
+    "description": "Make this the inbox that takes whatever is sent nowhere else.\n\nScope: `inboxes:write`.",
+    "operationId": "make_inbox_default",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The inbox, now the default.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Inbox"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/inboxes/{inbox_id}/members": {
+   "get": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "List an inbox's members",
+    "description": "Everyone in the inbox. Admins are in every inbox.\n\nScope: `inboxes:read`.",
+    "operationId": "list_inbox_members",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Everyone in the inbox.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxMembers"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Add teammates to an inbox",
+    "description": "Put teammates in an inbox, so they see its conversations. Someone who is not on the team\nyet is invited first, with `POST /v1/team/invitations`, which can name their inboxes.\n\nScope: `inboxes:write`.",
+    "operationId": "add_inbox_members",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MembersToAdd"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Everyone in the inbox now.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxMembers"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/inboxes/{inbox_id}/members/{user_id}": {
+   "put": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Make someone a leader of an inbox, or not",
+    "description": "Say whether a member leads this inbox. Admins cannot be changed here (`admin_locked`).\n\nScope: `inboxes:write`.",
+    "operationId": "set_inbox_member",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MemberChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Everyone in the inbox now.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxMembers"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Inboxes"
+    ],
+    "summary": "Take someone out of an inbox",
+    "description": "Take a teammate out of an inbox. Their open conversations there go back to unassigned.\nThey stay on the team. Admins are in every inbox and cannot be taken out (`admin_locked`).\n\nScope: `inboxes:write`.",
+    "operationId": "remove_inbox_member",
+    "parameters": [
+     {
+      "name": "inbox_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Inbox Id"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/team": {
+   "get": {
+    "tags": [
+     "Team"
+    ],
+    "summary": "Get the team",
+    "description": "Everyone on the project with their role and inboxes, the invitations still open, and how\nmany seats are used.\n\nScope: `team:read`.",
+    "operationId": "get_team",
+    "responses": {
+     "200": {
+      "description": "The teammates, the open invitations and the seats.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Team"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/team/invitations": {
+   "post": {
+    "tags": [
+     "Team"
+    ],
+    "summary": "Invite a teammate",
+    "description": "Send someone an invitation by email. It carries the name of the person who let you in, and\nlasts seven days. Ask the person who they want on the team before you send any: an\ninvitation goes to a real inbox.\n\n`seats_full` means the plan has no seat left; `already_member` that they are on the team.\n\nScope: `team:write`.",
+    "operationId": "invite_teammate",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewInvitation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The invitation.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Invitation"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/team/invitations/{invitation_id}/resend": {
+   "post": {
+    "tags": [
+     "Team"
+    ],
+    "summary": "Send an invitation again",
+    "description": "Send an open or expired invitation again. The old link stops working and the new\ninvitation has a new ID.\n\nScope: `team:write`.",
+    "operationId": "resend_invitation",
+    "parameters": [
+     {
+      "name": "invitation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Invitation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The new invitation, which replaces the old one.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Invitation"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/team/invitations/{invitation_id}": {
+   "delete": {
+    "tags": [
+     "Team"
+    ],
+    "summary": "Take an invitation back",
+    "description": "Take back an invitation nobody has accepted. Its link stops working and its seat is free.\n\nScope: `team:write`.",
+    "operationId": "revoke_invitation",
+    "parameters": [
+     {
+      "name": "invitation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Invitation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Revoked."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/team/{user_id}": {
+   "patch": {
+    "tags": [
+     "Team"
+    ],
+    "summary": "Change a teammate's role or inboxes",
+    "description": "Change someone's role, or the inboxes they are in. Send only what changes. The owner\nstays an admin, and the last admin cannot be made an agent.\n\nScope: `team:write`.",
+    "operationId": "change_teammate",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TeammateChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The team after the change.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Team"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Team"
+    ],
+    "summary": "Remove a teammate",
+    "description": "Take someone off the project. They lose access at once and their open conversations go\nback to unassigned. Ask the person first: putting them back takes a new invitation.\n\nThe owner cannot be removed (`owner_required`).\n\nScope: `team:write`.",
+    "operationId": "remove_teammate",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/emails": {
+   "get": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "List email addresses",
+    "description": "The project's support addresses. Every project has one from the start: customers can\nwrite to it at once, and their emails arrive in the inbox it is routed to.\n\nScope: `email:read`.",
+    "operationId": "list_emails",
+    "responses": {
+     "200": {
+      "description": "Every support address of the project.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmailList"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Add an email address",
+    "description": "Add a support address. A free one works at once. A custom one needs a domain that is\nconnected (`domain_not_verified` otherwise): add the domain with `POST /v1/email-domains`.\nIts emails go to the default inbox until its routing says otherwise.\n\nScope: `email:write`.",
+    "operationId": "add_email",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewEmail"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The new address.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Email"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/emails/{email_id}": {
+   "get": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Get an email address",
+    "description": "One support address.\n\nScope: `email:read`.",
+    "operationId": "get_email",
+    "parameters": [
+     {
+      "name": "email_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Email Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The address.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Email"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "patch": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Change an email address",
+    "description": "Rename a support address, or move it onto one of the project's domains.\n\nScope: `email:write`.",
+    "operationId": "change_email",
+    "parameters": [
+     {
+      "name": "email_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Email Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The address after the change.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Email"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Delete an email address",
+    "description": "Delete a support address. Emails sent to it afterwards are not received. This cannot be\nundone: ask the person first. A project keeps at least one address.\n\nScope: `email:write`.",
+    "operationId": "delete_email",
+    "parameters": [
+     {
+      "name": "email_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Email Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Deleted."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/emails/{email_id}/routing": {
+   "put": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Set where an address's emails go",
+    "description": "Say which inbox this address's emails go to: one inbox, or the one Smart Routing picks.\n\nScope: `email:write`.",
+    "operationId": "set_email_routing",
+    "parameters": [
+     {
+      "name": "email_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Email Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailRouteChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The address with its new routing.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Email"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/email-domains": {
+   "get": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "List the project's email domains",
+    "description": "The project's own domains for support addresses, and the DNS records each still needs.\n\nScope: `email:read`.",
+    "operationId": "list_email_domains",
+    "responses": {
+     "200": {
+      "description": "The domains, with the DNS records each one needs.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmailDomainList"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Connect a domain for email",
+    "description": "Start connecting one of the business's own domains, so support addresses can be on it.\nThe answer carries the DNS records to add at the domain's DNS host. Add them if you manage\nthat DNS; otherwise give them to the person. Then call the check until `status` is\n`verified`, which can take from minutes to a day.\n\nScope: `email:write`.",
+    "operationId": "add_email_domain",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewDomain"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The domain, with the DNS records to add.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmailDomain"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/email-domains/{domain_id}/check": {
+   "post": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Check a domain's DNS records",
+    "description": "Look for the domain's DNS records again. DeskHoot also checks by itself, so this only\nsaves waiting.\n\nScope: `email:write`.",
+    "operationId": "check_email_domain",
+    "parameters": [
+     {
+      "name": "domain_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Domain Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The domain as it stands now.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmailDomain"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/email-domains/{domain_id}": {
+   "delete": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Remove an email domain",
+    "description": "Disconnect a domain. Addresses that exist only on it have to be deleted first\n(`domain_in_use`). Ask the person first.\n\nScope: `email:write`.",
+    "operationId": "remove_email_domain",
+    "parameters": [
+     {
+      "name": "domain_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Domain Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/autopilot/guardrails": {
+   "get": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Get AutoPilot's guardrails",
+    "description": "How many messages a customer may send AutoPilot in a stretch of time, what it says when\nthey pass that, and whether it sets spam aside.\n\nScope: `autopilot:read`.",
+    "operationId": "get_autopilot_guardrails",
+    "responses": {
+     "200": {
+      "description": "The message limit and spam detection, with their limits and defaults.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Set AutoPilot's guardrails",
+    "description": "Set the message limit (`rate_messages` in `rate_seconds`), the words shown at the limit\n(`rate_message`), and spam detection (`spam_enabled`, `spam_rules`). Send the whole\nsetting; an emptied text goes back to DeskHoot's own.\n\nScope: `autopilot:write`.",
+    "operationId": "set_autopilot_guardrails",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GuardrailsInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The guardrails after the change.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/autopilot/procedures": {
+   "get": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "List AutoPilot's procedures",
+    "description": "Every procedure: steps AutoPilot follows for one kind of request, such as a refund,\nwhich may use the project's actions and forms. `problems` says why one cannot run as it is.\n\nScope: `autopilot:read`.",
+    "operationId": "list_procedures",
+    "responses": {
+     "200": {
+      "description": "Every procedure, and the templates a new one can start from.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Add a procedure",
+    "description": "Start a procedure. It is off until `PATCH /v1/autopilot/procedures/{procedure_id}` sets\n`status` to `active`.\n\nScope: `autopilot:write`.",
+    "operationId": "add_procedure",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewProcedure"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The new procedure, switched off.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/autopilot/procedures/{procedure_id}": {
+   "get": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Get a procedure",
+    "description": "One procedure.\n\nScope: `autopilot:read`.",
+    "operationId": "get_procedure",
+    "parameters": [
+     {
+      "name": "procedure_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Procedure Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The procedure.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "patch": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Change a procedure",
+    "description": "Change a procedure's name, when AutoPilot should use it (`when_to_use`), its `steps`, or\nswitch it on. Send only what changes. Ask the person before switching on a procedure that\nruns an action: AutoPilot then acts in their system by itself.\n\nScope: `autopilot:write`.",
+    "operationId": "change_procedure",
+    "parameters": [
+     {
+      "name": "procedure_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Procedure Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProcedureUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The procedure after the change.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Remove a procedure",
+    "description": "Remove a procedure. This cannot be undone: ask the person first.\n\nScope: `autopilot:write`.",
+    "operationId": "remove_procedure",
+    "parameters": [
+     {
+      "name": "procedure_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Procedure Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/integrations": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "List integrations",
+    "description": "Every integration of the project: Stripe and calendars a person connected, and the\nbusiness's own APIs. An integration shows the team facts about the customer they are\ntalking to, loaded from an address when a conversation opens.\n\nScope: `tools:read`.",
+    "operationId": "list_integrations",
+    "responses": {
+     "200": {
+      "description": "Every integration, with the variables an address may use.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Add an integration for the business's own API",
+    "description": "Start an integration with the business's own API. It is a draft nobody sees until you\ngive it an address and fields with `PATCH /v1/tools/integrations/{integration_id}` and set\n`status` to `active`.\n\nThe answer carries `secret` this once: DeskHoot signs each request with it, so the API can\ncheck that the request is DeskHoot's. Store it where the API's code reads its secrets.\n\nScope: `tools:write`.",
+    "operationId": "add_integration",
+    "responses": {
+     "201": {
+      "description": "The new integration as a draft, with its signing secret.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/integrations/{integration_id}": {
+   "patch": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Change an integration",
+    "description": "Give an integration its name, the address DeskHoot loads from (`endpoint_url`, which may\ncarry variables such as `{customer.email}`), the `fields` to show from the answer, and the\ninboxes that see it. Send only what changes. Set `status` to `active` to show it to the team.\n\nScope: `tools:write`.",
+    "operationId": "change_integration",
+    "parameters": [
+     {
+      "name": "integration_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Integration Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The integration after the change.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Remove an integration",
+    "description": "Remove an integration with the business's own API. The team stops seeing its facts at\nonce. This cannot be undone: ask the person first.\n\nScope: `tools:write`.",
+    "operationId": "remove_integration",
+    "parameters": [
+     {
+      "name": "integration_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Integration Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/integrations/{integration_id}/secret": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Replace an integration's signing secret",
+    "description": "Make a new signing secret. The old one stops working at once, so update the API's code\nin the same step.\n\nScope: `tools:write`.",
+    "operationId": "replace_integration_secret",
+    "parameters": [
+     {
+      "name": "integration_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Integration Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The new secret, shown this once.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/actions": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "List actions",
+    "description": "Every action of the project. An action calls an address in the business's own system\nwhen a teammate, or AutoPilot, runs it in a conversation: extend a trial, resend an invoice.\n\nScope: `tools:read`.",
+    "operationId": "list_actions",
+    "responses": {
+     "200": {
+      "description": "Every action.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Add an action",
+    "description": "Start an action. It is a draft nobody can run until you give it a name, an address and\nits inputs with `PATCH /v1/tools/actions/{action_id}` and set `status` to `active`. The\nanswer carries its signing `secret` this once.\n\nScope: `tools:write`.",
+    "operationId": "add_action",
+    "responses": {
+     "201": {
+      "description": "The new action as a draft, with its signing secret.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/actions/{action_id}": {
+   "patch": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Change an action",
+    "description": "Give an action its name, what it does (`description`, which AutoPilot reads to decide\nwhen to offer it), the request it makes (`method`, `url`, `headers`, `body`), what it asks\nfor (`inputs`), and who may run it (`rules`: for `agent` and `leader`, one of `free`,\n`approval` or `off`; for `autopilot`, one of `free`, `procedure` or `off`). Send only what\nchanges.\n\nAsk the person before letting AutoPilot run an action without asking: it then acts in their\nsystem on a customer's word.\n\nScope: `tools:write`.",
+    "operationId": "change_action",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActionUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The action after the change.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Remove an action",
+    "description": "Remove an action. This cannot be undone: ask the person first.\n\nScope: `tools:write`.",
+    "operationId": "remove_action",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/actions/{action_id}/secret": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Replace an action's signing secret",
+    "description": "Make a new signing secret. The old one stops working at once.\n\nScope: `tools:write`.",
+    "operationId": "replace_action_secret",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The new secret, shown this once.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/forms": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "List forms",
+    "description": "Every form of the project. A form asks a customer for details inside the chat: a lead's\ncontact details, or any fields the business needs. What customers answered is not read here.\n\nScope: `tools:read`.",
+    "operationId": "list_forms",
+    "responses": {
+     "200": {
+      "description": "Every form.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Add a form",
+    "description": "Start a form: `lead` collects contact details, `data` any fields you name. Fill it in\nwith `PATCH /v1/tools/forms/{form_id}`.\n\nScope: `tools:write`.",
+    "operationId": "add_form",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FormInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The new form.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/forms/{form_id}": {
+   "patch": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Change a form",
+    "description": "Change a form's name, the words it opens with (`message`), its `fields`, and who may send\nit (`use`: `agent`, `autopilot`). Send only what changes.\n\nScope: `tools:write`.",
+    "operationId": "change_form",
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Form Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FormUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The form after the change.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Remove a form",
+    "description": "Remove a form. What customers already answered is kept. Ask the person first.\n\nScope: `tools:write`.",
+    "operationId": "remove_form",
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Form Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/webhooks": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "List webhooks",
+    "description": "Every webhook of the project: an address DeskHoot sends events to as they happen.\n\nScope: `tools:read`.",
+    "operationId": "list_webhooks",
+    "responses": {
+     "200": {
+      "description": "Every webhook.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Add a webhook",
+    "description": "Send events to an address on the business's own server. The answer carries the signing\n`secret` this once: the server checks each delivery's signature with it.\n\nScope: `tools:write`.",
+    "operationId": "add_webhook",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WebhookInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "The new webhook, with its signing secret.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/webhooks/{webhook_id}": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Get a webhook",
+    "description": "One webhook, with its latest deliveries and whether each got through.\n\nScope: `tools:read`.",
+    "operationId": "get_webhook",
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Webhook Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The webhook with its latest deliveries.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "patch": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Change a webhook",
+    "description": "Change a webhook's address or events, or pause it. Send only what changes.\n\nScope: `tools:write`.",
+    "operationId": "change_webhook",
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Webhook Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WebhookUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The webhook after the change.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Remove a webhook",
+    "description": "Remove a webhook. Events stop going to its address. Ask the person first.\n\nScope: `tools:write`.",
+    "operationId": "remove_webhook",
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Webhook Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Removed."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/webhooks/{webhook_id}/test": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Send a test delivery",
+    "description": "Send a test event to the webhook's address and say what came back.\n\nScope: `tools:write`.",
+    "operationId": "test_webhook",
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Webhook Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Whether the test got through.",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tools/webhooks/{webhook_id}/secret": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Replace a webhook's signing secret",
+    "description": "Make a new signing secret. The old one stops working at once.\n\nScope: `tools:write`.",
+    "operationId": "replace_webhook_secret",
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Webhook Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The new secret, shown this once.",
+      "content": {
+       "application/json": {
+        "schema": {}
        }
       }
      }
@@ -814,6 +3020,198 @@
      "url"
     ],
     "title": "Access"
+   },
+   "ActionUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 600
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "GET",
+         "POST",
+         "PUT",
+         "PATCH",
+         "DELETE"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2048
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "headers": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/HeaderInput"
+        },
+        "type": "array",
+        "maxItems": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headers"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 8000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "inputs": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/InputSpec"
+        },
+        "type": "array",
+        "maxItems": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inputs"
+     },
+     "rules": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object",
+        "maxProperties": 5
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rules"
+     },
+     "see": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "all",
+         "picked"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "See"
+     },
+     "see_fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array",
+        "maxItems": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "See Fields"
+     },
+     "inbox_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox Ids"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ActionUpdate"
    },
    "Ask": {
     "properties": {
@@ -1637,6 +4035,1027 @@
     ],
     "title": "DataSources"
    },
+   "DnsRecord": {
+    "properties": {},
+    "additionalProperties": true,
+    "type": "object",
+    "title": "DnsRecord"
+   },
+   "Email": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Its name in the dashboard."
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "free",
+       "custom"
+      ],
+      "title": "Kind",
+      "description": "`free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains."
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address",
+      "description": "The address customers write to."
+     },
+     "ready": {
+      "type": "boolean",
+      "title": "Ready",
+      "description": "False while a custom address waits for its domain to be connected."
+     },
+     "domain_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Domain Id",
+      "description": "The domain a custom address is on."
+     },
+     "autopilot": {
+      "type": "boolean",
+      "title": "Autopilot",
+      "description": "Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`."
+     },
+     "routing": {
+      "$ref": "#/components/schemas/EmailRoute"
+     },
+     "last_received_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Received At",
+      "description": "When an email last arrived here. Null: none has."
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "address",
+     "ready",
+     "domain_id",
+     "autopilot",
+     "routing",
+     "last_received_at",
+     "created_at"
+    ],
+    "title": "Email",
+    "example": {
+     "address": "acme-support-k3f9@reply.deskhoot.com",
+     "autopilot": false,
+     "created_at": "2026-12-02T09:39:54Z",
+     "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
+     "kind": "free",
+     "name": "Support",
+     "ready": true,
+     "routing": {
+      "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+      "mode": "inbox",
+      "routing_inboxes": []
+     }
+    }
+   },
+   "EmailChange": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "free",
+         "custom"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind",
+      "description": "Send it to give the address a new form. Left out: the address stays."
+     },
+     "local_part": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Local Part"
+     },
+     "domain_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Domain Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "EmailChange",
+    "example": {
+     "name": "Billing"
+    }
+   },
+   "EmailDomain": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "domain": {
+      "type": "string",
+      "title": "Domain"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`verified` once its DNS records are found. Until then the person, or you if you manage their DNS, has to add `records`."
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/DnsRecord"
+      },
+      "type": "array",
+      "title": "Records",
+      "description": "The DNS records to add at the domain's DNS host, each with its type, name and value."
+     },
+     "dns_provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dns Provider",
+      "description": "Who hosts the domain's DNS, when it can be told."
+     },
+     "addresses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Addresses",
+      "description": "The support addresses on this domain."
+     },
+     "checked_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checked At"
+     },
+     "verified_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verified At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "domain",
+     "status",
+     "records",
+     "dns_provider",
+     "addresses",
+     "checked_at",
+     "verified_at",
+     "created_at"
+    ],
+    "title": "EmailDomain"
+   },
+   "EmailDomainList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/EmailDomain"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "description": "How many domains the project's plan includes."
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor",
+      "description": "Always null."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "limit",
+     "next_cursor"
+    ],
+    "title": "EmailDomainList"
+   },
+   "EmailList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Email"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor",
+      "description": "Always null."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "EmailList"
+   },
+   "EmailRoute": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "inbox",
+       "smart"
+      ],
+      "title": "Mode",
+      "description": "`inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`."
+     },
+     "inbox_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Inbox Id"
+     },
+     "routing_inboxes": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Routing Inboxes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mode",
+     "inbox_id",
+     "routing_inboxes"
+    ],
+    "title": "EmailRoute"
+   },
+   "EmailRouteChange": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "inbox",
+       "smart"
+      ],
+      "title": "Mode"
+     },
+     "inbox_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Inbox Id",
+      "description": "The inbox its emails go to, and the fallback for `smart`."
+     },
+     "routing_inboxes": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Routing Inboxes",
+      "description": "For `smart`: the inboxes to choose between."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mode",
+     "inbox_id"
+    ],
+    "title": "EmailRouteChange",
+    "example": {
+     "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+     "mode": "inbox"
+    }
+   },
+   "FormInput": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "lead",
+       "data"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "FormInput"
+   },
+   "FormUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/app__api__forms__FieldInput"
+        },
+        "type": "array",
+        "maxItems": 20,
+        "minItems": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fields"
+     },
+     "use": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "type": "object",
+        "maxProperties": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Use"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FormUpdate"
+   },
+   "GuardrailsInput": {
+    "properties": {
+     "rate_messages": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Rate Messages"
+     },
+     "rate_seconds": {
+      "type": "integer",
+      "maximum": 3600.0,
+      "minimum": 10.0,
+      "title": "Rate Seconds"
+     },
+     "rate_message": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Rate Message"
+     },
+     "spam_enabled": {
+      "type": "boolean",
+      "title": "Spam Enabled"
+     },
+     "spam_rules": {
+      "type": "string",
+      "maxLength": 2000,
+      "title": "Spam Rules"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "rate_messages",
+     "rate_seconds",
+     "rate_message",
+     "spam_enabled",
+     "spam_rules"
+    ],
+    "title": "GuardrailsInput",
+    "description": "The whole page. An emptied message or spam rule goes back to its default."
+   },
+   "HeaderInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "HeaderInput"
+   },
+   "Hours": {
+    "properties": {
+     "business_hours": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Business Hours",
+      "description": "When the team answers. `timezone`; `weekly`: for each weekday `\"0\"` (Monday) to `\"6\"` (Sunday), up to four `[start, end]` times such as `[\"09:00\", \"17:00\"]`, a day left out being closed; `exceptions`: the same for single dates such as `\"2026-12-25\"`, an empty list being closed all day; `labels`: a name for an exception. Empty: open at all hours."
+     },
+     "reminders": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Reminders",
+      "description": "Reminders for the team when a customer waits for a reply. `enabled`; `minutes`: how long a customer waits before the reminder, 5 to 10080; `inbox_ids`: the inboxes it applies to, empty meaning all."
+     }
+    },
+    "type": "object",
+    "required": [
+     "business_hours",
+     "reminders"
+    ],
+    "title": "Hours",
+    "example": {
+     "business_hours": {
+      "exceptions": {
+       "2026-12-25": []
+      },
+      "labels": {
+       "2026-12-25": "Christmas"
+      },
+      "timezone": "Europe/Berlin",
+      "weekly": {
+       "0": [
+        [
+         "09:00",
+         "17:00"
+        ]
+       ],
+       "1": [
+        [
+         "09:00",
+         "17:00"
+        ]
+       ],
+       "2": [
+        [
+         "09:00",
+         "17:00"
+        ]
+       ],
+       "3": [
+        [
+         "09:00",
+         "17:00"
+        ]
+       ],
+       "4": [
+        [
+         "09:00",
+         "15:00"
+        ]
+       ]
+      }
+     },
+     "reminders": {
+      "enabled": true,
+      "inbox_ids": [],
+      "minutes": 30
+     }
+    }
+   },
+   "HoursChange": {
+    "properties": {
+     "business_hours": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Hours",
+      "description": "The whole of the business hours, in the form `GET /v1/hours` answers with. Left out: they stay."
+     },
+     "reminders": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reminders",
+      "description": "The whole of the reminders setting. Left out: it stays."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "HoursChange",
+    "example": {
+     "business_hours": {
+      "timezone": "Europe/Berlin",
+      "weekly": {
+       "0": [
+        [
+         "09:00",
+         "17:00"
+        ]
+       ],
+       "1": [
+        [
+         "09:00",
+         "17:00"
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "Inbox": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "What belongs here, in a sentence. Smart Routing reads it to choose between inboxes."
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon",
+      "description": "An icon key, or null for the inbox's first letter."
+     },
+     "assignment": {
+      "type": "string",
+      "enum": [
+       "manual",
+       "auto"
+      ],
+      "title": "Assignment",
+      "description": "`manual`: teammates take conversations themselves. `auto`: each new one is given to an available member."
+     },
+     "is_default": {
+      "type": "boolean",
+      "title": "Is Default",
+      "description": "True for the inbox that takes whatever is sent nowhere else. There is always one."
+     },
+     "archived": {
+      "type": "boolean",
+      "title": "Archived",
+      "description": "True when it takes no new conversations and keeps its history."
+     },
+     "member_count": {
+      "type": "integer",
+      "title": "Member Count",
+      "description": "Teammates in it. Admins are in every inbox and are not counted."
+     },
+     "leads": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Leads",
+      "description": "The names of its leaders."
+     },
+     "used_by": {
+      "items": {
+       "$ref": "#/components/schemas/UsedBy"
+      },
+      "type": "array",
+      "title": "Used By",
+      "description": "The widgets and email addresses that send conversations here."
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "description",
+     "icon",
+     "assignment",
+     "is_default",
+     "archived",
+     "member_count",
+     "leads",
+     "used_by",
+     "created_at"
+    ],
+    "title": "Inbox",
+    "example": {
+     "archived": false,
+     "assignment": "auto",
+     "created_at": "2026-12-02T09:39:54Z",
+     "description": "Invoices, refunds and plan changes",
+     "icon": "credit-card",
+     "id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+     "is_default": false,
+     "leads": [
+      "Sam Kowalski"
+     ],
+     "member_count": 2,
+     "name": "Billing",
+     "used_by": [
+      {
+       "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+       "kind": "widget",
+       "name": "Acme"
+      }
+     ]
+    }
+   },
+   "InboxChange": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon",
+      "description": "An icon key. Send an empty string to go back to the inbox's first letter."
+     },
+     "assignment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "manual",
+         "auto"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assignment"
+     },
+     "archived": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived",
+      "description": "True stops new conversations coming here and keeps the history. False brings it back."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "InboxChange",
+    "example": {
+     "assignment": "auto"
+    }
+   },
+   "InboxList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Inbox"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor",
+      "description": "Always null: a project's inboxes come in one page."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "InboxList"
+   },
+   "InboxMember": {
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "User Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "agent"
+      ],
+      "title": "Role",
+      "description": "Their role in the project."
+     },
+     "is_lead": {
+      "type": "boolean",
+      "title": "Is Lead",
+      "description": "Whether they lead this inbox: a leader sees and assigns everything in it."
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "role",
+     "is_lead"
+    ],
+    "title": "InboxMember"
+   },
+   "InboxMembers": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/InboxMember"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor",
+      "description": "Always null."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "InboxMembers"
+   },
+   "InputSpec": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Key"
+     },
+     "type": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Type",
+      "default": "text"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Description",
+      "default": ""
+     },
+     "required": {
+      "type": "boolean",
+      "title": "Required",
+      "default": true
+     },
+     "test": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Test",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "InputSpec"
+   },
    "Instructions": {
     "properties": {
      "template": {
@@ -1755,6 +5174,62 @@
      "general": "Answer in two or three short sentences. Say 'we' for Acme.",
      "template": "custom"
     }
+   },
+   "Invitation": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "agent"
+      ],
+      "title": "Role"
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Inbox Ids",
+      "description": "The inboxes they join when they accept."
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`pending` until they accept. `expired` after seven days: send it again."
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "role",
+     "inbox_ids",
+     "status",
+     "expires_at",
+     "created_at"
+    ],
+    "title": "Invitation"
    },
    "KeyInfo": {
     "properties": {
@@ -2156,6 +5631,316 @@
     "title": "LookChange",
     "description": "The parts of the look to change. What is left out stays as it is."
    },
+   "MemberChange": {
+    "properties": {
+     "is_lead": {
+      "type": "boolean",
+      "title": "Is Lead",
+      "description": "Whether they lead this inbox."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "is_lead"
+    ],
+    "title": "MemberChange",
+    "example": {
+     "is_lead": true
+    }
+   },
+   "MembersToAdd": {
+    "properties": {
+     "user_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "User Ids",
+      "description": "Teammates of the project, by `user_id` from `GET /v1/team`."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "user_ids"
+    ],
+    "title": "MembersToAdd",
+    "example": {
+     "user_ids": [
+      "0b8f6a55-3c0b-4a67-9a52-58f2f5a0c0de"
+     ]
+    }
+   },
+   "MenuChoice": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "Kept when the option is edited, so a chat that is already open still sends a known one."
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "What the customer picks."
+     },
+     "inbox_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox Id",
+      "description": "The inbox chats that pick this go to."
+     },
+     "reply": {
+      "type": "string",
+      "title": "Reply",
+      "description": "What the chat says back when this is picked. Empty: nothing."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "inbox_id",
+     "reply"
+    ],
+    "title": "MenuChoice"
+   },
+   "NewDomain": {
+    "properties": {
+     "domain": {
+      "type": "string",
+      "maxLength": 260,
+      "title": "Domain",
+      "description": "A subdomain the business owns, such as help.acme.com. Emails to addresses on it then arrive in DeskHoot."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "domain"
+    ],
+    "title": "NewDomain",
+    "example": {
+     "domain": "help.acme.com"
+    }
+   },
+   "NewEmail": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "description": "Its name in the dashboard, such as Billing."
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "free",
+       "custom"
+      ],
+      "title": "Kind",
+      "description": "`free`: DeskHoot makes an address. `custom`: `local_part` at one of the project's connected domains.",
+      "default": "free"
+     },
+     "local_part": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Local Part",
+      "description": "For `custom`: the part before the @, such as `billing`."
+     },
+     "domain_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Domain Id",
+      "description": "For `custom`: a connected domain from `GET /v1/email-domains`."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "NewEmail",
+    "example": {
+     "domain_id": "3f2b7f6a-7a51-4c1b-9c3d-0f6a7d1e2b3c",
+     "kind": "custom",
+     "local_part": "billing",
+     "name": "Billing"
+    }
+   },
+   "NewInbox": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Description",
+      "description": "What belongs here, in a sentence. Smart Routing reads it to choose between inboxes.",
+      "default": ""
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon",
+      "description": "An icon key such as `credit-card`, `wrench` or `users`. Left out: the inbox's first letter."
+     },
+     "assignment": {
+      "type": "string",
+      "enum": [
+       "manual",
+       "auto"
+      ],
+      "title": "Assignment",
+      "description": "`manual`: teammates take conversations themselves. `auto`: each new one is given to an available member.",
+      "default": "manual"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "NewInbox",
+    "example": {
+     "assignment": "auto",
+     "description": "Invoices, refunds and plan changes",
+     "name": "Billing"
+    }
+   },
+   "NewInvitation": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "agent"
+      ],
+      "title": "Role",
+      "description": "`agent` answers conversations in their inboxes. `admin` sees and changes everything.",
+      "default": "agent"
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Inbox Ids",
+      "description": "The inboxes they join. Left empty: the default inbox."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "title": "NewInvitation",
+    "example": {
+     "email": "ada@acme.com",
+     "inbox_ids": [
+      "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+     ],
+     "role": "agent"
+    }
+   },
+   "NewProcedure": {
+    "properties": {
+     "template": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template",
+      "description": "A template's key from `GET /v1/autopilot/procedures`, to start from. Left out: an empty procedure."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "NewProcedure",
+    "example": {}
+   },
+   "NewWidget": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "description": "The widget's name in the dashboard. It also becomes the title at the top of the chat, which `PATCH /v1/widgets/{widget_id}` changes."
+     },
+     "install_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Install Id",
+      "description": "What its install code names it by (`data-inbox`). Lowercase letters, numbers and dashes. Left out: made from the name."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "NewWidget",
+    "example": {
+     "install_id": "dashboard",
+     "name": "Dashboard chat"
+    }
+   },
    "Next": {
     "properties": {
      "action": {
@@ -2219,6 +6004,75 @@
      "note"
     ],
     "title": "Next"
+   },
+   "Notification": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "off",
+       "notify",
+       "full"
+      ],
+      "title": "Mode",
+      "description": "`full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing."
+     },
+     "email_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Id",
+      "description": "The email address (`GET /v1/emails`) these are sent from. Null: the project's main one."
+     }
+    },
+    "type": "object",
+    "required": [
+     "mode",
+     "email_id"
+    ],
+    "title": "Notification"
+   },
+   "NotificationChange": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "off",
+       "notify",
+       "full"
+      ],
+      "title": "Mode",
+      "description": "`full`: the reply itself goes out by email and the customer can answer by email. `notify`: a short note with a link back to the chat. `off`: nothing."
+     },
+     "email_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email Id",
+      "description": "The email address these are sent from. Null: the project's main one. Left out: the one it has."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mode"
+    ],
+    "title": "NotificationChange",
+    "example": {
+     "mode": "full"
+    }
    },
    "Overview": {
     "properties": {
@@ -2300,6 +6154,36 @@
      }
     }
    },
+   "PathInput": {
+    "properties": {
+     "when": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "When",
+      "default": ""
+     },
+     "steps": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Steps"
+     },
+     "then": {
+      "type": "string",
+      "enum": [
+       "continue",
+       "end"
+      ],
+      "title": "Then",
+      "default": "continue"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PathInput"
+   },
    "Problem": {
     "properties": {
      "code": {
@@ -2318,6 +6202,68 @@
      "message"
     ],
     "title": "Problem"
+   },
+   "ProcedureUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "when_to_use": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "When To Use"
+     },
+     "steps": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/StepInput"
+        },
+        "type": "array",
+        "maxItems": 60
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Steps"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ProcedureUpdate"
    },
    "Project": {
     "properties": {
@@ -2394,6 +6340,57 @@
      "website_url": "https://www.acme.com"
     }
    },
+   "ProjectChange": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name",
+      "description": "The business's name, as the team and its customers see it."
+     },
+     "timezone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Timezone",
+      "description": "An IANA timezone such as `Europe/Berlin`. Dates in the dashboard and the business hours follow it."
+     },
+     "reopen_window_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 90.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reopen Window Days",
+      "description": "How many days a resolved conversation can be reopened by the customer."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ProjectChange",
+    "example": {
+     "name": "Acme",
+     "timezone": "Europe/Berlin"
+    }
+   },
    "ProjectIdea": {
     "properties": {
      "name": {
@@ -2444,6 +6441,29 @@
     ],
     "title": "ProjectRef"
    },
+   "ProjectSettings": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone"
+     },
+     "reopen_window_days": {
+      "type": "integer",
+      "title": "Reopen Window Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "timezone",
+     "reopen_window_days"
+    ],
+    "title": "ProjectSettings"
+   },
    "QASource": {
     "properties": {
      "question": {
@@ -2472,6 +6492,190 @@
      "answer": "Yes, to the EU, the UK and the US.",
      "question": "Do you ship abroad?"
     }
+   },
+   "Routing": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "inbox",
+       "smart",
+       "menu"
+      ],
+      "title": "Mode",
+      "description": "`inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`."
+     },
+     "inbox_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Inbox Id",
+      "description": "The inbox chats go to, and the fallback in the other two modes."
+     },
+     "routing_inboxes": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Routing Inboxes",
+      "description": "The inboxes Smart Routing chooses between."
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/MenuChoice"
+      },
+      "type": "array",
+      "title": "Options",
+      "description": "What the customer chooses between in `menu` mode."
+     },
+     "ask_details": {
+      "type": "boolean",
+      "title": "Ask Details",
+      "description": "Whether the chat asks a guest for their name and email."
+     },
+     "ask_message": {
+      "type": "string",
+      "title": "Ask Message",
+      "description": "The words it asks with. Empty: DeskHoot's own."
+     }
+    },
+    "type": "object",
+    "required": [
+     "mode",
+     "inbox_id",
+     "routing_inboxes",
+     "options",
+     "ask_details",
+     "ask_message"
+    ],
+    "title": "Routing"
+   },
+   "RoutingChange": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "inbox",
+       "smart",
+       "menu"
+      ],
+      "title": "Mode",
+      "description": "`inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`. `menu`: the customer picks one of `options`."
+     },
+     "inbox_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Inbox Id",
+      "description": "The inbox chats go to, and the fallback in the other two modes. `GET /v1/inboxes` lists them."
+     },
+     "routing_inboxes": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Routing Inboxes",
+      "description": "For `smart`: the inboxes to choose between. At least one."
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/RoutingChoice"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "title": "Options",
+      "description": "For `menu`: what the customer chooses between."
+     },
+     "ask_details": {
+      "type": "boolean",
+      "title": "Ask Details",
+      "description": "Whether the chat asks a guest for their name and email.",
+      "default": true
+     },
+     "ask_message": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Ask Message",
+      "description": "The words it asks with. Empty: DeskHoot's own.",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mode",
+     "inbox_id"
+    ],
+    "title": "RoutingChange",
+    "example": {
+     "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+     "mode": "inbox"
+    }
+   },
+   "RoutingChoice": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id",
+      "description": "The option's ID from `routing.options`, to keep it. Left out: a new option."
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Label",
+      "description": "What the customer picks."
+     },
+     "inbox_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Inbox Id",
+      "description": "The inbox chats that pick this go to."
+     },
+     "reply": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Reply",
+      "description": "What the chat says back when this is picked.",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label",
+     "inbox_id"
+    ],
+    "title": "RoutingChoice"
+   },
+   "Seats": {
+    "properties": {
+     "used": {
+      "type": "integer",
+      "title": "Used",
+      "description": "Teammates plus invitations that are still open."
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "description": "How many the project's plan allows."
+     }
+    },
+    "type": "object",
+    "required": [
+     "used",
+     "limit"
+    ],
+    "title": "Seats"
    },
    "Setup": {
     "properties": {
@@ -2587,9 +6791,9 @@
        "how": "An integration is connected.",
        "id": "tools",
        "next": {
-        "action": "person",
-        "note": "Connecting Stripe, a calendar or the business's own API is done in the dashboard for now.",
-        "url": "https://app.deskhoot.com/app/integrations"
+        "action": "call",
+        "call": "POST /v1/tools/integrations",
+        "note": "Connect the business's own API with this call, if it has one. Stripe, Cal.com and Calendly are connected by the person, at https://app.deskhoot.com/app/integrations."
        }
       }
      ],
@@ -2758,6 +6962,183 @@
     ],
     "title": "SourceCounts"
    },
+   "SourceUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[a-z0-9-]+$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon"
+     },
+     "endpoint_url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2048
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Url"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "GET",
+         "POST"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     },
+     "headers": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/HeaderInput"
+        },
+        "type": "array",
+        "maxItems": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headers"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/app__api__connectors__FieldInput"
+        },
+        "type": "array",
+        "maxItems": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fields"
+     },
+     "load_mode": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "auto",
+         "on_demand"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Load Mode"
+     },
+     "inbox_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox Ids"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command"
+     },
+     "actions": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "object",
+        "maxProperties": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actions"
+     },
+     "limit_currency": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 3
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Limit Currency"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SourceUpdate"
+   },
    "Step": {
     "properties": {
      "id": {
@@ -2794,6 +7175,210 @@
      "next"
     ],
     "title": "Step"
+   },
+   "StepInput": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "step",
+       "branch"
+      ],
+      "title": "Type",
+      "default": "step"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 1200,
+      "title": "Text",
+      "default": ""
+     },
+     "paths": {
+      "items": {
+       "$ref": "#/components/schemas/PathInput"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Paths"
+     },
+     "otherwise": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PathInput"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "StepInput",
+    "description": "One step: plain words, or a decision with paths."
+   },
+   "Team": {
+    "properties": {
+     "members": {
+      "items": {
+       "$ref": "#/components/schemas/Teammate"
+      },
+      "type": "array",
+      "title": "Members"
+     },
+     "invitations": {
+      "items": {
+       "$ref": "#/components/schemas/Invitation"
+      },
+      "type": "array",
+      "title": "Invitations",
+      "description": "Invitations nobody has accepted yet."
+     },
+     "seats": {
+      "$ref": "#/components/schemas/Seats"
+     }
+    },
+    "type": "object",
+    "required": [
+     "members",
+     "invitations",
+     "seats"
+    ],
+    "title": "Team",
+    "example": {
+     "invitations": [
+      {
+       "created_at": "2026-12-07T09:39:54Z",
+       "email": "ada@acme.com",
+       "expires_at": "2026-12-14T09:39:54Z",
+       "id": "7a1d2b1e-3a55-4f0d-8c39-2f9a8f1c7d10",
+       "inbox_ids": [
+        "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+       ],
+       "role": "agent",
+       "status": "pending"
+      }
+     ],
+     "members": [
+      {
+       "email": "sam@acme.com",
+       "inbox_ids": [],
+       "is_owner": true,
+       "lead_inbox_ids": [],
+       "name": "Sam Kowalski",
+       "role": "admin",
+       "user_id": "0b8f6a55-3c0b-4a67-9a52-58f2f5a0c0de"
+      }
+     ],
+     "seats": {
+      "limit": 10,
+      "used": 2
+     }
+    }
+   },
+   "Teammate": {
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "User Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "agent"
+      ],
+      "title": "Role",
+      "description": "`admin`: sees and changes everything. `agent`: answers conversations in their inboxes."
+     },
+     "is_owner": {
+      "type": "boolean",
+      "title": "Is Owner",
+      "description": "True for the project's owner, who cannot be removed or made an agent."
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Inbox Ids",
+      "description": "The inboxes they are in. Admins are in every inbox, so theirs is empty."
+     },
+     "lead_inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Lead Inbox Ids",
+      "description": "The inboxes they lead."
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "role",
+     "is_owner",
+     "inbox_ids",
+     "lead_inbox_ids"
+    ],
+    "title": "Teammate"
+   },
+   "TeammateChange": {
+    "properties": {
+     "role": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "admin",
+         "agent"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     },
+     "inbox_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox Ids",
+      "description": "Every inbox they should be in. An inbox left off the list is one they leave."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TeammateChange",
+    "example": {
+     "inbox_ids": [
+      "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11"
+     ]
+    }
    },
    "Template": {
     "properties": {
@@ -2928,6 +7513,131 @@
      "answer"
     ],
     "title": "Turn"
+   },
+   "UsedBy": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "widget",
+       "email"
+      ],
+      "title": "Kind"
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "id",
+     "name"
+    ],
+    "title": "UsedBy"
+   },
+   "WebhookInput": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Url"
+     },
+     "events": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "conversation.created",
+        "message.created",
+        "conversation.handed_off",
+        "conversation.resolved",
+        "lead.submitted",
+        "data.submitted",
+        "action.ran",
+        "booking.created",
+        "booking.moved",
+        "booking.cancelled"
+       ]
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Events"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "url",
+     "events"
+    ],
+    "title": "WebhookInput"
+   },
+   "WebhookUpdate": {
+    "properties": {
+     "url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "events": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "enum": [
+          "conversation.created",
+          "message.created",
+          "conversation.handed_off",
+          "conversation.resolved",
+          "lead.submitted",
+          "data.submitted",
+          "action.ran",
+          "booking.created",
+          "booking.moved",
+          "booking.cancelled"
+         ]
+        },
+        "type": "array",
+        "maxItems": 20,
+        "minItems": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Events"
+     },
+     "paused": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paused"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "WebhookUpdate"
    },
    "WebsiteSource": {
     "properties": {
@@ -3086,6 +7796,14 @@
       "title": "Autopilot",
       "description": "Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`."
      },
+     "routing": {
+      "$ref": "#/components/schemas/Routing",
+      "description": "Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`."
+     },
+     "notification": {
+      "$ref": "#/components/schemas/Notification",
+      "description": "What customers get by email when a reply stays unseen. Change it with `PUT /v1/widgets/{widget_id}/notification`."
+     },
      "look": {
       "$ref": "#/components/schemas/Look",
       "description": "What customers see now."
@@ -3123,6 +7841,8 @@
      "installed_at",
      "install_code",
      "autopilot",
+     "routing",
+     "notification",
      "look",
      "unpublished_changes",
      "created_at",
@@ -3159,6 +7879,17 @@
       "action": "call",
       "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
       "note": "Put install_code before </body> on every page of the website, then check a live page."
+     },
+     "notification": {
+      "mode": "full"
+     },
+     "routing": {
+      "ask_details": true,
+      "ask_message": "",
+      "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+      "mode": "inbox",
+      "options": [],
+      "routing_inboxes": []
      },
      "unpublished_changes": false,
      "websites": [
@@ -3233,6 +7964,80 @@
      "next_cursor"
     ],
     "title": "WidgetList"
+   },
+   "app__api__connectors__FieldInput": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Path"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Label",
+      "default": ""
+     },
+     "format": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Format",
+      "default": "text"
+     },
+     "shown": {
+      "type": "boolean",
+      "title": "Shown",
+      "default": false
+     },
+     "see": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "maxProperties": 5,
+      "title": "See"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "path"
+    ],
+    "title": "FieldInput"
+   },
+   "app__api__forms__FieldInput": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 45,
+      "title": "Key",
+      "default": ""
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Label"
+     },
+     "type": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Type",
+      "default": "text"
+     },
+     "required": {
+      "type": "boolean",
+      "title": "Required",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label"
+    ],
+    "title": "FieldInput"
    }
   },
   "securitySchemes": {
