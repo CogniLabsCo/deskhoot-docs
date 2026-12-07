@@ -54,19 +54,46 @@ curl https://app.deskhoot.com/v1/project \
 </ResponseField>
 
 <Info>
-  Asking for access has its own limits, counted without a key: 20 requests an hour from one network for [`/v1/agent/authorize`](/api-reference/agents/ask-a-person-for-access), and 60 calls a minute for one request on [`/v1/agent/token`](/api-reference/agents/collect-the-key).
+  The limit is counted for each key by itself.
 </Info>
 
 ## Get a key
 
 <Columns cols={2}>
-  <Card title="An agent asks for one" icon="robot" href="/api-reference/agents">
-    The agent shows a link, a person approves it, and the agent gets a key that can set the project up.
+  <Card title="Let an AI agent ask for one" icon="robot">
+    Your agent shows you a link and a code. Open the link, check the code matches, pick the project and allow. The agent gets a key that can set the project up for 30 days, and never read customers or conversations.
   </Card>
   <Card title="Make one in the dashboard" icon="key" href="/account/data#api-keys">
     For your own server. These keys send customer details and can delete customers. See [Create or update a customer](/api-reference/save-customer).
   </Card>
 </Columns>
+
+<Visibility for="agents">
+
+## For AI agents: get a key without one
+
+You have no API key yet. Ask the person for access: you show them a link, they approve it in DeskHoot, and you collect a key. They need no DeskHoot account beforehand: the link lets them create one, and a project.
+
+1. **Ask for access.** `POST https://app.deskhoot.com/v1/agent/authorize` with no key and a JSON body:
+   - `agent_name` (string, required, 1 to 60 characters): the name the person sees asking for access. Use the one they know you by.
+   - `project` (object, optional): a project to offer, for someone who has none yet. `project.name` (string, required, 1 to 100 characters) is the business's name. `project.website_url` (string, optional) is the website the chat will be on.
+
+   The answer has `device_code` (your secret for collecting the key, never show it), `user_code` (the code to show, like `BCDF-GHJK`), `verification_url` (the link for the person, which already carries the code), `expires_in` (900 seconds) and `interval` (5 seconds).
+2. **Show the link and the code.** Give the person `verification_url` and `user_code`, and ask them to check that the code on the page matches the one you show.
+3. **Wait for the answer.** `POST https://app.deskhoot.com/v1/agent/token` with `{"device_code": "..."}` every `interval` seconds. It always answers `200`. Read `status`:
+   - `pending`: not answered yet. Wait `interval` seconds and ask again.
+   - `approved`: the answer carries `api_key`, `scopes`, `expires_at` and `project`. Store the key: it is handed over this once, and a second call answers `expired`.
+   - `denied`: the person said no, or the code did not match. Stop, and ask before starting again.
+   - `expired`: 15 minutes passed, or the key was already collected. Start again from step 1.
+4. **Use the key.** Send it on every call as `Authorization: Bearer <api_key>`. Start with `GET /v1/project` to see what the key may do, then `GET /v1/setup` for what is left to set up.
+
+The key covers setup: project settings, team, inboxes, widgets, email, AutoPilot and tools. It cannot read customers or conversations, and it stops working after 30 days. An admin can revoke it sooner.
+
+Limits without a key: 20 requests an hour from one network for `/v1/agent/authorize`, and 60 calls a minute for one request on `/v1/agent/token`.
+
+When a call answers with an error that carries `url`, a person has to take a step first, such as choosing a plan: pass them the link, wait, then try the same call again.
+
+</Visibility>
 
 <Warning>
   A key is shown once. Keep it on a server or in your agent's secrets, never in a web page or an app.
@@ -120,7 +147,7 @@ When a call needs one of them first, it answers with an error that carries a `ur
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Let an agent in" icon="robot" href="/api-reference/agents">Get a key through an approval link.</Card>
+  <Card title="Paging" icon="list-numbers" href="/api-reference/pagination">How every list is read, page by page.</Card>
   <Card title="Errors" icon="bug" href="/api-reference/errors">What each error means and what to do.</Card>
   <Card title="Get the project" icon="building" href="/api-reference/project/get-the-project">Check that a key works.</Card>
   <Card title="Get what is left to set up" icon="list-check" href="/api-reference/project/get-what-is-left-to-set-up">The setup checklist.</Card>
