@@ -181,7 +181,7 @@ A signed `user` and `hash` never expire: anyone who copies them can sign in as t
 
 <Steps>
   <Step title="Keep the Key ID with your signing key">
-    When you create a key in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity), the secret is shown with a **Key ID** under it. Your server needs both. The whole Key ID is shown only then; afterwards the list of keys shows its first eight characters.
+    When you create a key in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity), the secret is shown once, together with the key's **Key ID**. Your server needs both. You can copy the Key ID again later with **Copy Key ID** beside the key; the secret cannot be shown again.
   </Step>
   <Step title="Add a route that signs proofs">
     The route takes a challenge from the browser and answers with a proof for the customer who is signed in to your product.
