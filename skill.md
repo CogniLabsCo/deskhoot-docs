@@ -21,29 +21,28 @@ You need no key to begin. Ask the person for access.
 
 The person needs no account beforehand: the link lets them create one and a project. The key lasts 30 days, covers setup (project, team, inboxes, widgets, email, AutoPilot, tools) and can never read customers or conversations.
 
-## What you can do with the key
+## Set it up, in order
 
-| Call | What it gives you |
+After every step, follow `next` in the answer: it names the call to make, how long to wait, or what only a person can do. `GET /v1/setup` gives one `next` for each step, so come back to it whenever you finish something.
+
+| Step | Call |
 | --- | --- |
-| `GET /v1/project` | The project, its public ID (starts with `prj_`), whether it can be used, and the scopes your key has. Call it first. |
-| `GET /v1/setup` | The setup checklist: which steps are done, the next one, the widget's allowed websites, whether AutoPilot can answer. |
-| `POST /v1/autopilot/ask` with `{"question": "..."}` | The answer a customer would get from the project's data sources and instructions, with its sources and whether AutoPilot would hand off. Nothing is saved. Each answer takes one of the project's monthly test answers. |
+| 1. See the project and what is left | `GET /v1/project`, then `GET /v1/setup` |
+| 2. Say where the chat may load | `PUT /v1/widgets/{widget_id}/websites` with `{"websites": ["https://www.example.com"]}` |
+| 3. Put the chat on the website | Add the widget's `install_code` (from `GET /v1/widgets`) before `</body>` on every page, deploy, then `POST /v1/widgets/{widget_id}/install-check` with `{"url": "<a live page>"}` |
+| 4. Match the chat to the website | `PATCH /v1/widgets/{widget_id}` with `{"look": {"accent_color": "#0f766e", "title": "...", "welcome_message": "..."}}` |
+| 5. Give AutoPilot something to answer from | `POST /v1/autopilot/sources/website` with `{"url": "<their help pages>"}`, then `GET /v1/autopilot/sources/{id}` every 10 seconds until `status` is `ready` |
+| 6. Check the answers | `POST /v1/autopilot/ask` with `{"question": "..."}`. Fix a wrong answer with `POST /v1/autopilot/sources/qa` |
+| 7. Switch AutoPilot on | `PUT /v1/autopilot/channels/widget/{widget_id}` with `{"enabled": true}` |
+| 8. Say how AutoPilot should reply | `PATCH /v1/autopilot/instructions` with `{"general": "...", "guardrails": "..."}` |
 
-More of the dashboard is being added to the API. Until a call exists for something, tell the person where to do it in the dashboard at `https://app.deskhoot.com` and do not guess at endpoints.
+What each call takes and answers is in https://docs.deskhoot.com/api-reference/overview.md. Read it before your first call to an endpoint.
 
-## Install the chat on their website
+## What stays with the person
 
-Add this before `</body>` on every page, with the `id` from `GET /v1/project`:
-
-```html
-<script
-  async
-  src="https://widget.deskhoot.com/widget/v1.js"
-  data-project="PROJECT_ID"
-></script>
-```
-
-The chat only works on websites the widget allows; `GET /v1/setup` lists them under `widget.websites`. The install step turns done once a real page with this code opens the chat. It cannot be set by a call.
+- **Opening the website once.** A widget counts as installed when the chat loads in a real browser. The install check tells you the code is in place; it cannot stand in for that visit.
+- **A plan.** When `GET /v1/project` answers `access.allowed: false`, give them `access.url`, wait, and call again.
+- **What has no call yet:** teammates, inboxes, email addresses and integrations. Tell them these are done in the dashboard at `https://app.deskhoot.com`, and do not guess at endpoints.
 
 ## Rules
 

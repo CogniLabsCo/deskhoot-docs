@@ -20,6 +20,14 @@ START, END = "{/* agent-endpoints:start */}", "{/* agent-endpoints:end */}"
 WITHOUT_A_KEY = ("/v1/agent/",)
 
 
+def prose(text):
+    """Words on one line, safe for MDX: a tag or a brace outside backticks would be read as markup."""
+    parts = " ".join((text or "").split()).split("`")
+    for at in range(0, len(parts), 2):
+        parts[at] = parts[at].replace("<", "&lt;").replace("{", "\\{")
+    return "`".join(parts)
+
+
 def resolve(spec, schema):
     while "$ref" in schema:
         schema = spec["components"]["schemas"][schema["$ref"].rsplit("/", 1)[1]]
@@ -46,7 +54,25 @@ def limits(schema):
         return f"up to {high:,} characters"
     if schema.get("maxItems") is not None:
         return f"up to {schema['maxItems']} items"
+    if schema.get("minimum") is not None and schema.get("maximum") is not None:
+        return f"{schema['minimum']:g} to {schema['maximum']:g}"
     return ""
+
+
+def choices(spec, schema):
+    """The values a field may take, when it takes only some."""
+    for part in schema.get("anyOf", [schema]):
+        part = resolve(spec, part)
+        if part.get("enum"):
+            return "one of " + ", ".join(f"`{value}`" for value in part["enum"])
+        if "const" in part:
+            return f"always `{part['const']}`"
+    return ""
+
+
+def narrowed(schema):
+    """A field that may be null keeps its limits on the part that is not."""
+    return next((part for part in schema.get("anyOf", []) if part.get("type") != "null"), schema)
 
 
 def inner(spec, schema):
@@ -69,9 +95,12 @@ def fields(spec, schema, depth=0):
         notes = [kind(spec, field)]
         if depth == 0 and "required" in schema and name in required and schema.get("additionalProperties") is False:
             notes.append("required")
-        if limits(shown):
-            notes.append(limits(shown))
-        text = " ".join((shown.get("description") or field.get("description") or "").split())
+        for note in (limits(narrowed(shown)), choices(spec, field)):
+            if note:
+                notes.append(note)
+        if shown.get("default") not in (None, [], "") and schema.get("additionalProperties") is False:
+            notes.append(f"default `{json.dumps(shown['default'])}`".replace('"', ""))
+        text = prose(shown.get("description") or field.get("description"))
         lines.append(f"{'  ' * depth}- `{name}` ({', '.join(notes)}){': ' + text if text else ''}")
         nested = inner(spec, field)
         if nested and depth < 3:
@@ -87,16 +116,30 @@ def block(spec):
         for method, operation in item.items():
             out += [f"### {operation['summary']}", "", f"`{method.upper()} {path}`", ""]
             for part in operation.get("description", "").split("\n\n"):
-                out += [" ".join(part.split()), ""]
+                out += [prose(part), ""]
+            asked = [parameter for parameter in operation.get("parameters", []) if parameter["in"] == "query"]
+            if asked:
+                out += ["In the address, after `?`:", ""]
+                for parameter in asked:
+                    notes = ", ".join(note for note in (kind(spec, parameter["schema"]), choices(spec, parameter["schema"])) if note)
+                    text = prose(parameter.get("description"))
+                    out.append(f"- `{parameter['name']}` ({notes}){': ' + text if text else ''}")
+                out.append("")
             body = operation.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema")
             if body:
+                body = resolve(spec, body)
                 out += ["Send a JSON body:", ""] + fields(spec, body) + [""]
-            answer = operation["responses"].get("200", {}).get("content", {}).get("application/json", {}).get("schema")
+                if "example" in body:
+                    out += ["```json", json.dumps(body["example"], indent=2, ensure_ascii=False), "```", ""]
+            status = next((code for code in ("200", "201", "202") if code in operation["responses"]), None)
+            answer = operation["responses"].get(status, {}).get("content", {}).get("application/json", {}).get("schema") if status else None
             if answer:
                 answer = resolve(spec, answer)
-                out += ["It answers `200` with:", ""] + fields(spec, answer) + [""]
+                out += [f"It answers `{status}` with:", ""] + fields(spec, answer) + [""]
                 if "example" in answer:
-                    out += ["```json", json.dumps(answer["example"], indent=2), "```", ""]
+                    out += ["```json", json.dumps(answer["example"], indent=2, ensure_ascii=False), "```", ""]
+            elif "204" in operation["responses"]:
+                out += ["It answers `204` with no body.", ""]
     return "\n".join(out).rstrip() + "\n"
 
 

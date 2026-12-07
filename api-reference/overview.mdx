@@ -119,7 +119,7 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `customers` | Customers, leads and collected data |
 | `reports` | Analytics and the activity log. Read only. |
 
-The endpoints below are the ones that exist. Do not guess at others: an address nothing answers at gives `404` with `not_found`. For anything that has no endpoint yet, tell the person where to do it in the dashboard at `https://app.deskhoot.com`.
+The endpoints below are the ones that exist: the project, widgets and AutoPilot so far. Do not guess at others: an address nothing answers at gives `404` with `not_found`. For anything that has no endpoint yet (teammates, inboxes, email addresses, integrations), tell the person where to do it in the dashboard at `https://app.deskhoot.com`.
 
 These stay with a person, in the dashboard: signing in, passwords and account settings; choosing a plan and paying; transferring or deleting a project.
 
@@ -181,7 +181,7 @@ It answers `200` with:
 
 `GET /v1/setup`
 
-The setup checklist, from what the project has really done. Call it to decide what to do next, and again to confirm a step took.
+The setup checklist, from what the project has really done. Call it to decide what to do next, and again to confirm a step took. Each step that is not done carries `next`: the call to make, how long to wait, or what only a person can do.
 
 Scope: `project:read`.
 
@@ -193,6 +193,12 @@ It answers `200` with:
   - `id` (string): install, autopilot, email or tools.
   - `done` (boolean)
   - `how` (string): What makes this step done.
+  - `next` (object | null): What to do next for this step. Null once it is done.
+    - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+    - `call` (string | null): The call to make, as METHOD /path.
+    - `url` (string | null): The link to give the person, when there is one.
+    - `wait_seconds` (integer | null): How long to wait before asking again.
+    - `note` (string): What this step is, in words.
 - `widget` (object | null)
   - `id` (string)
   - `title` (string)
@@ -223,22 +229,41 @@ It answers `200` with:
     {
       "done": false,
       "how": "The chat has loaded on one of the widget's allowed websites, from the install code.",
-      "id": "install"
+      "id": "install",
+      "next": {
+        "action": "call",
+        "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+        "note": "Put the widget's install_code before </body> on every page of the website, then check a live page."
+      }
     },
     {
       "done": false,
       "how": "AutoPilot has answered a customer's question.",
-      "id": "autopilot"
+      "id": "autopilot",
+      "next": {
+        "action": "call",
+        "call": "POST /v1/autopilot/sources/website",
+        "note": "Give AutoPilot something to answer from: the business's website or help pages."
+      }
     },
     {
       "done": false,
       "how": "An email has arrived at one of the project's addresses.",
-      "id": "email"
+      "id": "email",
+      "next": {
+        "action": "person",
+        "note": "Send an email to acme-support-k3nc7@reply.deskhoot.com. This step turns done when it arrives."
+      }
     },
     {
       "done": false,
       "how": "An integration is connected.",
-      "id": "tools"
+      "id": "tools",
+      "next": {
+        "action": "person",
+        "note": "Connecting Stripe, a calendar or the business's own API is done in the dashboard for now.",
+        "url": "https://app.deskhoot.com/app/integrations"
+      }
     }
   ],
   "tools": {
@@ -258,6 +283,395 @@ It answers `200` with:
 }
 ```
 
+### List widgets
+
+`GET /v1/widgets`
+
+Every widget of the project. A new project has one. Each carries its install code, the websites it may load on, and `next`: what is left before customers can use it.
+
+Scope: `widgets:read`.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `name` (string): The widget's name in the dashboard. Customers never see it.
+  - `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+  - `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+  - `websites` (list of strings): The websites the chat may load on, as exact origins.
+  - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+  - `installed_at` (time | null)
+  - `install_code` (string): The HTML to put before `</body>` on every page of the website.
+  - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+  - `look` (object): How the chat looks and what it says.
+    - `title` (string): The name at the top of the chat.
+    - `welcome_message` (string): The greeting on the chat's first screen.
+    - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+    - `placeholder` (string): The hint in the message box.
+    - `offline_message` (string): What customers read outside business hours.
+    - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+    - `accent_color` (string): The brand colour, as #rrggbb.
+    - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+    - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+    - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+    - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+    - `read_receipts` (boolean): Whether customers see when the team has read their message.
+    - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+    - `start_button_label` (string): The Start button's words, for start_mode button.
+    - `start_message` (string): The opening message above the Start button.
+  - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+  - `created_at` (time)
+  - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+    - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+    - `call` (string | null): The call to make, as METHOD /path.
+    - `url` (string | null): The link to give the person, when there is one.
+    - `wait_seconds` (integer | null): How long to wait before asking again.
+    - `note` (string): What this step is, in words.
+- `next_cursor` (string | null): Always null: a project's widgets come in one page.
+
+### Get a widget
+
+`GET /v1/widgets/{widget_id}`
+
+One widget: its look, its websites, its install code and whether it is installed.
+
+Scope: `widgets:read`.
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Change a widget
+
+`PATCH /v1/widgets/{widget_id}`
+
+Change a widget's name or parts of its look. Send only what changes. Customers see the new look on their next page load: there is no separate publish step here.
+
+Scope: `widgets:write`.
+
+Send a JSON body:
+
+- `name` (string | null, 1 to 60 characters): The widget's name in the dashboard.
+- `look` (object | null): The parts of the look to change. The rest stays.
+  - `title` (string | null, up to 80 characters): The name at the top of the chat.
+  - `welcome_message` (string | null, up to 500 characters): The greeting on the chat's first screen.
+  - `button_message` (string | null, up to 80 characters): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string | null, up to 100 characters): The hint in the message box.
+  - `offline_message` (string | null, up to 500 characters): What customers read outside business hours.
+  - `theme` (string | null, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string | null): The brand colour, as #rrggbb.
+  - `position` (string | null, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string | null, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string | null, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string | null, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean | null): Whether customers see when the team has read their message.
+  - `start_mode` (string | null, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string | null, up to 40 characters): The Start button's words, for start_mode button.
+  - `start_message` (string | null, up to 500 characters): The opening message above the Start button.
+
+```json
+{
+  "look": {
+    "accent_color": "#0f766e",
+    "title": "Acme Support",
+    "welcome_message": "Hi! Ask us anything."
+  }
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Set a widget's websites
+
+`PUT /v1/widgets/{widget_id}/websites`
+
+Say where the chat may load. Send the whole list: a website left off it is removed, and chats open on that website end. The chat refuses to load anywhere else.
+
+Use exact origins: the scheme and the host, with no path. `https://acme.com` and `https://www.acme.com` are two websites.
+
+Scope: `widgets:write`.
+
+Send a JSON body:
+
+- `websites` (list of strings, required, up to 20 items): Every website the chat may load on, as exact origins such as https://www.example.com. A website left off the list is removed, and chats open on it end.
+
+```json
+{
+  "websites": [
+    "https://www.acme.com",
+    "https://app.acme.com"
+  ]
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): The widget's name in the dashboard. Customers never see it.
+- `install_id` (string): What a second widget's install code names it by. The default widget needs none.
+- `is_default` (boolean): True for the widget an install code without `data-inbox` opens.
+- `websites` (list of strings): The websites the chat may load on, as exact origins.
+- `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
+- `installed_at` (time | null)
+- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
+- `look` (object): How the chat looks and what it says.
+  - `title` (string): The name at the top of the chat.
+  - `welcome_message` (string): The greeting on the chat's first screen.
+  - `button_message` (string): The words on the button that opens the chat. May be empty when the button has an icon.
+  - `placeholder` (string): The hint in the message box.
+  - `offline_message` (string): What customers read outside business hours.
+  - `theme` (string, one of `light`, `dark`, `system`): system follows the visitor's device.
+  - `accent_color` (string): The brand colour, as #rrggbb.
+  - `position` (string, one of `left`, `right`): The corner of the page the button sits in.
+  - `welcome_align` (string, one of `left`, `center`, `right`): Where the first screen's logo and text sit.
+  - `launcher_icon` (string, one of `chat`, `message`, `help`, `headset`, `sparkle`, `mail`, `none`): The icon on the button.
+  - `launcher_icon_side` (string, one of `left`, `right`): Which side of the button's words the icon is on.
+  - `read_receipts` (boolean): Whether customers see when the team has read their message.
+  - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
+  - `start_button_label` (string): The Start button's words, for start_mode button.
+  - `start_message` (string): The opening message above the Start button.
+- `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
+- `created_at` (time)
+- `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+  "install_code": "<script async src=\"https://widget.deskhoot.com/widget/v1.js\" data-project=\"prj_baVDTmYQBHqAR_QxGyPC6va1\"></script>",
+  "install_id": "support",
+  "installed": false,
+  "is_default": true,
+  "look": {
+    "accent_color": "#164bdd",
+    "button_message": "Chat with us",
+    "launcher_icon": "chat",
+    "launcher_icon_side": "left",
+    "offline_message": "Leave us a message and we’ll reply here.",
+    "placeholder": "Write a message…",
+    "position": "right",
+    "read_receipts": true,
+    "start_button_label": "Start a conversation",
+    "start_message": "What can we help you with today?",
+    "start_mode": "composer",
+    "theme": "system",
+    "title": "Acme",
+    "welcome_align": "center",
+    "welcome_message": "Hi! How can we help?"
+  },
+  "name": "Acme",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
+    "note": "Put install_code before </body> on every page of the website, then check a live page."
+  },
+  "unpublished_changes": false,
+  "websites": [
+    "https://www.acme.com"
+  ]
+}
+```
+
+### Check a page for the install code
+
+`POST /v1/widgets/{widget_id}/install-check`
+
+Read a live page of the website and say whether this widget's install code is in it, and whether the chat would be allowed to load there. Use it after you put the code in place and the website is deployed.
+
+It reads the HTML the server sends, without running scripts. It does not mark the widget installed: that happens when the chat loads in a real browser, on a visit to the website.
+
+Scope: `widgets:read`. Up to 20 checks a minute for one key.
+
+Send a JSON body:
+
+- `url` (string, required, 1 to 2,048 characters): A live page of the website, as a visitor would open it.
+
+```json
+{
+  "url": "https://www.acme.com/pricing"
+}
+```
+
+It answers `200` with:
+
+- `url` (string): The page that was read, after redirects.
+- `found` (boolean): True when the page's HTML carries this widget's install code and the chat may load there.
+- `problems` (list of objects): What is wrong, when found is false.
+  - `code` (string): code_missing, wrong_project, wrong_widget or website_not_allowed.
+  - `message` (string)
+- `installed` (boolean): Whether the chat has already loaded on one of the widget's websites.
+- `next` (object | null)
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "found": true,
+  "installed": false,
+  "next": {
+    "action": "person",
+    "note": "The code is in place. Ask the person to open this page once: the widget counts as installed when the chat loads in a browser.",
+    "url": "https://www.acme.com/pricing"
+  },
+  "problems": [],
+  "url": "https://www.acme.com/pricing"
+}
+```
+
 ### Ask AutoPilot a question
 
 `POST /v1/autopilot/ask`
@@ -272,6 +686,13 @@ Send a JSON body:
 - `history` (list of objects, up to 20 items): Earlier questions and answers of the same test, oldest first, for a follow-up.
   - `question` (string, 1 to 4,000 characters): What the customer asked.
   - `answer` (string, up to 8,000 characters): What AutoPilot answered.
+
+```json
+{
+  "history": [],
+  "question": "How long does shipping take?"
+}
+```
 
 It answers `200` with:
 
@@ -312,6 +733,569 @@ It answers `200` with:
 }
 ```
 
+### Get AutoPilot's state
+
+`GET /v1/autopilot`
+
+Where AutoPilot stands: whether it has something to answer from, where it is switched on, and `next`, the step that gets it answering customers.
+
+Scope: `autopilot:read`.
+
+It answers `200` with:
+
+- `state` (string): off: no channel has AutoPilot on. empty: it is on, with nothing ready to answer from. ready: it answers customers.
+- `name` (string): What customers see AutoPilot called.
+- `sources` (object)
+  - `total` (integer)
+  - `ready` (integer): Sources AutoPilot can answer from now.
+  - `reading` (integer): Sources still being read.
+  - `failed` (integer)
+- `channels` (list of objects): Every widget and email address, with whether AutoPilot answers there.
+  - `kind` (string, one of `widget`, `email`)
+  - `id` (string)
+  - `name` (string)
+  - `enabled` (boolean): Whether AutoPilot answers first here.
+  - `note` (string): An extra instruction AutoPilot follows on this channel only.
+- `test_answers` (object): The month's test answers, used by POST /v1/autopilot/ask and the dashboard's Try it page.
+  - `used` (integer): Test answers given this month, on the Try it page and through this call.
+  - `included` (integer | null): How many the project may have in a month. Null: no limit.
+  - `left` (integer | null): How many are left. Null: no limit.
+  - `resets_at` (time): When the count starts over.
+- `next` (object | null): What to do next to get AutoPilot answering. Null: it is.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "channels": [
+    {
+      "enabled": false,
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "kind": "widget",
+      "name": "Acme",
+      "note": ""
+    }
+  ],
+  "name": "AI assistant",
+  "next": {
+    "action": "call",
+    "call": "PUT /v1/autopilot/channels/widget/d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+    "note": "AutoPilot has something to answer from. Check a few answers with POST /v1/autopilot/ask, then switch it on for a widget."
+  },
+  "sources": {
+    "failed": 0,
+    "reading": 0,
+    "ready": 1,
+    "total": 1
+  },
+  "state": "off",
+  "test_answers": {
+    "included": 20,
+    "left": 18,
+    "resets_at": "2027-01-02T09:39:54Z",
+    "used": 2
+  }
+}
+```
+
+### Switch AutoPilot on or off for a channel
+
+`PUT /v1/autopilot/channels/{kind}/{channel_id}`
+
+Let AutoPilot answer first on one widget or one email address, or stop it. `channel_id` is the widget's or the email address's ID, as GET /v1/autopilot lists them.
+
+Switching on answers `409` with `library_empty` until a data source is ready. Switching off sends the conversations AutoPilot is answering to the team on their next message.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `enabled` (boolean, required): True: AutoPilot answers first on this channel. False: every conversation goes to the team.
+- `note` (string | null, up to 1,000 characters): An extra instruction for this channel only. Leave out to keep the one it has.
+
+```json
+{
+  "enabled": true
+}
+```
+
+It answers `200` with:
+
+- `state` (string): off: no channel has AutoPilot on. empty: it is on, with nothing ready to answer from. ready: it answers customers.
+- `name` (string): What customers see AutoPilot called.
+- `sources` (object)
+  - `total` (integer)
+  - `ready` (integer): Sources AutoPilot can answer from now.
+  - `reading` (integer): Sources still being read.
+  - `failed` (integer)
+- `channels` (list of objects): Every widget and email address, with whether AutoPilot answers there.
+  - `kind` (string, one of `widget`, `email`)
+  - `id` (string)
+  - `name` (string)
+  - `enabled` (boolean): Whether AutoPilot answers first here.
+  - `note` (string): An extra instruction AutoPilot follows on this channel only.
+- `test_answers` (object): The month's test answers, used by POST /v1/autopilot/ask and the dashboard's Try it page.
+  - `used` (integer): Test answers given this month, on the Try it page and through this call.
+  - `included` (integer | null): How many the project may have in a month. Null: no limit.
+  - `left` (integer | null): How many are left. Null: no limit.
+  - `resets_at` (time): When the count starts over.
+- `next` (object | null): What to do next to get AutoPilot answering. Null: it is.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "channels": [
+    {
+      "enabled": false,
+      "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+      "kind": "widget",
+      "name": "Acme",
+      "note": ""
+    }
+  ],
+  "name": "AI assistant",
+  "next": {
+    "action": "call",
+    "call": "PUT /v1/autopilot/channels/widget/d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+    "note": "AutoPilot has something to answer from. Check a few answers with POST /v1/autopilot/ask, then switch it on for a widget."
+  },
+  "sources": {
+    "failed": 0,
+    "reading": 0,
+    "ready": 1,
+    "total": 1
+  },
+  "state": "off",
+  "test_answers": {
+    "included": 20,
+    "left": 18,
+    "resets_at": "2027-01-02T09:39:54Z",
+    "used": 2
+  }
+}
+```
+
+### Get AutoPilot's instructions
+
+`GET /v1/autopilot/instructions`
+
+How AutoPilot is told to reply: a ready-made template, or the project's own words.
+
+Scope: `autopilot:read`.
+
+It answers `200` with:
+
+- `template` (string): The ID of the template in use, or custom when AutoPilot follows `general` and `guardrails`.
+- `general` (string): The custom instructions: how AutoPilot should reply. Followed only while `template` is custom.
+- `guardrails` (string): The custom limits: what AutoPilot must not do or say. Followed only while `template` is custom.
+- `name` (string): What customers see AutoPilot called.
+- `templates` (list of objects): The ready-made instructions to choose from.
+  - `id` (string)
+  - `name` (string)
+  - `about` (string)
+  - `general` (string): The instructions this template gives AutoPilot.
+  - `guardrails` (string): The limits this template gives AutoPilot.
+
+```json
+{
+  "general": "Answer in two or three short sentences. Say 'we' for Acme.",
+  "guardrails": "Never promise a refund. Hand over when someone asks about an invoice.",
+  "name": "Ava",
+  "template": "custom",
+  "templates": [
+    {
+      "about": "Warm and short.",
+      "general": "…",
+      "guardrails": "…",
+      "id": "friendly",
+      "name": "Friendly"
+    }
+  ]
+}
+```
+
+### Change AutoPilot's instructions
+
+`PATCH /v1/autopilot/instructions`
+
+Change how AutoPilot replies. Send only what changes. Sending `general` or `guardrails` without `template` switches to custom, so the words you sent are the ones followed.
+
+AutoPilot always answers from the data sources and in English, whatever the instructions say.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `template` (string | null, up to 40 characters): A template's ID, or custom to follow `general` and `guardrails`.
+- `general` (string | null, up to 20,000 characters): How AutoPilot should reply.
+- `guardrails` (string | null, up to 20,000 characters): What AutoPilot must not do or say.
+- `name` (string | null, up to 40 characters): What customers see AutoPilot called. Empty goes back to the usual name.
+
+```json
+{
+  "general": "Answer in two or three short sentences. Say 'we' for Acme.",
+  "template": "custom"
+}
+```
+
+It answers `200` with:
+
+- `template` (string): The ID of the template in use, or custom when AutoPilot follows `general` and `guardrails`.
+- `general` (string): The custom instructions: how AutoPilot should reply. Followed only while `template` is custom.
+- `guardrails` (string): The custom limits: what AutoPilot must not do or say. Followed only while `template` is custom.
+- `name` (string): What customers see AutoPilot called.
+- `templates` (list of objects): The ready-made instructions to choose from.
+  - `id` (string)
+  - `name` (string)
+  - `about` (string)
+  - `general` (string): The instructions this template gives AutoPilot.
+  - `guardrails` (string): The limits this template gives AutoPilot.
+
+```json
+{
+  "general": "Answer in two or three short sentences. Say 'we' for Acme.",
+  "guardrails": "Never promise a refund. Hand over when someone asks about an invoice.",
+  "name": "Ava",
+  "template": "custom",
+  "templates": [
+    {
+      "about": "Warm and short.",
+      "general": "…",
+      "guardrails": "…",
+      "id": "friendly",
+      "name": "Friendly"
+    }
+  ]
+}
+```
+
+### List data sources
+
+`GET /v1/autopilot/sources`
+
+What AutoPilot answers from, newest first.
+
+Scope: `autopilot:read`.
+
+In the address, after `?`:
+
+- `limit` (integer): How many to return.
+- `cursor` (string | null): `next_cursor` from the page before. Leave out for the first page.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `kind` (string): website, text, qa or file.
+  - `title` (string)
+  - `status` (string): queued, processing, ready or failed.
+  - `error` (string | null): Why it failed, in words.
+  - `answering` (boolean): True when AutoPilot can answer from it now. A source being read again keeps answering from its last version, also when that reading fails: leave such a source in place.
+  - `mode` (string | null): For a website: crawl, sitemap or pages.
+  - `urls` (list of strings | null): For a website: where reading started, or the pages listed.
+  - `page_limit` (integer | null): For a website: the most pages to read.
+  - `pages_read` (integer): For a website: pages read so far.
+  - `pages_skipped` (integer): For a website: pages that could not be read.
+  - `page_limit_reached` (boolean): True when the website has more pages than `page_limit`.
+  - `created_at` (time)
+  - `updated_at` (time)
+  - `next` (object | null): What to do next with this source. Null: nothing, it is ready.
+    - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+    - `call` (string | null): The call to make, as METHOD /path.
+    - `url` (string | null): The link to give the person, when there is one.
+    - `wait_seconds` (integer | null): How long to wait before asking again.
+    - `note` (string): What this step is, in words.
+- `next_cursor` (string | null)
+
+### Add a website as a data source
+
+`POST /v1/autopilot/sources/website`
+
+Have DeskHoot read a website, or some of its pages, for AutoPilot to answer from. Reading runs in the background and takes from seconds to a few minutes: follow `next`, which asks again every 10 seconds until `status` is `ready`.
+
+Give the most specific address that holds the help content, such as the help centre or the docs, not only the home page. DeskHoot reads public pages only, as `DeskHootBot`, and follows the site's robots.txt.
+
+Scope: `autopilot:write`. Up to 20 websites an hour for one key.
+
+Send a JSON body:
+
+- `url` (string | null, up to 2,048 characters): Where to start reading, for crawl and sitemap. A public address.
+- `urls` (list of strings | null, up to 200 items): The exact pages to read, for pages.
+- `mode` (string, one of `crawl`, `sitemap`, `pages`, default `crawl`): crawl: start at `url` and follow its links within the same site. sitemap: read the pages the site's sitemap lists. pages: read exactly `urls`.
+- `page_limit` (integer, 1 to 500, default `100`): The most pages to read, for crawl and sitemap.
+- `title` (string | null, 1 to 200 characters): A name for the source. Left out, it is the address.
+
+```json
+{
+  "mode": "crawl",
+  "page_limit": 100,
+  "url": "https://www.acme.com/help"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `kind` (string): website, text, qa or file.
+- `title` (string)
+- `status` (string): queued, processing, ready or failed.
+- `error` (string | null): Why it failed, in words.
+- `answering` (boolean): True when AutoPilot can answer from it now. A source being read again keeps answering from its last version, also when that reading fails: leave such a source in place.
+- `mode` (string | null): For a website: crawl, sitemap or pages.
+- `urls` (list of strings | null): For a website: where reading started, or the pages listed.
+- `page_limit` (integer | null): For a website: the most pages to read.
+- `pages_read` (integer): For a website: pages read so far.
+- `pages_skipped` (integer): For a website: pages that could not be read.
+- `page_limit_reached` (boolean): True when the website has more pages than `page_limit`.
+- `created_at` (time)
+- `updated_at` (time)
+- `next` (object | null): What to do next with this source. Null: nothing, it is ready.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "answering": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+  "kind": "website",
+  "mode": "crawl",
+  "next": {
+    "action": "wait",
+    "call": "GET /v1/autopilot/sources/0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+    "note": "DeskHoot is reading this source.",
+    "wait_seconds": 10
+  },
+  "page_limit": 100,
+  "page_limit_reached": false,
+  "pages_read": 12,
+  "pages_skipped": 0,
+  "status": "processing",
+  "title": "https://www.acme.com/help",
+  "updated_at": "2026-12-02T09:40:20Z",
+  "urls": [
+    "https://www.acme.com/help"
+  ]
+}
+```
+
+### Add text as a data source
+
+`POST /v1/autopilot/sources/text`
+
+Give AutoPilot a piece of text to answer from, such as a policy or a set of instructions for customers that is on no public page.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `title` (string, required, 1 to 200 characters)
+- `body` (string, required, 1 to 500,000 characters): The text AutoPilot may answer from. Plain text or Markdown.
+
+```json
+{
+  "body": "We refund any order within 30 days of delivery.",
+  "title": "Refund policy"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `kind` (string): website, text, qa or file.
+- `title` (string)
+- `status` (string): queued, processing, ready or failed.
+- `error` (string | null): Why it failed, in words.
+- `answering` (boolean): True when AutoPilot can answer from it now. A source being read again keeps answering from its last version, also when that reading fails: leave such a source in place.
+- `mode` (string | null): For a website: crawl, sitemap or pages.
+- `urls` (list of strings | null): For a website: where reading started, or the pages listed.
+- `page_limit` (integer | null): For a website: the most pages to read.
+- `pages_read` (integer): For a website: pages read so far.
+- `pages_skipped` (integer): For a website: pages that could not be read.
+- `page_limit_reached` (boolean): True when the website has more pages than `page_limit`.
+- `created_at` (time)
+- `updated_at` (time)
+- `next` (object | null): What to do next with this source. Null: nothing, it is ready.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "answering": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+  "kind": "website",
+  "mode": "crawl",
+  "next": {
+    "action": "wait",
+    "call": "GET /v1/autopilot/sources/0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+    "note": "DeskHoot is reading this source.",
+    "wait_seconds": 10
+  },
+  "page_limit": 100,
+  "page_limit_reached": false,
+  "pages_read": 12,
+  "pages_skipped": 0,
+  "status": "processing",
+  "title": "https://www.acme.com/help",
+  "updated_at": "2026-12-02T09:40:20Z",
+  "urls": [
+    "https://www.acme.com/help"
+  ]
+}
+```
+
+### Add a question and its answer
+
+`POST /v1/autopilot/sources/qa`
+
+Give AutoPilot the answer to one question. Use it for what customers ask often and for anything AutoPilot answered wrongly or could not answer.
+
+Scope: `autopilot:write`.
+
+Send a JSON body:
+
+- `question` (string, required, 1 to 500 characters): The question, as a customer would ask it.
+- `answer` (string, required, 1 to 20,000 characters): The answer AutoPilot should give.
+
+```json
+{
+  "answer": "Yes, to the EU, the UK and the US.",
+  "question": "Do you ship abroad?"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `kind` (string): website, text, qa or file.
+- `title` (string)
+- `status` (string): queued, processing, ready or failed.
+- `error` (string | null): Why it failed, in words.
+- `answering` (boolean): True when AutoPilot can answer from it now. A source being read again keeps answering from its last version, also when that reading fails: leave such a source in place.
+- `mode` (string | null): For a website: crawl, sitemap or pages.
+- `urls` (list of strings | null): For a website: where reading started, or the pages listed.
+- `page_limit` (integer | null): For a website: the most pages to read.
+- `pages_read` (integer): For a website: pages read so far.
+- `pages_skipped` (integer): For a website: pages that could not be read.
+- `page_limit_reached` (boolean): True when the website has more pages than `page_limit`.
+- `created_at` (time)
+- `updated_at` (time)
+- `next` (object | null): What to do next with this source. Null: nothing, it is ready.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "answering": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+  "kind": "website",
+  "mode": "crawl",
+  "next": {
+    "action": "wait",
+    "call": "GET /v1/autopilot/sources/0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+    "note": "DeskHoot is reading this source.",
+    "wait_seconds": 10
+  },
+  "page_limit": 100,
+  "page_limit_reached": false,
+  "pages_read": 12,
+  "pages_skipped": 0,
+  "status": "processing",
+  "title": "https://www.acme.com/help",
+  "updated_at": "2026-12-02T09:40:20Z",
+  "urls": [
+    "https://www.acme.com/help"
+  ]
+}
+```
+
+### Get a data source
+
+`GET /v1/autopilot/sources/{source_id}`
+
+One data source: how far reading has come, and the pages read from it.
+
+Scope: `autopilot:read`.
+
+It answers `200` with:
+
+- `id` (string)
+- `kind` (string): website, text, qa or file.
+- `title` (string)
+- `status` (string): queued, processing, ready or failed.
+- `error` (string | null): Why it failed, in words.
+- `answering` (boolean): True when AutoPilot can answer from it now. A source being read again keeps answering from its last version, also when that reading fails: leave such a source in place.
+- `mode` (string | null): For a website: crawl, sitemap or pages.
+- `urls` (list of strings | null): For a website: where reading started, or the pages listed.
+- `page_limit` (integer | null): For a website: the most pages to read.
+- `pages_read` (integer): For a website: pages read so far.
+- `pages_skipped` (integer): For a website: pages that could not be read.
+- `page_limit_reached` (boolean): True when the website has more pages than `page_limit`.
+- `created_at` (time)
+- `updated_at` (time)
+- `next` (object | null): What to do next with this source. Null: nothing, it is ready.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+- `body` (string | null): The text of a text source, or the answer of a Q&A. Null for websites and files.
+- `pages` (list of objects): What was read from it: up to 500 pages, each with `title` and `url`.
+
+```json
+{
+  "answering": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+  "kind": "website",
+  "mode": "crawl",
+  "next": {
+    "action": "wait",
+    "call": "GET /v1/autopilot/sources/0b6f1c1e-3c1f-4d4f-9a57-2d6a3a1d9c55",
+    "note": "DeskHoot is reading this source.",
+    "wait_seconds": 10
+  },
+  "page_limit": 100,
+  "page_limit_reached": false,
+  "pages_read": 12,
+  "pages_skipped": 0,
+  "status": "processing",
+  "title": "https://www.acme.com/help",
+  "updated_at": "2026-12-02T09:40:20Z",
+  "urls": [
+    "https://www.acme.com/help"
+  ]
+}
+```
+
+### Remove a data source
+
+`DELETE /v1/autopilot/sources/{source_id}`
+
+Remove a data source and everything read from it. To bring it back, add it again.
+
+Scope: `autopilot:write`.
+
+It answers `204` with no body.
+
 {/* agent-endpoints:end */}
 
 ## Errors for agents
@@ -328,10 +1312,17 @@ A failed call answers with an HTTP status and one `error` object, as shown above
 | `404` | `not_found` | Nothing answers at this address. Check the path. |
 | `405` | `method_not_allowed` | The address exists but does not take this method. |
 | `409` | `conflict` | The change clashes with the current data. Read it again, then retry. |
+| `404` | `widget_not_found`, `source_not_found` | No widget or data source has this ID in the key's project. List them, then use an ID from the list. |
+| `409` | `draft_conflict` | Someone has an unpublished look in the dashboard that your change would break. Ask them to publish or discard it, then try again. |
 | `409` | `library_empty` | AutoPilot has no data source that is ready. Add one, wait, then ask again. |
+| `402` | `knowledge_limit` | The project's data sources are full. Remove one, or tell the person. |
 | `422` | `validation_error` | Fix the fields listed in `field_errors`. |
 | `422` | `invalid_cursor` | Start the list again from its first page. |
 | `422` | `invalid_website` | The website address you offered cannot be used. Send a public `https` address. |
+| `422` | `page_unavailable` | The page could not be read. Check the address is public and the website is up, then try again. |
+| `422` | `launcher_empty` | The chat's button needs an icon or words. Set one of them. |
+| `422` | `menu_in_dashboard` | A start menu is built in the dashboard. Use `composer` or `button`. |
+| `422` | `domain_limit` | A widget allows up to 20 websites. |
 | `429` | `test_limit` | The month's test answers are used up. `Retry-After` and the message say when they start again. |
 | `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
 | `503` | `ai_unavailable` | The AI cannot answer right now. Try again shortly. |
@@ -340,6 +1331,29 @@ A failed call answers with an HTTP status and one `error` object, as shown above
 | `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
 
 **Steps only a person can take.** Some things are not done by a key, such as choosing a plan. A call that needs one first answers with an error that carries `url`. Give the person the link and say what it is for, using `message`. Wait for them to finish, without calling in the meantime, then repeat the same call.
+
+## What to do next
+
+Setting DeskHoot up takes more than one call: a website is read over minutes, and some steps only a person can take. Wherever an answer leaves something to do, it carries `next`. Follow it instead of working the order out yourself.
+
+| `next.action` | What to do |
+| --- | --- |
+| `call` | Make the call in `next.call`. `next.note` says what it is for and what to send. |
+| `wait` | The work is running. Wait `next.wait_seconds`, then make the call in `next.call` to ask again. |
+| `person` | Only a person can do this. Give them `next.url` when there is one, and the words in `next.note`. Carry on with whatever else is left meanwhile. |
+
+`next` is `null` when nothing is left. `GET /v1/setup` gives one `next` for each step of the setup, so it is the call to come back to after each thing you finish.
+
+A setup from nothing goes in this order:
+
+1. `GET /v1/setup`, to see what is left.
+2. `PUT /v1/widgets/{widget_id}/websites`, when the widget has no website yet.
+3. Put the widget's `install_code` in the website's code, deploy it, then `POST /v1/widgets/{widget_id}/install-check` with a live page.
+4. `PATCH /v1/widgets/{widget_id}` to match the chat to the website: its colour, title and greeting.
+5. `POST /v1/autopilot/sources/website` with the website's help pages, then wait until the source is `ready`.
+6. `POST /v1/autopilot/ask` with a few questions a customer would ask. Add a `POST /v1/autopilot/sources/qa` for anything it gets wrong.
+7. `PUT /v1/autopilot/channels/widget/{widget_id}` with `{"enabled": true}`.
+8. Tell the person what is done and what is left for them.
 
 ## Lists for agents
 
