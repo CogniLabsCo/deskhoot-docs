@@ -333,7 +333,7 @@
      "Widgets"
     ],
     "summary": "Change a widget",
-    "description": "Change a widget's name or parts of its look. Send only what changes. Customers see the new\nlook on their next page load: there is no separate publish step here.\n\nScope: `widgets:write`.",
+    "description": "Change a widget's name or parts of its look, such as its colour, its greeting or the\nsuggested questions customers can tap. Send only what changes. Customers see the new look on\ntheir next page load: there is no separate publish step here.\n\nScope: `widgets:write`.",
     "operationId": "change_widget",
     "parameters": [
      {
@@ -5380,6 +5380,18 @@
       "type": "string",
       "title": "Start Message",
       "description": "The opening message above the Start button."
+     },
+     "suggested_questions": {
+      "items": {
+       "type": "string",
+       "maxLength": 60,
+       "minLength": 1,
+       "pattern": "^[^\\r\\n]*$"
+      },
+      "type": "array",
+      "maxItems": 4,
+      "title": "Suggested Questions",
+      "description": "Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
      }
     },
     "type": "object",
@@ -5398,7 +5410,8 @@
      "read_receipts",
      "start_mode",
      "start_button_label",
-     "start_message"
+     "start_message",
+     "suggested_questions"
     ],
     "title": "Look",
     "description": "How the chat looks and what it says."
@@ -5624,6 +5637,25 @@
       ],
       "title": "Start Message",
       "description": "The opening message above the Start button."
+     },
+     "suggested_questions": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 60,
+         "minLength": 1,
+         "pattern": "^[^\\r\\n]*$"
+        },
+        "type": "array",
+        "maxItems": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Suggested Questions",
+      "description": "Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
      }
     },
     "additionalProperties": false,
@@ -7869,6 +7901,10 @@
       "start_button_label": "Start a conversation",
       "start_message": "What can we help you with today?",
       "start_mode": "composer",
+      "suggested_questions": [
+       "How long does shipping take?",
+       "Can I return an order?"
+      ],
       "theme": "system",
       "title": "Acme",
       "welcome_align": "center",
