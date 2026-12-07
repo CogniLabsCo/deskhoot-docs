@@ -10,7 +10,7 @@
     "dev": "mint dev --port 5100 --no-open",
     "validate": "mint validate",
     "links": "mint broken-links --check-anchors",
-    "check": "npm run validate && npm run links",
+    "check": "npm run validate && npm run links && python3 scripts/agent-reference.py --check",
     "sync:api": "node scripts/sync-openapi.mjs",
     "check:api": "node scripts/sync-openapi.mjs --check"
   },

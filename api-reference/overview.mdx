@@ -1,76 +1,89 @@
 ---
 title: "Overview and keys"
-description: "Set up and run a DeskHoot project from code"
+description: "Send customer details to DeskHoot from your own server"
 icon: "book"
 ---
 
-The API does what the dashboard does, for one project. It is built so an AI agent can set DeskHoot up from start to finish.
+Your server can tell DeskHoot who your customers are, so your team sees the right name, plan and details beside every conversation.
 
-```bash
-curl https://app.deskhoot.com/v1/project \
-  -H "Authorization: Bearer dhk_your_key"
-```
-
-## The basics
-
-<ResponseField name="Base address" type="URL">
-  `https://app.deskhoot.com/v1`
-</ResponseField>
-
-<ResponseField name="Authorization" type="header" required post={["Bearer dhk_…"]}>
-  Your API key. A key belongs to one project, so no request names the project.
-</ResponseField>
-
-<ResponseField name="Format" type="JSON">
-  Requests and answers are JSON. Times are ISO 8601 in UTC. A project's `id` is its public ID, starting with `prj_`.
-</ResponseField>
-
-<ResponseField name="Limit" type="rate" post={["600 per minute", "per key"]}>
-  Past it, calls answer `429` with a `Retry-After` header: the seconds until your count starts over.
-</ResponseField>
-
-<ResponseField name="Lists" type="paging" post={["limit", "cursor"]}>
-  Every list pages the same way. See [Paging](/api-reference/pagination).
-</ResponseField>
-
-## Headers on answers
-
-`X-Request-ID` is on every answer. The three `X-RateLimit` headers are on every answer to a call made with a valid key.
-
-<ResponseField name="X-Request-ID" type="string" post={["UUID"]}>
-  Names this call. It is also in every error. Send it when you ask DeskHoot for help.
-</ResponseField>
-
-<ResponseField name="X-RateLimit-Limit" type="integer">
-  How many calls your key may make in a minute.
-</ResponseField>
-
-<ResponseField name="X-RateLimit-Remaining" type="integer">
-  How many are left in this minute.
-</ResponseField>
-
-<ResponseField name="X-RateLimit-Reset" type="integer" post={["seconds"]}>
-  How long until the count starts over.
-</ResponseField>
-
-<Info>
-  The limit is counted for each key by itself.
-</Info>
-
-## Get a key
-
-<Columns cols={2}>
-  <Card title="Let an AI agent ask for one" icon="robot">
-    Your agent shows you a link and a code. Open the link, check the code matches, pick the project and allow. The agent gets a key that can set the project up for 30 days, and never read customers or conversations.
+<Columns cols={3}>
+  <Card title="Create or update a customer" icon="user-edit" href="/api-reference/save-customer">
+    Keep a customer in step with your own records.
   </Card>
-  <Card title="Make one in the dashboard" icon="key" href="/account/data#api-keys">
-    For your own server. These keys send customer details and can delete customers. See [Create or update a customer](/api-reference/save-customer).
+  <Card title="Delete a customer" icon="user-minus" href="/api-reference/delete-customer">
+    When they close their account with you.
+  </Card>
+  <Card title="Update details" icon="edit" href="/api-reference/update-details">
+    Add details to a customer or to one conversation.
   </Card>
 </Columns>
 
+## Keys
+
+An admin makes a key in the dashboard. See [API keys](/account/data#api-keys).
+
+<ParamField header="Authorization" type="string" required post={["Bearer dhk_…"]}>
+  Your API key.
+</ParamField>
+
+<ParamField header="X-DeskHoot-Project" type="string" required post={["prefix: prj_"]}>
+  Your **Public project ID**, from [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). The key must belong to this project.
+</ParamField>
+
+<Warning>
+  A key is shown once. Keep it on your server, never in a web page or an app.
+</Warning>
+
+## Errors
+
+A failed call answers with an HTTP status and one `error` object. Each endpoint's page lists its own codes.
+
+```json
+{
+  "error": {
+    "code": "customer_not_found",
+    "message": "Customer not found.",
+    "request_id": "3f0c1c0e-6a59-4f4b-9a56-0f3c1c7a2b11"
+  }
+}
+```
+
+<ResponseField name="error.code" type="string">
+  A fixed word for the problem. Decide what to do from this, not from the message.
+</ResponseField>
+
+<ResponseField name="error.message" type="string">
+  The problem in plain words.
+</ResponseField>
+
+<ResponseField name="error.request_id" type="string" post={["UUID"]}>
+  Names this call. Send it when you ask DeskHoot for help.
+</ResponseField>
+
+<ResponseField name="error.field_errors" type="object" post={["only on validation_error"]}>
+  What is wrong with each field you sent, by field name.
+</ResponseField>
+
+## AI agents
+
+<Card title="Let an AI agent set things up" icon="robot">
+  An AI agent can ask for a key of its own. It shows you a link and a code. Open the link, check the code matches, pick the project and allow. Its key can set the project up for 30 days, and never read customers or conversations. Revoke it any time under [API keys](/account/data#api-keys).
+</Card>
+
 <Visibility for="agents">
 
-## For AI agents: get a key without one
+## For AI agents
+
+The rest of this page is for you, an AI agent setting DeskHoot up for a person. People are not shown it.
+
+DeskHoot has an API for agents at `https://app.deskhoot.com/v1`. It is separate from the three customer endpoints above, which live under `/integrations/v1` and take keys made in the dashboard.
+
+- Send your key on every call as `Authorization: Bearer <api_key>`. A key belongs to one project, so no call names the project.
+- Requests and answers are JSON. Times are ISO 8601 in UTC. A project's `id` is its public ID, starting with `prj_`.
+- A key may make 600 calls a minute. Every answer to a call made with a valid key carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (seconds until the count starts over). Past the limit, calls answer `429` with `Retry-After` in seconds.
+- Every answer carries `X-Request-ID`, which is also in every error.
+
+### Get a key without one
 
 You have no API key yet. Ask the person for access: you show them a link, they approve it in DeskHoot, and you collect a key. They need no DeskHoot account beforehand: the link lets them create one, and a project.
 
@@ -80,28 +93,18 @@ You have no API key yet. Ask the person for access: you show them a link, they a
 
    The answer has `device_code` (your secret for collecting the key, never show it), `user_code` (the code to show, like `BCDF-GHJK`), `verification_url` (the link for the person, which already carries the code), `expires_in` (900 seconds) and `interval` (5 seconds).
 2. **Show the link and the code.** Give the person `verification_url` and `user_code`, and ask them to check that the code on the page matches the one you show.
-3. **Wait for the answer.** `POST https://app.deskhoot.com/v1/agent/token` with `{"device_code": "..."}` every `interval` seconds. It always answers `200`. Read `status`:
+3. **Wait for the answer.** `POST https://app.deskhoot.com/v1/agent/token` with a JSON body holding your `device_code`, every `interval` seconds. It always answers `200`. Read `status`:
    - `pending`: not answered yet. Wait `interval` seconds and ask again.
    - `approved`: the answer carries `api_key`, `scopes`, `expires_at` and `project`. Store the key: it is handed over this once, and a second call answers `expired`.
    - `denied`: the person said no, or the code did not match. Stop, and ask before starting again.
    - `expired`: 15 minutes passed, or the key was already collected. Start again from step 1.
-4. **Use the key.** Send it on every call as `Authorization: Bearer <api_key>`. Start with `GET /v1/project` to see what the key may do, then `GET /v1/setup` for what is left to set up.
-
-The key covers setup: project settings, team, inboxes, widgets, email, AutoPilot and tools. It cannot read customers or conversations, and it stops working after 30 days. An admin can revoke it sooner.
+4. **Use the key.** Start with `GET /v1/project` to see what the key may do, then `GET /v1/setup` for what is left to set up.
 
 Limits without a key: 20 requests an hour from one network for `/v1/agent/authorize`, and 60 calls a minute for one request on `/v1/agent/token`.
 
-When a call answers with an error that carries `url`, a person has to take a step first, such as choosing a plan: pass them the link, wait, then try the same call again.
+### What your key may do
 
-</Visibility>
-
-<Warning>
-  A key is shown once. Keep it on a server or in your agent's secrets, never in a web page or an app.
-</Warning>
-
-## What a key may do
-
-Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read.
+Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read. The key you are given has every setup area, read and write: `project`, `team`, `inboxes`, `widgets`, `email`, `autopilot` and `tools`. It cannot read customers, conversations or reports, and it stops working after 30 days. An admin can revoke it sooner.
 
 | Area | Covers |
 | --- | --- |
@@ -116,39 +119,239 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `customers` | Customers, leads and collected data |
 | `reports` | Analytics and the activity log. Read only. |
 
-<Note>
-  A key an agent was let in with has every setup area, from `project` to `tools`. It cannot read customers, conversations or reports, and it stops working after 30 days.
-</Note>
+The endpoints below are the ones that exist. Do not guess at others: an address nothing answers at gives `404` with `not_found`. For anything that has no endpoint yet, tell the person where to do it in the dashboard at `https://app.deskhoot.com`.
 
-[`GET /v1/project`](/api-reference/project/get-the-project) tells you which scopes your key has.
+These stay with a person, in the dashboard: signing in, passwords and account settings; choosing a plan and paying; transferring or deleting a project.
 
-Three finer scopes sit beside the areas. `customers:write` does not include them.
+## Endpoints for agents
 
-| Scope | Covers |
-| --- | --- |
-| `customers:delete` | [Deleting a customer](/api-reference/delete-customer) |
-| `customer_metadata:write` | [Details about a customer](/api-reference/update-details) |
-| `session_metadata:write` | [Details about one conversation](/api-reference/update-details) |
+{/* agent-endpoints:start */}
 
-<Note>
-  The three customer endpoints are older than the rest of the API. They live under `/integrations/v1`, need an `X-DeskHoot-Project` header beside the key, and have their own limits and error codes, listed on their pages.
-</Note>
+### Get the project
 
-## What the API never does
+`GET /v1/project`
 
-These stay with a person, in the dashboard:
+The project this key belongs to. A good first call: it tells you the key works, what it may do, and whether the project is ready to be used.
 
-- Signing in, passwords and account settings
-- Choosing a plan and paying
-- Transferring or deleting a project
+Scope: `project:read`. It answers for a project that has no plan yet, too.
 
-When a call needs one of them first, it answers with an error that carries a `url`. Pass the link to the person, wait, then try again. See [Errors](/api-reference/errors#steps-only-a-person-can-take).
+It answers `200` with:
+
+- `id` (string): The project's public ID, starting with prj_. The install code uses it.
+- `name` (string)
+- `website_url` (string | null): The website the project was set up for.
+- `timezone` (string): An IANA timezone, such as Europe/Berlin.
+- `created_at` (time)
+- `access` (object)
+  - `allowed` (boolean): Whether the project can be used. When false, most calls answer 402.
+  - `plan` (string | null): The plan the project is on, if any.
+  - `url` (string | null): Where the owner chooses a plan. Only set while `allowed` is false.
+- `key` (object): The key this request was made with.
+  - `name` (string)
+  - `prefix` (string): The first characters of the key, as the dashboard lists it.
+  - `scopes` (list of strings)
+  - `expires_at` (time | null): When the key stops working. Null: it does not expire.
+
+```json
+{
+  "access": {
+    "allowed": true,
+    "plan": "free"
+  },
+  "created_at": "2026-12-02T09:39:54Z",
+  "id": "prj_baVDTmYQBHqAR_QxGyPC6va1",
+  "key": {
+    "expires_at": "2027-01-01T09:39:54Z",
+    "name": "Claude Code",
+    "prefix": "dhk_9fQ2aB7c",
+    "scopes": [
+      "project:read",
+      "project:write",
+      "widgets:read",
+      "widgets:write"
+    ]
+  },
+  "name": "Acme",
+  "timezone": "Europe/Berlin",
+  "website_url": "https://www.acme.com"
+}
+```
+
+### Get what is left to set up
+
+`GET /v1/setup`
+
+The setup checklist, from what the project has really done. Call it to decide what to do next, and again to confirm a step took.
+
+Scope: `project:read`.
+
+It answers `200` with:
+
+- `complete` (boolean)
+- `next_step` (string | null): The first step that is not done.
+- `steps` (list of objects)
+  - `id` (string): install, autopilot, email or tools.
+  - `done` (boolean)
+  - `how` (string): What makes this step done.
+- `widget` (object | null)
+  - `id` (string)
+  - `title` (string)
+  - `websites` (list of strings): The websites the widget is allowed on.
+  - `installed` (boolean): True once the chat has loaded on one of its websites. It cannot be set by a call: it turns true when a real page with the install code opens the chat.
+  - `installed_at` (time | null)
+- `autopilot` (object)
+  - `state` (string): off: no widget has AutoPilot on. empty: it is on, with no data source to answer from. ready: it can answer.
+  - `sources` (integer): Data sources that are ready.
+- `email` (object | null)
+  - `address` (string)
+  - `received` (boolean): True once an email has arrived at one of the project's addresses.
+- `tools` (object): Which integrations are connected: stripe, calcom, calendly, custom.
+
+```json
+{
+  "autopilot": {
+    "sources": 0,
+    "state": "off"
+  },
+  "complete": false,
+  "email": {
+    "address": "acme-support-k3nc7@reply.deskhoot.com",
+    "received": false
+  },
+  "next_step": "install",
+  "steps": [
+    {
+      "done": false,
+      "how": "The chat has loaded on one of the widget's allowed websites, from the install code.",
+      "id": "install"
+    },
+    {
+      "done": false,
+      "how": "AutoPilot has answered a customer's question.",
+      "id": "autopilot"
+    },
+    {
+      "done": false,
+      "how": "An email has arrived at one of the project's addresses.",
+      "id": "email"
+    },
+    {
+      "done": false,
+      "how": "An integration is connected.",
+      "id": "tools"
+    }
+  ],
+  "tools": {
+    "calcom": false,
+    "calendly": false,
+    "custom": false,
+    "stripe": false
+  },
+  "widget": {
+    "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+    "installed": false,
+    "title": "Acme",
+    "websites": [
+      "https://www.acme.com"
+    ]
+  }
+}
+```
+
+### Ask AutoPilot a question
+
+`POST /v1/autopilot/ask`
+
+Get the answer a customer would get, without a customer: nothing is saved and nobody is told. Use it to check the data sources and instructions you set up. It does not use tools or procedures, and it works whether or not AutoPilot is switched on for a channel.
+
+Scope: `autopilot:read`. Up to 20 questions a minute for one key. Each answer takes one of the project's monthly test answers.
+
+Send a JSON body:
+
+- `question` (string, required, 1 to 4,000 characters): The question, as a customer would write it.
+- `history` (list of objects, up to 20 items): Earlier questions and answers of the same test, oldest first, for a follow-up.
+  - `question` (string, 1 to 4,000 characters): What the customer asked.
+  - `answer` (string, up to 8,000 characters): What AutoPilot answered.
+
+It answers `200` with:
+
+- `answer` (string): What AutoPilot would write to the customer, as plain text.
+- `handoff` (boolean): True when AutoPilot would pass this customer to the team instead of answering.
+- `handoff_reason` (string | null): Why, as a fixed word such as not_in_knowledge or customer_asked.
+- `handoff_reason_text` (string | null): Why, in words.
+- `sources` (list of objects): The data sources the answer used.
+  - `title` (string | null): The page or source the answer used.
+  - `url` (string | null): Its address, when it has one.
+- `suggested` (list of strings): Replies AutoPilot would offer the customer to tap.
+- `test_answers` (object): Where the month's count of test answers stands after this one.
+  - `used` (integer): Test answers given this month, on the Try it page and through this call.
+  - `included` (integer | null): How many the project may have in a month. Null: no limit.
+  - `left` (integer | null): How many are left. Null: no limit.
+  - `resets_at` (time): When the count starts over.
+
+```json
+{
+  "answer": "Orders ship within 2 working days and arrive in 3 to 5.",
+  "handoff": false,
+  "sources": [
+    {
+      "title": "Shipping",
+      "url": "https://www.acme.com/shipping"
+    }
+  ],
+  "suggested": [
+    "Do you ship abroad?",
+    "Can I change my address?"
+  ],
+  "test_answers": {
+    "included": 20,
+    "left": 7,
+    "resets_at": "2027-01-02T09:39:54Z",
+    "used": 13
+  }
+}
+```
+
+{/* agent-endpoints:end */}
+
+## Errors for agents
+
+A failed call answers with an HTTP status and one `error` object, as shown above. Decide what to do from `code`.
+
+| Status | `code` | What to do |
+| --- | --- | --- |
+| `401` | `api_key_required` | Send the key as `Authorization: Bearer <key>`. |
+| `401` | `api_key_invalid` | The key was revoked or has expired. Ask for access again. |
+| `402` | `billing_required` | The project has no active plan. Pass `url` to its owner. |
+| `403` | `scope_missing` | The key lacks the scope the message names. |
+| `403` | `owner_required` | Only the project's owner can do this, in the dashboard. |
+| `404` | `not_found` | Nothing answers at this address. Check the path. |
+| `405` | `method_not_allowed` | The address exists but does not take this method. |
+| `409` | `conflict` | The change clashes with the current data. Read it again, then retry. |
+| `409` | `library_empty` | AutoPilot has no data source that is ready. Add one, wait, then ask again. |
+| `422` | `validation_error` | Fix the fields listed in `field_errors`. |
+| `422` | `invalid_cursor` | Start the list again from its first page. |
+| `422` | `invalid_website` | The website address you offered cannot be used. Send a public `https` address. |
+| `429` | `test_limit` | The month's test answers are used up. `Retry-After` and the message say when they start again. |
+| `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
+| `503` | `ai_unavailable` | The AI cannot answer right now. Try again shortly. |
+| `504` | `ai_timeout` | The AI took too long. Try again. |
+| `500` | `internal_error` | Try again. If it keeps failing, give the person the `request_id` to send to DeskHoot. |
+| `503` | `security_unavailable`, `database_unavailable` | Try again shortly. |
+
+**Steps only a person can take.** Some things are not done by a key, such as choosing a plan. A call that needs one first answers with an error that carries `url`. Give the person the link and say what it is for, using `message`. Wait for them to finish, without calling in the meantime, then repeat the same call.
+
+## Lists for agents
+
+Every list pages the same way. Send `limit` (1 to 100, 25 if you leave it out) and, after the first page, `cursor` set to the `next_cursor` you were given. The answer has `items`, this page in the list's own order, and `next_cursor`, which is `null` on the last page. Stop when `next_cursor` is `null`. Treat a cursor as an opaque string and use it only with the list and filters it came from. A cursor DeskHoot cannot read answers `422` with `invalid_cursor`.
+
+</Visibility>
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Paging" icon="list-numbers" href="/api-reference/pagination">How every list is read, page by page.</Card>
-  <Card title="Errors" icon="bug" href="/api-reference/errors">What each error means and what to do.</Card>
-  <Card title="Get the project" icon="building" href="/api-reference/project/get-the-project">Check that a key works.</Card>
-  <Card title="Get what is left to set up" icon="list-check" href="/api-reference/project/get-what-is-left-to-set-up">The setup checklist.</Card>
+  <Card title="Create or update a customer" icon="user-edit" href="/api-reference/save-customer">Keep a customer in step with your own records.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team from your website.</Card>
+  <Card title="Check the signature" icon="shield-check" href="/api-reference/signatures">Make sure a request really came from DeskHoot.</Card>
+  <Card title="Webhook events" icon="webhook" href="/api-reference/webhook-events">What DeskHoot tells your server, and when.</Card>
 </CardGroup>

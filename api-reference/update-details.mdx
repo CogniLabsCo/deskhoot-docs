@@ -69,7 +69,7 @@ next_version = response.json()["customer"]["version"]
 </CodeGroup>
 
 <Note>
-  This endpoint is older than the rest of the API. It lives under `/integrations/v1`, needs the `X-DeskHoot-Project` header, and takes a key [made in the dashboard](/account/data#api-keys). The rest of the API is under `/v1`: see [Overview and keys](/api-reference/overview).
+  This endpoint lives under `/integrations/v1`, needs the `X-DeskHoot-Project` header beside the key, and takes a key [made in the dashboard](/account/data#api-keys). See [Overview and keys](/api-reference/overview).
 </Note>
 
 ## Which call to use
@@ -210,7 +210,7 @@ A `200` with one entry for each part you sent. Each holds all the details now sa
 
 ## Errors
 
-A failed call answers with [one `error` object](/api-reference/errors), as the rest of the API does. These are the codes this endpoint gives.
+A failed call answers with [one `error` object](/api-reference/overview#errors). These are the codes this endpoint gives.
 
 | Status | `code` | What to do |
 | --- | --- | --- |

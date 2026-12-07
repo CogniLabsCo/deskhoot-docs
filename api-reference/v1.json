@@ -83,7 +83,7 @@
      "Project"
     ],
     "summary": "Get the project",
-    "description": "The project this key belongs to. A good first call: it tells you the key works, what it\nmay do, and whether the project is ready to be used.",
+    "description": "The project this key belongs to. A good first call: it tells you the key works, what it\nmay do, and whether the project is ready to be used.\n\nScope: `project:read`. It answers for a project that has no plan yet, too.",
     "operationId": "get_project_v1_project_get",
     "responses": {
      "200": {
@@ -110,7 +110,7 @@
      "Project"
     ],
     "summary": "Get what is left to set up",
-    "description": "The setup checklist, from what the project has really done. Call it to decide what to do\nnext, and again to confirm a step took.",
+    "description": "The setup checklist, from what the project has really done. Call it to decide what to do\nnext, and again to confirm a step took.\n\nScope: `project:read`.",
     "operationId": "get_setup_v1_setup_get",
     "responses": {
      "200": {
@@ -137,7 +137,7 @@
      "AutoPilot"
     ],
     "summary": "Ask AutoPilot a question",
-    "description": "Get the answer a customer would get, without a customer: nothing is saved and nobody is\ntold. Use it to check the data sources and instructions you set up. It does not use tools or\nprocedures, and it works whether or not AutoPilot is switched on for a channel.",
+    "description": "Get the answer a customer would get, without a customer: nothing is saved and nobody is\ntold. Use it to check the data sources and instructions you set up. It does not use tools or\nprocedures, and it works whether or not AutoPilot is switched on for a channel.\n\nScope: `autopilot:read`. Up to 20 questions a minute for one key. Each answer takes one of the\nproject's monthly test answers.",
     "operationId": "ask_v1_autopilot_ask_post",
     "requestBody": {
      "content": {

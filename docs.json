@@ -209,14 +209,6 @@
             ]
           },
           {
-            "group": "API",
-            "pages": [
-              "api-reference/overview",
-              "api-reference/pagination",
-              "api-reference/errors"
-            ]
-          },
-          {
             "group": "Requests to your server",
             "pages": [
               "api-reference/signatures",
@@ -225,17 +217,9 @@
             ]
           },
           {
-            "group": "Endpoints",
-            "openapi": "api-reference/v1.json",
+            "group": "Server API",
             "pages": [
-              "GET /v1/project",
-              "GET /v1/setup",
-              "POST /v1/autopilot/ask"
-            ]
-          },
-          {
-            "group": "Customers",
-            "pages": [
+              "api-reference/overview",
               "api-reference/save-customer",
               "api-reference/delete-customer",
               "api-reference/update-details"
@@ -420,9 +404,29 @@
     {
       "source": "/api-reference/agents/collect-the-key",
       "destination": "/api-reference/overview"
+    },
+    {
+      "source": "/api-reference/errors",
+      "destination": "/api-reference/overview"
+    },
+    {
+      "source": "/api-reference/pagination",
+      "destination": "/api-reference/overview"
+    },
+    {
+      "source": "/api-reference/project/get-the-project",
+      "destination": "/api-reference/overview"
+    },
+    {
+      "source": "/api-reference/project/get-what-is-left-to-set-up",
+      "destination": "/api-reference/overview"
+    },
+    {
+      "source": "/api-reference/autopilot/ask-autopilot-a-question",
+      "destination": "/api-reference/overview"
     }
   ],
   "markdown": {
-    "instructions": "To set up DeskHoot for someone, you need no API key to begin: read the section \"For AI agents: get a key without one\" in /api-reference/overview.md, or /skill.md. Never show the person your device_code. When an API error carries a url, pass that link to the person and wait."
+    "instructions": "To set up DeskHoot for someone, you need no API key to begin: read \"For AI agents\" in /api-reference/overview.md, or /skill.md. Never show the person your device_code. When an API error carries a url, pass that link to the person and wait."
   }
 }
