@@ -55,4 +55,5 @@ What each call takes and answers is in https://docs.deskhoot.com/api-reference/o
 - When an error carries `url`, a person has to take a step first, such as choosing a plan. Give them the link, wait, then repeat the same call.
 - A `429` carries `Retry-After` in seconds. Every answer to a key carries `X-RateLimit-Remaining`.
 - Unknown addresses answer `404` with `not_found`. Do not probe for endpoints: the documented ones are the ones that exist.
+- The person chooses which areas you may change. `GET /v1/project` lists your scopes; a call outside them answers `403` with `scope_missing`. Tell the person which area is missing instead of asking for access again.
 - Keep the key out of any web page, app or commit, and out of the website's own folder: a file there can be deployed with the site. Use an environment variable or your secret store, and remove any copy you made when you finish.

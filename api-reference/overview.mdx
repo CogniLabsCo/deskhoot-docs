@@ -118,7 +118,7 @@ The same calls are tools on DeskHoot's MCP server, at `https://app.deskhoot.com/
 
 ### What your key may do
 
-Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read. The key you are given has every setup area, read and write: `project`, `team`, `inboxes`, `widgets`, `email`, `autopilot` and `tools`. It cannot read customers, conversations or reports, and it stops working after 30 days. An admin can revoke it sooner.
+Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read. The setup areas are `project`, `team`, `inboxes`, `widgets`, `email`, `autopilot` and `tools`. The person chooses on the approval page which of them you may change, so your key may hold fewer: read `key.scopes` in `GET /v1/project`. It can always read the project and the setup checklist. A call outside your scopes answers `403` with `scope_missing`: tell the person which area you would need, and do not ask for access again by yourself. The key cannot read customers, conversations or reports, and it stops working after 30 days. An admin can remove it sooner.
 
 | Area | Covers |
 | --- | --- |
