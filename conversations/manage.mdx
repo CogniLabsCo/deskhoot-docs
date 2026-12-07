@@ -128,10 +128,11 @@ Only admins make a new tag: type it at the bottom of a conversation's **Tags** p
 | Action | Who can | What happens |
 | --- | --- | --- |
 | **Mark as spam** | Anyone who can open the conversation | It leaves the queues and is kept under **Spam**. AutoPilot stops answering it, and replies in it are not emailed. **Restore from spam** brings it back. |
+| **Mark customer as spammer** | Anyone who can open the conversation | AutoPilot stops answering them, here and in new conversations. Their messages go straight to your team. **Not a spammer** undoes it. See [Spammers](/autopilot/guardrails#spammers). |
 | **Block customer** | Admins | The customer cannot send new messages. In the chat they see "Messaging is unavailable for this account." Their emails are turned away, and your replies are not emailed to them. **Unblock customer** undoes it. See [Customers](/customers/list). |
 | **Delete customer data** | The project owner | See [Data, exports and API keys](/account/data). |
 
-[Guardrails](/autopilot/guardrails) can also mark a conversation as spam by themselves.
+AutoPilot can also [mark someone as a spammer](/autopilot/guardrails#spammers) by itself.
 
 ## Customer rating
 

@@ -26,7 +26,7 @@ icon: "lifebuoy"
     2. The conversation started after you switched it on. AutoPilot does not join one that was already open.
     3. A data source has been read at least once: it shows **Ready**, **Couldn't refresh** or **Couldn't update**. With none, new conversations go straight to your team, and the switch still shows on.
     4. No teammate has replied or selected **Take over**, and AutoPilot has not [handed off](/autopilot/handoff). After either, it does not answer that conversation again.
-    5. The conversation is not marked as [spam](/autopilot/guardrails#spam-detection).
+    5. The conversation is not marked as [spam](/conversations/manage#spam-and-block), and the customer is not marked as a [spammer](/autopilot/guardrails#spammers).
     6. On a widget with [Smart routing](/widgets/routing#smart-routing), the customer has answered the chat's question. When a first message is too vague, the chat asks what they need, and AutoPilot waits for the reply.
 
     An answer is not instant. AutoPilot waits 2 seconds for more messages, or up to 10 on a channel with Smart routing, then has 45 seconds to write, or 60 where a procedure can run. Past that, the conversation goes to your team.
@@ -39,7 +39,7 @@ icon: "lifebuoy"
 
     At either, the customer's next message goes to your team. See [Limits](/autopilot/start#limits).
 
-    Two more things can make a long chat go quiet: [Spam detection](/autopilot/guardrails#spam-detection) marked it as spam, or the customer is past your [rate limit](/autopilot/guardrails#rate-limit), so their messages in the chat are refused for a while and AutoPilot has nothing to answer.
+    Two more things can make a long chat go quiet: AutoPilot handed it to your team as [spam](/autopilot/guardrails#always-on), or the customer is past your [rate limit](/autopilot/guardrails#rate-limit), so their messages in the chat are refused for a while and AutoPilot has nothing to answer.
 
     <Note>
       AutoPilot reads the last 10 questions and answers of a conversation. It may not remember what was said before those.

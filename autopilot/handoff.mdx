@@ -16,6 +16,8 @@ AutoPilot answers first. When it cannot help, it hands the conversation to your 
 | **The AI declines, or has nothing to say** | "I'll pass you to someone on the team who can help." |
 | **It reached its limit for the conversation** | Nothing. |
 | **Your project's [monthly AI answers](/autopilot/start#limits) are used up** | Nothing. |
+| **The customer is [wasting AutoPilot's answers](/autopilot/guardrails#always-on)** | One last line, saying your team will take it from here. |
+| **The customer keeps sending the same message, or is a [spammer](/autopilot/guardrails#spammers)** | Nothing. |
 | **The customer sent only files** | Nothing. AutoPilot does not read attachments. |
 | **AutoPilot was switched off for the channel, and the customer writes again** | Nothing. |
 | **The AI failed or took too long** | Nothing. |
@@ -62,6 +64,9 @@ The reasons, as the inbox words them:
 | "the AI was unavailable" | The AI failed or took too long. |
 | "it could not help with this request" | The AI declined. |
 | "it had no answer" | The AI had nothing to say. |
+| "the customer kept sending the same message" | The same message came over and over. |
+| "it looked like spam" | The customer was wasting AutoPilot's answers, or [Spam detection](/autopilot/guardrails#spam-detection) found spam. |
+| "the customer is marked as a spammer" | AutoPilot never answers a [spammer](/autopilot/guardrails#spammers). |
 
 While AutoPilot answers, your team is not notified about the customer's messages, and no [reply reminder](/team/reminders) runs. The wait starts at the handoff.
 
@@ -87,7 +92,7 @@ Any teammate who can open the conversation can step in: select **Take over**, or
 | --- | --- |
 | **The customer selects Resolve in the chat** | The conversation is resolved. The button is only there while AutoPilot is answering. |
 | **A quiet day** | A conversation closes by itself 24 hours after AutoPilot's last answer, if the customer has not written back. The chat shows "This chat closed after a quiet day." |
-| **Marked as spam** | AutoPilot stops. If the conversation is restored, AutoPilot answers again. See [Guardrails](/autopilot/guardrails#spam-detection). |
+| **Marked as spam** | AutoPilot stops. If the conversation is restored, AutoPilot answers again. See [Spam and block](/conversations/manage#spam-and-block). |
 
 After the first two, a chat asks "How did we do?" with five faces, and offers **Not solved? Keep chatting**. If the customer keeps chatting, AutoPilot answers again. Email customers are not asked. See [Customer rating](/conversations/manage#customer-rating).
 

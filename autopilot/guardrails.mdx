@@ -11,7 +11,7 @@ Admins set message limits and spam checks on [**AutoPilot › Guardrails**](http
     How many messages one customer can send in the chat.
   </Card>
   <Card title="Spam detection" icon="mail-off" href="#spam-detection">
-    Let AutoPilot mark spam conversations.
+    Let AutoPilot look for spam by your own rule.
   </Card>
 </Columns>
 
@@ -40,17 +40,34 @@ Under **What counts as spam**, describe spam in your own words. It starts filled
   <Step title="AutoPilot checks" icon="search">
     After the customer's 2nd, 4th, 8th and 16th message, in conversations AutoPilot is answering. There is no check after the 16th. If a check cannot run, the conversation carries on.
   </Step>
-  <Step title="Spam is marked" icon="mail-off">
-    The conversation is marked as spam and leaves your queues. AutoPilot stops answering it. The customer is not told.
-  </Step>
-  <Step title="Your team can restore it" icon="arrow-back-up">
-    Select **Restore from spam**. If the customer is still waiting, AutoPilot answers them. The conversation is not checked a second time.
+  <Step title="Spam goes to your team" icon="users">
+    AutoPilot stops answering and hands the conversation over. The customer is marked as a [spammer](#spammers), and is not told.
   </Step>
 </Steps>
 
+## Always on
+
+Two things hand a conversation to your team, also with Spam detection off:
+
+| When | What happens |
+| --- | --- |
+| **The customer sends the same message over and over** | The third time in a row, or the fifth for a very short one such as "yes". They are not marked as a spammer. |
+| **The customer is clearly wasting AutoPilot's answers** | For example, they say so, or keep sending nonsense. They are marked as a spammer. |
+
+## Spammers
+
+AutoPilot never answers a spammer. Their messages go straight to your team, in every conversation.
+
+- AutoPilot marks people by itself, as above. You can also [mark someone yourself](/conversations/manage#spam-and-block).
+- **Not a spammer** takes the mark off. AutoPilot answers their new conversations again, and never marks them a second time.
+
 <Info>
-  Spam detection only runs while AutoPilot is answering, in chats and emails. Your team finds marked conversations under **Spam**. See [Spam and block](/conversations/manage#spam-and-block).
+  A guest who clears their browser data counts as a new customer, so the mark does not follow them.
 </Info>
+
+## Bots
+
+A guest's first message in the chat goes through a hidden check that they are a person. Almost nobody sees it: only a visitor who looks like a bot gets a box to tick. There is nothing to set up, and customers [your website signed in](/sdk/identify) are never checked.
 
 ## Related
 
