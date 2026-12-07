@@ -8,14 +8,14 @@ A form asks a customer for details inside the chat, such as their contact detail
 
 <Columns cols={2}>
   <Card title="Collect leads" icon="user-plus">
-    Asks for name, email and phone. A project has one.
+    Asks for name, email and phone, to get back to someone.
   </Card>
   <Card title="Collect data" icon="list-details">
-    Asks for anything else. You can have several.
+    Asks for anything else, such as an order number.
   </Card>
 </Columns>
 
-To add one, open [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions) and select **Add** under **Built in**. A new form is off until you select **Turn on**.
+To add one, open [**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions), select **New form** under **Collect data**, and pick one of these to start from. You can have several of each, such as "Request a demo" and "Get a quote". A new form is off until you select **Turn on**.
 
 <Info>
   Only admins can make or change forms.
@@ -28,6 +28,17 @@ To add one, open [**Tools › Actions**](https://app.deskhoot.com/app/integratio
 | **Field types** | Text, Number, Email, Phone, Date, or Yes or no. Each field is required or optional. |
 | **Fields in a form** | 1 to 20 |
 | **Forms in a project** | Up to 20 |
+
+## What each form is for
+
+| Setting | What it does |
+| --- | --- |
+| **When to use it** | Tells AutoPilot when to send the form, such as "The customer wants a quote". Your customers do not see it. With several forms on, this is how AutoPilot picks the right one. |
+| **Widgets** | **All widgets**, or only the ones you pick. Your team and AutoPilot can then send the form only in chats from those widgets. |
+
+<Note>
+  Deleting the only widget a form is for turns the form off.
+</Note>
 
 ## Who can send it
 
@@ -75,10 +86,18 @@ AutoPilot sends a form by itself in chats, when a conversation calls for it: one
 | **Collect leads** | [**Customers › Leads**](https://app.deskhoot.com/app/customers?tab=leads) |
 | **Collect data** | [**Customers › Collected data**](https://app.deskhoot.com/app/customers?tab=data) |
 
-| | How many |
+Leads from every form show together until you pick one. Collected data shows one form at a time. **View leads** or **View data** on a form opens its own.
+
+## Export the answers
+
+**Export** saves the list you are looking at as Excel, CSV, JSON or PDF, or copies it to paste into a spreadsheet. **Customize** lets you pick the dates, the order and the columns first.
+
+| | How it works |
 | --- | --- |
-| **On the page** | The newest 200 |
-| **Export CSV** | Up to 5,000, for the form you picked |
+| **How many** | The page lists up to 200 answers. A file holds up to 5,000. |
+| **PDF** | Opens your browser's print window. Choose to save it as a PDF there. |
+| **Account email** | Filled in only for customers your site signed in, or whose email is verified. |
+| **Next time** | Your format and columns are remembered in your browser. |
 
 Only admins can see these lists. Your team sees each answer in its conversation. See [Customers](/customers/list).
 

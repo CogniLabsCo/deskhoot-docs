@@ -2475,7 +2475,7 @@
      "Tools"
     ],
     "summary": "Add a form",
-    "description": "Start a form: `lead` collects contact details, `data` any fields you name. Fill it in\nwith `PATCH /v1/tools/forms/{form_id}`.\n\nScope: `tools:write`.",
+    "description": "Start a form: `lead` collects contact details, `data` any fields you name. A project can have\nseveral of each, such as one for each thing people ask about. Fill it in\nwith `PATCH /v1/tools/forms/{form_id}`.\n\nScope: `tools:write`.",
     "operationId": "add_form",
     "requestBody": {
      "content": {
@@ -2510,7 +2510,7 @@
      "Tools"
     ],
     "summary": "Change a form",
-    "description": "Change a form's name, the words it opens with (`message`), its `fields`, and who may send\nit (`use`: `agent`, `autopilot`). Send only what changes.\n\nScope: `tools:write`.",
+    "description": "Change a form's name, the words it opens with (`message`), its `fields`, who may send it\n(`use`: `agent`, `autopilot`), when AutoPilot should (`description`), and which widgets' chats\nit is for (`widget_ids`, empty for all). Send only what changes.\n\nScope: `tools:write`.",
     "operationId": "change_form",
     "parameters": [
      {
@@ -2555,7 +2555,7 @@
      "Tools"
     ],
     "summary": "Remove a form",
-    "description": "Remove a form. What customers already answered is kept. Ask the person first.\n\nScope: `tools:write`.",
+    "description": "Remove a form. The answers it collected are deleted with it, and stay only in\ntheir conversations. Ask the person first.\n\nScope: `tools:write`.",
     "operationId": "remove_form",
     "parameters": [
      {
@@ -4898,6 +4898,19 @@
       ],
       "title": "Command"
      },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 600
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description",
+      "description": "When AutoPilot should send the form, in plain words."
+     },
      "message": {
       "anyOf": [
        {
@@ -4940,6 +4953,23 @@
        }
       ],
       "title": "Use"
+     },
+     "widget_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Widget Ids",
+      "description": "The widgets whose chats it is for. An empty list means all of them."
      },
      "status": {
       "anyOf": [

@@ -4036,7 +4036,7 @@ Scope: `tools:read`.
 
 MCP tool: `add_form`, which takes the same fields.
 
-Start a form: `lead` collects contact details, `data` any fields you name. Fill it in with `PATCH /v1/tools/forms/{form_id}`.
+Start a form: `lead` collects contact details, `data` any fields you name. A project can have several of each, such as one for each thing people ask about. Fill it in with `PATCH /v1/tools/forms/{form_id}`.
 
 Scope: `tools:write`.
 
@@ -4050,7 +4050,7 @@ Send a JSON body:
 
 MCP tool: `change_form`, which takes the same fields.
 
-Change a form's name, the words it opens with (`message`), its `fields`, and who may send it (`use`: `agent`, `autopilot`). Send only what changes.
+Change a form's name, the words it opens with (`message`), its `fields`, who may send it (`use`: `agent`, `autopilot`), when AutoPilot should (`description`), and which widgets' chats it is for (`widget_ids`, empty for all). Send only what changes.
 
 Scope: `tools:write`.
 
@@ -4058,6 +4058,7 @@ Send a JSON body:
 
 - `name` (string | null, 1 to 60 characters)
 - `command` (string | null, up to 40 characters)
+- `description` (string | null, up to 600 characters): When AutoPilot should send the form, in plain words.
 - `message` (string | null, up to 500 characters)
 - `fields` (list of objects | null, up to 20 items)
   - `key` (string, up to 45 characters)
@@ -4065,6 +4066,7 @@ Send a JSON body:
   - `type` (string, up to 20 characters, default `text`)
   - `required` (boolean, default `false`)
 - `use` (object | null)
+- `widget_ids` (list of strings | null, up to 100 items): The widgets whose chats it is for. An empty list means all of them.
 - `status` (string | null, one of `active`, `off`)
 
 ### Remove a form
@@ -4073,7 +4075,7 @@ Send a JSON body:
 
 MCP tool: `remove_form`, which takes the same fields.
 
-Remove a form. What customers already answered is kept. Ask the person first.
+Remove a form. The answers it collected are deleted with it, and stay only in their conversations. Ask the person first.
 
 Scope: `tools:write`.
 
