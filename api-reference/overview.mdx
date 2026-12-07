@@ -543,7 +543,9 @@ It answers `200` with:
     - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
     - `start_button_label` (string): The Start button's words, for start_mode button.
     - `start_message` (string): The opening message above the Start button.
-    - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+      - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+      - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
   - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
   - `created_at` (time)
   - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -619,7 +621,9 @@ It answers `201` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -651,8 +655,14 @@ It answers `201` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
@@ -734,7 +744,9 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -766,8 +778,14 @@ It answers `200` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
@@ -827,7 +845,9 @@ Send a JSON body:
   - `start_mode` (string | null, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string | null, up to 40 characters): The Start button's words, for start_mode button.
   - `start_message` (string | null, up to 500 characters): The opening message above the Start button.
-  - `suggested_questions` (list of strings | null, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects | null, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 
 ```json
 {
@@ -880,7 +900,9 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -912,8 +934,14 @@ It answers `200` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
@@ -1024,7 +1052,9 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1056,8 +1086,14 @@ It answers `200` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
@@ -1139,7 +1175,9 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1171,8 +1209,14 @@ It answers `200` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
@@ -1274,7 +1318,9 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1306,8 +1352,14 @@ It answers `200` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
@@ -1400,7 +1452,9 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of strings, up to 4 items): Questions a customer can tap to start a chat instead of typing. The one they tap is sent as their own message. Up to 4, each up to 60 characters, written the way a customer would ask. Use ones AutoPilot can answer: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
+    - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1432,8 +1486,14 @@ It answers `200` with:
     "start_message": "What can we help you with today?",
     "start_mode": "composer",
     "suggested_questions": [
-      "How long does shipping take?",
-      "Can I return an order?"
+      {
+        "answer": "2 to 4 working days, and we email you a tracking link.",
+        "question": "How long does shipping take?"
+      },
+      {
+        "answer": "",
+        "question": "Can I return an order?"
+      }
     ],
     "theme": "system",
     "title": "Acme",
