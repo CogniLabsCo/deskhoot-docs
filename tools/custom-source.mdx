@@ -10,6 +10,12 @@ Show details from your own system beside a conversation, such as a customer's or
   This needs a developer to add an address to your system that answers with the customer's details. **Copy setup prompt** on the page gives them a ready brief.
 </Note>
 
+<Visibility for="agents">
+
+**AI agents setting DeskHoot up:** you add this yourself. `POST https://app.deskhoot.com/v1/tools/integrations` (MCP tool `add_integration`) makes a draft and gives its signing secret once. Best is one route on the site's server made for DeskHoot, which checks `DeskHoot-Signature` with that secret and answers one flat JSON object about the customer in the request. Then `PATCH https://app.deskhoot.com/v1/tools/integrations/{integration_id}` (`change_integration`) with the name, the address, the fields to show and `"status": "active"`. You name the fields yourself, since you know the answer. AutoPilot reads a field only when its `see.autopilot` is true. Nothing is called when you save.
+
+</Visibility>
+
 To add one, open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) and select **Add** under **Your own APIs**.
 
 Until it is added, it is a draft that your team cannot see. Adding needs a name, an address and a card. Two integrations cannot share a name.

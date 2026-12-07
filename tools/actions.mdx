@@ -12,6 +12,12 @@ An action is a request DeskHoot sends to your own system, such as "Cancel order"
   An action needs a developer to add an address to your system that does the work. Only admins can make or change actions.
 </Note>
 
+<Visibility for="agents">
+
+**AI agents setting DeskHoot up:** add an action only for something the person said yes to: it changes their system. `POST https://app.deskhoot.com/v1/tools/actions` (MCP tool `add_action`), then `PATCH https://app.deskhoot.com/v1/tools/actions/{action_id}` (`change_action`) with its name, when to use it, the request, its inputs, its rules and `"status": "active"`. Give agents `approval` for anything that costs money or cannot be undone, and leave AutoPilot `off` unless the person asked for it to act. There is no test call through the API: a test is a real request.
+
+</Visibility>
+
 ## Make an action
 
 Under **Your own**, select **Add**.

@@ -1,11 +1,23 @@
 ---
 name: deskhoot
-description: Set up and check a DeskHoot project for a person through DeskHoot's API. DeskHoot is customer support for a business: a chat widget on its website, email, a shared inbox and an AI assistant called AutoPilot. Use when asked to install, set up, configure or check DeskHoot.
+description: Set up and check a DeskHoot project for a person through DeskHoot's API, one checklist step at a time. DeskHoot is customer support for a business: a chat widget on its website, email, a shared inbox and an AI assistant called AutoPilot. Use when asked to install, set up, configure or check DeskHoot.
 ---
 
 # DeskHoot
 
 DeskHoot's API is at `https://app.deskhoot.com/v1`. Every call carries a project API key as `Authorization: Bearer <key>`. A key belongs to one project, so no call names the project.
+
+## The job
+
+Putting a chat on the site is one step of many. The job is a working support desk for this business: the chat on its pages, signed-in customers known by name, the right people in the right inboxes, AutoPilot answering from the business's own help content, and the business's own tools beside each conversation.
+
+DeskHoot keeps the checklist. Work it one step at a time:
+
+1. `GET /v1/setup`
+2. Do the step in `current`. It says why the step matters, what makes it done, and `next`: the call to make (`action: call`), how long to wait (`wait`), or what to ask the person (`person`).
+3. `GET /v1/setup` again.
+
+You are finished when it answers `agent_done: true`, and not before.
 
 ## Get a key
 
@@ -19,39 +31,107 @@ You need no key to begin. Ask the person for access.
    - `"status": "denied"`: stop, and ask the person before starting again.
    - `"status": "expired"`: start again from step 1.
 
-The person needs no account beforehand: the link lets them create one and a project. The key lasts 30 days, covers setup (project, team, inboxes, widgets, email, AutoPilot, tools) and can never read customers or conversations.
+The person needs no account beforehand: the link lets them create one and a project. The key lasts 30 days, covers setup (project, team, inboxes, widgets, user identity, email, AutoPilot, tools) and can never read customers or conversations.
 
 ## If you are connected to DeskHoot's MCP server
 
-Skip getting a key: you signed in when you connected. Call `get_setup` first and follow `next` in every result, where `next.tool` names the tool to call next. Each call in the table below is a tool with the same fields: `get_project`, `get_setup`, `list_widgets`, `set_widget_websites`, `check_widget_install`, `change_widget`, `add_website_source`, `get_data_source`, `ask_autopilot`, `add_qa_source`, `set_autopilot_channel` and `change_autopilot_instructions`. The server is at `https://app.deskhoot.com/mcp`.
+Skip getting a key: you signed in when you connected. The server is at `https://app.deskhoot.com/mcp`. Every call below is a tool with the same fields, and `next.tool` names the tool to call next. Call `get_setup` first. Every result of a tool that changes something carries `setup`: how many steps are open and what is next.
 
-## Set it up, in order
+## The steps
 
-After every step, follow `next` in the answer: it names the call to make, how long to wait, or what only a person can do. `GET /v1/setup` gives one `next` for each step, so come back to it whenever you finish something.
-
-| Step | Call |
-| --- | --- |
-| 1. See the project and what is left | `GET /v1/project`, then `GET /v1/setup` |
-| 2. Say where the chat may load | `PUT /v1/widgets/{widget_id}/websites` with `{"websites": ["https://www.example.com"]}` |
-| 3. Put the chat on the website | Add the widget's `install_code` (from `GET /v1/widgets`) before `</body>` on every page, deploy, then `POST /v1/widgets/{widget_id}/install-check` with `{"url": "<a live page>"}` |
-| 4. Match the chat to the website | `PATCH /v1/widgets/{widget_id}` with `{"look": {"accent_color": "#0f766e", "title": "...", "welcome_message": "..."}}` |
-| 5. Give AutoPilot something to answer from | `POST /v1/autopilot/sources/website` with `{"url": "<their help pages>"}`, then `GET /v1/autopilot/sources/{id}` every 10 seconds until `status` is `ready` |
-| 6. Check the answers | `POST /v1/autopilot/ask` with `{"question": "..."}`. Fix a wrong answer with `POST /v1/autopilot/sources/qa` |
-| 7. Switch AutoPilot on | `PUT /v1/autopilot/channels/widget/{widget_id}` with `{"enabled": true}` |
-| 8. Say how AutoPilot should reply | `PATCH /v1/autopilot/instructions` with `{"general": "...", "guardrails": "..."}` |
-| 9. Give customers questions to tap | `PATCH /v1/widgets/{widget_id}` with `{"look": {"suggested_questions": [{"question": "..."}]}}`: up to 4, only ones AutoPilot answered in step 6 |
+| # | Step | Call | Done when |
+| --- | --- | --- | --- |
+| 1 | `learn`: learn the site | `PUT /v1/setup/profile` | You reported what the site is |
+| 2 | `ask`: ask the person four questions | `PUT /v1/setup/answers` | You saved their answers |
+| 3 | `websites`: say where the chat may load | `PUT /v1/widgets/{widget_id}/websites` | The widget has a website |
+| 4 | `look`: match the chat to the brand | `PATCH /v1/widgets/{widget_id}` | Its look is published |
+| 5 | `install`: put the chat on the site | `install_code` before `</body>`, then `POST /v1/widgets/{widget_id}/install-check` | The chat loaded in a real browser |
+| 6 | `identity`: tell the chat who a signed-in customer is | `POST /v1/identity/keys`, then `POST /v1/identity/check` | A signed-in customer opened the chat |
+| 7 | `inboxes`: an inbox for each topic, and routing to it | `POST /v1/inboxes`, `PUT /v1/widgets/{widget_id}/routing` | The inboxes exist and something sends to them |
+| 8 | `team`: invite the team | `POST /v1/team/invitations` | Everyone named is a member or invited |
+| 9 | `hours`: business hours | `PUT /v1/hours` | Hours are saved |
+| 10 | `sources`: give AutoPilot the help content | `POST /v1/autopilot/sources/website` | A data source is ready |
+| 11 | `instructions`: tell AutoPilot how to reply | `PATCH /v1/autopilot/instructions` | Instructions or guardrails are saved |
+| 12 | `test`: check AutoPilot's answers | `POST /v1/autopilot/ask` | Three test questions were asked |
+| 13 | `autopilot`: switch AutoPilot on | `PUT /v1/autopilot/channels/widget/{widget_id}` | It is on for a widget |
+| 14 | `questions`: questions customers can tap | `PATCH /v1/widgets/{widget_id}` with `{"look": {"suggested_questions": [{"question": "..."}]}}` | The widget has some |
+| 15 | `stripe`: connect Stripe | The link in the step's `next`, for the person | Stripe is connected |
+| 16 | `own_api`: facts from the business's own API | `POST /v1/tools/integrations`, then `PATCH` it | An integration is on |
+| 17 | `actions`: let the team act in the business's own system | `POST /v1/tools/actions`, then `PATCH` it | An action is on |
+| 18 | `handover`: tell the person what you did | `PUT /v1/setup/steps/handover` | You told them, then recorded it |
 
 What each call takes and answers is in https://docs.deskhoot.com/api-reference/overview.md. Read it before your first call to an endpoint.
 
+## How a step ends
+
+A step turns done because the project shows it, never because you say so. Never leave a step out silently: every step ends as one of these.
+
+| Status | Meaning | How it gets there |
+| --- | --- | --- |
+| `done` | The project shows it | By itself |
+| `not_applicable` | This site has no use for it | From the site profile or the answers you sent, with your evidence |
+| `declined` | The person said no | `PUT /v1/setup/steps/{step_id}` with `{"outcome": "declined", "reason": "<their words>"}` |
+| `waiting_for_person` | Your part is finished; they have to deploy, sign in or connect | The same call with `"outcome": "waiting_for_person"` and what they have to do |
+| `blocked` | Your key may not change that area | By itself; say so in your hand-over |
+
+## Learn the site first
+
+Read the site's code, or its live pages when you have no code. Report with `PUT /v1/setup/profile`:
+
+- `sign_in`: do customers sign in? `{"value": "yes" | "no" | "unknown", "evidence": "<file path or URL>"}`
+- `payments`: `stripe`, `other`, `none` or `unknown`, with evidence.
+- `own_api`: does the business have endpoints that return a customer's records (orders, subscriptions, trials)? With evidence.
+- `own_actions`: can that system do something for a customer that support would otherwise do by hand (send an order again, extend a trial)? Name the endpoints.
+- `help_url`, `topics`, `stack`.
+
+`unknown` becomes a question for the person. The profile decides which steps apply, and it is the only way a step leaves the list as not applicable.
+
+## Ask the person, once
+
+In one message, each with its default, so that "ok" is a full answer:
+
+1. Who answers support besides you? Give names and emails and I will invite them. (Default: only you.)
+2. Does anyone own a topic, such as billing or technical help? (Default: one inbox for everything.)
+3. When do you reply? (Default: no set hours.)
+4. What must AutoPilot never promise or do? (Default: never promise refunds or change an account; hand those to a person.)
+
+In the same message, say what you found on the site: what you will do unless they say no (it only reads), and what you will add only if they say yes (an action that changes something in their system). Save the answers with `PUT /v1/setup/answers`, then work through the list without asking again.
+
+## Identity, when customers sign in
+
+This step is yours. Without it every signed-in customer shows as a guest.
+
+1. `POST /v1/identity/keys` gives a signing secret, once. Put it in the server's secret store as `DESKHOOT_SIGNING_KEY`. Never in a web page, a commit or a message.
+2. On the server, build one JSON string about the signed-in customer (`id`, `name`, `email`, `plan`, and `billing_id` with their Stripe customer ID when there is one) and sign that exact string with HMAC-SHA256, as hex.
+3. Pass `user` and `hash` to the chat on the page, and call `DeskHoot.reset()` on sign-out. The code is in https://docs.deskhoot.com/sdk/identify.md.
+4. `POST /v1/identity/check` with one `user` and `hash` your code made. It says whether DeskHoot would accept them and what to fix.
+
+It then waits for the person to put the secret in production. If you cannot reach the server's secrets, ask the person to make the key in the dashboard, and record `waiting_for_person`.
+
+## Tools
+
+| Tool | What it is for | Add it |
+| --- | --- | --- |
+| Integration | The team reads facts about the customer beside the conversation | By yourself, when the site has those facts. It only reads |
+| Action | A teammate does something in the business's system from the conversation | Only what the person said yes to |
+| Form | The chat asks the customer for details: a lead's contact details, an order number | When the site collects them today |
+| Webhook | The business's server is told when something happens | Only when you see where the events would go. Ask first |
+
+**An integration.** `POST /v1/tools/integrations` gives a draft and a signing `secret`, once. Best is one route made for DeskHoot that checks `DeskHoot-Signature` with that secret (https://docs.deskhoot.com/api-reference/signatures.md) and answers one flat JSON object about the customer in the request. Then `PATCH /v1/tools/integrations/{integration_id}` with `name`, `endpoint_url`, `fields` (each a `path` into the answer, a `label`, a `format`, `shown`) and `"status": "active"`. AutoPilot reads a field only when its `see.autopilot` is true: turn that on for what helps an answer. The card fills only for signed-in customers, so identity comes first.
+
+**An action.** `POST /v1/tools/actions`, then `PATCH /v1/tools/actions/{action_id}` with `name`, `description` (when to use it: AutoPilot decides from this), the request (`method`, `url`, `body`, with inputs and customer details in double braces: `{{order_id}}`, `{{customer.id}}`), `inputs`, `rules` and `"status": "active"`. Rules: agents get `approval` for anything that costs money or cannot be undone; AutoPilot stays `off` unless the person asked for it to act, and then `procedure` before `free`.
+
+**Forms, webhooks, procedures.** `POST /v1/tools/forms` (`lead` or `data`), `POST /v1/tools/webhooks` (`url`, `events`), `POST /v1/autopilot/procedures` (steps AutoPilot follows for one kind of request, which may name a form or an action).
+
 ## What stays with the person
 
-- **Opening the website once.** A widget counts as installed when the chat loads in a real browser. The install check tells you the code is in place; it cannot stand in for that visit.
+- **Opening the website once.** A widget counts as installed when the chat loads in a real browser.
 - **A plan.** When `GET /v1/project` answers `access.allowed: false`, give them `access.url`, wait, and call again.
-- **Email.** The project already has a support address (`email.address` in `GET /v1/setup`). Tell them it exists; its setup step turns done when an email arrives there.
-- **Signing in to Stripe, Cal.com or Calendly.** These are connected by the person, at `https://app.deskhoot.com/app/integrations`. The business's own API you connect yourself.
-- **Paying, and deleting or handing over the project.** These stay in the dashboard.
+- **Signing in to Stripe, Cal.com or Calendly.** You give the link; they sign in.
+- **The right answers.** When AutoPilot answers a test question wrongly and you do not know the right answer, ask. Never make one up.
+- **Paying, and deleting or handing over the project.**
 
-Everything else has a call: more widgets and their routing, inboxes and who is in them, teammates and invitations, email addresses and domains, integrations with the business's own API, actions, forms, webhooks, business hours, and AutoPilot's guardrails and procedures. The API reference lists each one. Ask the person before you invite anyone, and before any call that deletes or removes something.
+The project already has a support email address (`email.address` in `GET /v1/setup`). Tell them it exists.
 
 ## Rules
 
@@ -59,5 +139,6 @@ Everything else has a call: more widgets and their routing, inboxes and who is i
 - When an error carries `url`, a person has to take a step first, such as choosing a plan. Give them the link, wait, then repeat the same call.
 - A `429` carries `Retry-After` in seconds. Every answer to a key carries `X-RateLimit-Remaining`.
 - Unknown addresses answer `404` with `not_found`. Do not probe for endpoints: the documented ones are the ones that exist.
-- The person chooses which areas you may change. `GET /v1/project` lists your scopes; a call outside them answers `403` with `scope_missing`. Tell the person which area is missing instead of asking for access again.
+- The person chooses which areas you may change. `GET /v1/project` lists your scopes; a call outside them answers `403` with `scope_missing`, and the checklist marks those steps `blocked`. Say so in your hand-over instead of asking for access again.
+- Ask before every call that deletes or removes something.
 - Keep the key out of any web page, app or commit, and out of the website's own folder: a file there can be deployed with the site. Use an environment variable or your secret store, and remove any copy you made when you finish.

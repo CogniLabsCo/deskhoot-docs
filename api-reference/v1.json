@@ -145,11 +145,133 @@
      "Project"
     ],
     "summary": "Get what is left to set up",
-    "description": "The setup checklist, from what the project has really done. Call it to decide what to do\nnext, and again to confirm a step took. Each step that is not done carries `next`: the call\nto make, how long to wait, or what only a person can do.\n\nScope: `project:read`.",
+    "description": "The setup checklist: every step of setting the project up, in order, each read from what\nthe project really shows. `current` is the step to do now, in full: why it matters, what\nmakes it done, and `next`, the call to make or the question to ask the person.\n\nWork like this: read the checklist, do `current`, read it again. A step turns done when\nthe project shows it, not when you say so. Stop when `agent_done` is true, and tell the\nperson what `for_person` lists.\n\nScope: `project:read`.",
     "operationId": "get_setup",
     "responses": {
      "200": {
-      "description": "The checklist and what each step is waiting for.",
+      "description": "The checklist, and the step to do now.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Setup"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/setup/profile": {
+   "put": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Report what the site is",
+    "description": "Tell DeskHoot what you found on the site, before anything else: whether customers sign in,\nhow it takes payments, whether the business has an API of its own, where its help pages are.\nLook in the code if you have it, on the live pages if you do not.\n\nEach finding carries where you saw it. `unknown` is an honest answer: it becomes a question\nfor the person. The profile decides which steps of the checklist apply, so send it again\nwhen you learn more. It is the only way to leave a step out as not applicable.\n\nScope: `project:write`.",
+    "operationId": "set_site_profile",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SiteProfile"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The checklist, now that DeskHoot knows the site.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Setup"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/setup/answers": {
+   "put": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Save what the person answered",
+    "description": "Save the person's answers to the four questions: who answers support, who owns which\ntopic, when they reply, and what AutoPilot must never promise. Ask them once, in one\nmessage, each with its default. Where they said \"you decide\" or only \"ok\", send the default\nand leave that name out of `from_person`.\n\nThe answers decide what the inbox, team, hours and instructions steps build, and they are\nkept, so a later session does not ask again. Send them again when the person changes one.\n\nScope: `project:write`.",
+    "operationId": "set_setup_answers",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupAnswers"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The checklist, now that DeskHoot knows the answers.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Setup"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/setup/steps/{step_id}": {
+   "put": {
+    "tags": [
+     "Project"
+    ],
+    "summary": "Record how a step ended",
+    "description": "Record a step the project cannot show by itself: one the person turned down, or one that\nnow waits for them. A step the project can show turns done without this, and a record never\nmarks one done: it is not a way to finish early.\n\nA step the site has no use for is not recorded here. Correct the site profile or the\nanswers instead, and the step leaves the list with your evidence. The hand-over step is the\none step recorded as `done`, after you have told the person what you did.\n\nScope: `project:write`.",
+    "operationId": "record_setup_step",
+    "parameters": [
+     {
+      "name": "step_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Step Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StepOutcome"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The checklist after the record.",
       "content": {
        "application/json": {
         "schema": {
@@ -629,6 +751,127 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Check"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/identity/keys": {
+   "get": {
+    "tags": [
+     "Identity"
+    ],
+    "summary": "List signing keys",
+    "description": "The signing keys the site's server may sign customers with. A key whose `last_used_at`\nis set has verified a real customer: identity works on the live site.\n\nScope: `identity:read`.",
+    "operationId": "list_identity_keys",
+    "responses": {
+     "200": {
+      "description": "The project's active signing keys, oldest first. Secrets are never shown again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SigningKeyList"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Make a signing key",
+    "description": "Make the key the site's server signs customers with. Make one only when you can put its\nsecret straight into the server's secret store (an environment variable, the host's\nsecrets). Whoever holds it can pass as any customer in the chat, so it never goes into a\nweb page, a commit, a log or a message to the person. If you cannot reach the server's\nsecrets, ask the person to make the key in the dashboard, under Settings \u203a User identity.\n\nA project holds two active keys at most, so one can be rotated in. When there is one\nalready and you do not have its secret, ask the person before making a second: theirs may\nbe in use.\n\nScope: `identity:write`.",
+    "operationId": "create_identity_key",
+    "responses": {
+     "201": {
+      "description": "The key and its secret, shown this once.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewSigningKey"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/identity/keys/{key_id}": {
+   "delete": {
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Revoke an unused signing key",
+    "description": "Revoke a key no customer has been verified with: one you made and no longer need. A key\nthat has been used is revoked only by a person, in the dashboard, because revoking it signs\nevery customer verified with it out of the chat.\n\nScope: `identity:write`.",
+    "operationId": "revoke_identity_key",
+    "parameters": [
+     {
+      "name": "key_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Key Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "The key is revoked."
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/identity/check": {
+   "post": {
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Check a signed user",
+    "description": "Prove the site's signing code before it is deployed. Run the code you wrote for one\ncustomer (a test account will do) and send the string it signed with the hash it made.\nDeskHoot checks the signature against the project's keys and reads the user exactly as the\nchat would, without saving the customer or starting a session.\n\nWhen it is not accepted, `problem` says what to change. When it is, `advice` lists what is\nworth adding, such as the Stripe customer ID. The checklist's identity step moves on to\nwaiting for the person once a check has been accepted.\n\nScope: `identity:write`.",
+    "operationId": "check_identity",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignedUserCheck"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Whether DeskHoot would accept this user, and what it read from it.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentityCheck"
         }
        }
       }
@@ -1623,7 +1866,7 @@
      "AutoPilot"
     ],
     "summary": "Get AutoPilot's guardrails",
-    "description": "How many messages a customer may send AutoPilot in a stretch of time, what it says when\nthey pass that, and whether it sets spam aside.\n\nScope: `autopilot:read`.",
+    "description": "How many messages a customer may send AutoPilot in a stretch of time, what it says when\nthey pass that, and whether it looks for spam.\n\nScope: `autopilot:read`.",
     "operationId": "get_autopilot_guardrails",
     "responses": {
      "200": {
@@ -1874,8 +2117,25 @@
      "Tools"
     ],
     "summary": "Add an integration for the business's own API",
-    "description": "Start an integration with the business's own API. It is a draft nobody sees until you\ngive it an address and fields with `PATCH /v1/tools/integrations/{integration_id}` and set\n`status` to `active`.\n\nThe answer carries `secret` this once: DeskHoot signs each request with it, so the API can\ncheck that the request is DeskHoot's. Store it where the API's code reads its secrets.\n\nScope: `tools:write`.",
+    "description": "Start an integration with the business's own API: a card beside each conversation with\nfacts about the customer (their plan, their orders), loaded from an address in the\nbusiness's own system. Use it for reading. To change something there, add an action.\n\nIt is a draft nobody sees until you give it an address and fields with\n`PATCH /v1/tools/integrations/{integration_id}` and set `status` to `active`.\n\nThe answer carries `secret` this once: DeskHoot signs each request with it\n(`DeskHoot-Signature: t=<unix time>,v1=<HMAC-SHA256 of \"<t>.\" and the body, or the path for\na GET>`), so the endpoint can check that the request is DeskHoot's and needs no token of\nits own. Store it where the endpoint's code reads its secrets, never in the repository.\n\nSend the integration's name, address, fields and status in this same call to set it up in\none step, or send nothing and fill it in later. When what you send is refused, nothing is made.\n\nThe card fills only for a customer the site signed in (see `POST /v1/identity/keys`): a\nguest has no ID to ask about. Set identity up first.\n\nScope: `tools:write`.",
     "operationId": "add_integration",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/IntegrationChange"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
     "responses": {
      "201": {
       "description": "The new integration as a draft, with its signing secret.",
@@ -1899,7 +2159,7 @@
      "Tools"
     ],
     "summary": "Change an integration",
-    "description": "Give an integration its name, the address DeskHoot loads from (`endpoint_url`, which may\ncarry variables such as `{customer.email}`), the `fields` to show from the answer, and the\ninboxes that see it. Send only what changes. Set `status` to `active` to show it to the team.\n\nScope: `tools:write`.",
+    "description": "Give an integration its name, the address DeskHoot loads from, the `fields` to show from\nthe answer, and the inboxes that see it. Send only what changes. Set `status` to `active`\nto show it to the team: that needs an address and at least one field.\n\nYou know the endpoint's answer because you wrote it or read its code, so name the fields\nyourself. Show the few a teammate needs at a glance, and let AutoPilot see only what helps\nit answer a customer. The endpoint is not called when you save: tell the person the card\nfills once the endpoint is deployed.\n\nScope: `tools:write`.",
     "operationId": "change_integration",
     "parameters": [
      {
@@ -1918,7 +2178,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/SourceUpdate"
+        "$ref": "#/components/schemas/IntegrationChange"
        }
       }
      }
@@ -2036,8 +2296,25 @@
      "Tools"
     ],
     "summary": "Add an action",
-    "description": "Start an action. It is a draft nobody can run until you give it a name, an address and\nits inputs with `PATCH /v1/tools/actions/{action_id}` and set `status` to `active`. The\nanswer carries its signing `secret` this once.\n\nScope: `tools:write`.",
+    "description": "Start an action: something a teammate does in the business's own system from inside a\nconversation, such as resending an order or extending a trial. Add one only for something\nthe person agreed to: it changes their system.\n\nIt is a draft nobody can run until you give it a name, an address and its inputs with\n`PATCH /v1/tools/actions/{action_id}` and set `status` to `active`. Send them in this same\ncall to set it up in one step. When what you send is refused, nothing is made. The answer\ncarries its signing `secret` this once: the endpoint checks `DeskHoot-Signature` with it.\n\nScope: `tools:write`.",
     "operationId": "add_action",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ActionChange"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
     "responses": {
      "201": {
       "description": "The new action as a draft, with its signing secret.",
@@ -2061,7 +2338,7 @@
      "Tools"
     ],
     "summary": "Change an action",
-    "description": "Give an action its name, what it does (`description`, which AutoPilot reads to decide\nwhen to offer it), the request it makes (`method`, `url`, `headers`, `body`), what it asks\nfor (`inputs`), and who may run it (`rules`: for `agent` and `leader`, one of `free`,\n`approval` or `off`; for `autopilot`, one of `free`, `procedure` or `off`). Send only what\nchanges.\n\nAsk the person before letting AutoPilot run an action without asking: it then acts in their\nsystem on a customer's word.\n\nScope: `tools:write`.",
+    "description": "Give an action its name, when to use it (`description`), the request it makes (`method`,\n`url`, `headers`, `body`), what the person running it fills in (`inputs`), and who may run\nit (`rules`). Send only what changes.\n\nChoose the rules with care. An action that costs money or cannot be undone gets\n`approval` for agents. AutoPilot stays `off` unless the person asked for it to act, and\nthen `procedure` before `free`: with `free` it acts in their system on a customer's word.\nThe endpoint is not called when you save, and there is no test call: a test would be a\nreal request.\n\nScope: `tools:write`.",
     "operationId": "change_action",
     "parameters": [
      {
@@ -2080,7 +2357,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/ActionUpdate"
+        "$ref": "#/components/schemas/ActionChange"
        }
       }
      }
@@ -2198,7 +2475,7 @@
      "Tools"
     ],
     "summary": "Add a form",
-    "description": "Start a form: `lead` collects contact details, `data` any fields you name. Fill it in\nwith `PATCH /v1/tools/forms/{form_id}`.\n\nScope: `tools:write`.",
+    "description": "Start a form: `lead` collects contact details, `data` any fields you name. A project can have\nseveral of each, such as one for each thing people ask about. Fill it in\nwith `PATCH /v1/tools/forms/{form_id}`.\n\nScope: `tools:write`.",
     "operationId": "add_form",
     "requestBody": {
      "content": {
@@ -2233,7 +2510,7 @@
      "Tools"
     ],
     "summary": "Change a form",
-    "description": "Change a form's name, the words it opens with (`message`), its `fields`, and who may send\nit (`use`: `agent`, `autopilot`). Send only what changes.\n\nScope: `tools:write`.",
+    "description": "Change a form's name, the words it opens with (`message`), its `fields`, who may send it\n(`use`: `agent`, `autopilot`), when AutoPilot should (`description`), and which widgets' chats\nit is for (`widget_ids`, empty for all). Send only what changes.\n\nScope: `tools:write`.",
     "operationId": "change_form",
     "parameters": [
      {
@@ -2278,7 +2555,7 @@
      "Tools"
     ],
     "summary": "Remove a form",
-    "description": "Remove a form. What customers already answered is kept. Ask the person first.\n\nScope: `tools:write`.",
+    "description": "Remove a form. The answers it collected are deleted with it, and stay only in\ntheir conversations. Ask the person first.\n\nScope: `tools:write`.",
     "operationId": "remove_form",
     "parameters": [
      {
@@ -3021,7 +3298,7 @@
     ],
     "title": "Access"
    },
-   "ActionUpdate": {
+   "ActionChange": {
     "properties": {
      "name": {
       "anyOf": [
@@ -3034,7 +3311,8 @@
         "type": "null"
        }
       ],
-      "title": "Name"
+      "title": "Name",
+      "description": "What the team sees and runs, such as `Resend order`."
      },
      "command": {
       "anyOf": [
@@ -3046,7 +3324,8 @@
         "type": "null"
        }
       ],
-      "title": "Command"
+      "title": "Command",
+      "description": "What a teammate types after `/` to run it. Left out, it follows the name: `/resend-order`."
      },
      "description": {
       "anyOf": [
@@ -3058,7 +3337,8 @@
         "type": "null"
        }
       ],
-      "title": "Description"
+      "title": "Description",
+      "description": "When to use it, in plain words. AutoPilot decides from this alone whether to run the action; the team does not see it. Say when, and what it needs."
      },
      "method": {
       "anyOf": [
@@ -3076,7 +3356,8 @@
         "type": "null"
        }
       ],
-      "title": "Method"
+      "title": "Method",
+      "description": "The request's method."
      },
      "url": {
       "anyOf": [
@@ -3088,13 +3369,14 @@
         "type": "null"
        }
       ],
-      "title": "Url"
+      "title": "Url",
+      "description": "The address the action calls: HTTPS, on the public internet, a fixed host. After the host it may carry names in DOUBLE braces: an input such as `{{order_id}}`, or a signed detail of the conversation's customer, `{{customer.id}}`, `{{customer.email}}`, `{{customer.billing_id}}`, `{{customer.plan}}`, `{{company.id}}`. It must answer within 10 seconds, without a redirect."
      },
      "headers": {
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/HeaderInput"
+         "$ref": "#/components/schemas/Header"
         },
         "type": "array",
         "maxItems": 10
@@ -3103,7 +3385,8 @@
         "type": "null"
        }
       ],
-      "title": "Headers"
+      "title": "Headers",
+      "description": "Headers to send, such as an Authorization header. DeskHoot adds `DeskHoot-Signature` itself."
      },
      "body": {
       "anyOf": [
@@ -3115,37 +3398,35 @@
         "type": "null"
        }
       ],
-      "title": "Body"
+      "title": "Body",
+      "description": "The JSON to send, as a string, with the same double-brace names. Not for `GET`."
      },
      "inputs": {
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/InputSpec"
+         "$ref": "#/components/schemas/app__public__tool_inputs__ActionInput"
         },
         "type": "array",
-        "maxItems": 40
+        "maxItems": 12
        },
        {
         "type": "null"
        }
       ],
-      "title": "Inputs"
+      "title": "Inputs",
+      "description": "What the person running it fills in: one for each `{{name}}` in the request that is not a customer detail. Every input has to appear in the request."
      },
      "rules": {
       "anyOf": [
        {
-        "additionalProperties": {
-         "type": "string"
-        },
-        "type": "object",
-        "maxProperties": 5
+        "$ref": "#/components/schemas/ActionRules"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Rules"
+      "description": "Who may run it. Admins always can."
      },
      "see": {
       "anyOf": [
@@ -3160,7 +3441,8 @@
         "type": "null"
        }
       ],
-      "title": "See"
+      "title": "See",
+      "description": "What of the answer is put in the conversation's note: `all`, or only `see_fields`. AutoPilot is told only these."
      },
      "see_fields": {
       "anyOf": [
@@ -3175,7 +3457,8 @@
         "type": "null"
        }
       ],
-      "title": "See Fields"
+      "title": "See Fields",
+      "description": "For `picked`: paths in the answer, with dots between keys."
      },
      "inbox_ids": {
       "anyOf": [
@@ -3191,7 +3474,8 @@
         "type": "null"
        }
       ],
-      "title": "Inbox Ids"
+      "title": "Inbox Ids",
+      "description": "The inboxes whose conversations may run it. Empty: all of them."
      },
      "status": {
       "anyOf": [
@@ -3206,12 +3490,98 @@
         "type": "null"
        }
       ],
-      "title": "Status"
+      "title": "Status",
+      "description": "`active` lets it be run. It starts off, and needs an address first."
      }
     },
     "additionalProperties": false,
     "type": "object",
-    "title": "ActionUpdate"
+    "title": "ActionChange",
+    "example": {
+     "body": "{\"reason\": \"{{reason}}\", \"customer_id\": \"{{customer.id}}\"}",
+     "description": "Send an order again, free of charge, when the customer says a parcel is lost or arrived broken. Needs the order number.",
+     "inputs": [
+      {
+       "description": "The order number, like ord_88120",
+       "key": "order_id",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "description": "Lost or broken, in a few words",
+       "key": "reason",
+       "required": false,
+       "type": "text"
+      }
+     ],
+     "method": "POST",
+     "name": "Resend order",
+     "rules": {
+      "agent": "approval",
+      "autopilot": "off",
+      "leader": "free"
+     },
+     "status": "active",
+     "url": "https://www.acme.com/admin/api/orders/{{order_id}}/resend"
+    }
+   },
+   "ActionRules": {
+    "properties": {
+     "agent": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "free",
+         "approval",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agent",
+      "description": "Agents: `free` (can run it), `approval` (a leader or an admin has to say yes first), `off`. Starts as `free`."
+     },
+     "leader": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "free",
+         "approval",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Leader",
+      "description": "Inbox leaders: the same choices. Starts as `free`."
+     },
+     "autopilot": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "free",
+         "procedure",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Autopilot",
+      "description": "AutoPilot: `off` (never), `procedure` (only as a step of a procedure that names it), `free` (by itself, whenever `description` fits, without asking anyone). Starts as `off`, and stays `off` unless the person asked for more. Never `free` for anything that moves money, cancels, or cannot be undone."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ActionRules"
    },
    "Ask": {
     "properties": {
@@ -3669,6 +4039,54 @@
      ],
      "status": "approved"
     }
+   },
+   "Current": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why",
+      "description": "What this step is for."
+     },
+     "done_when": {
+      "type": "string",
+      "title": "Done When",
+      "description": "What the project has to show for this step to turn done."
+     },
+     "guide": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Guide",
+      "description": "The page to read before doing it, when there is one."
+     },
+     "next": {
+      "$ref": "#/components/schemas/Next",
+      "description": "The call to make, how long to wait, or what to ask the person."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "why",
+     "done_when",
+     "guide",
+     "next"
+    ],
+    "title": "Current"
    },
    "DataSource": {
     "properties": {
@@ -4480,6 +4898,19 @@
       ],
       "title": "Command"
      },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 600
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description",
+      "description": "When AutoPilot should send the form, in plain words."
+     },
      "message": {
       "anyOf": [
        {
@@ -4522,6 +4953,23 @@
        }
       ],
       "title": "Use"
+     },
+     "widget_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Widget Ids",
+      "description": "The widgets whose chats it is for. An empty list means all of them."
      },
      "status": {
       "anyOf": [
@@ -4584,13 +5032,14 @@
     "title": "GuardrailsInput",
     "description": "The whole page. An emptied message or spam rule goes back to its default."
    },
-   "HeaderInput": {
+   "Header": {
     "properties": {
      "name": {
       "type": "string",
       "maxLength": 64,
       "minLength": 1,
-      "title": "Name"
+      "title": "Name",
+      "description": "The header's name, such as `Authorization`."
      },
      "value": {
       "anyOf": [
@@ -4602,7 +5051,8 @@
         "type": "null"
        }
       ],
-      "title": "Value"
+      "title": "Value",
+      "description": "Its value. Left out, a header that is already saved keeps the value it has. A saved value is never shown again."
      }
     },
     "additionalProperties": false,
@@ -4610,7 +5060,7 @@
     "required": [
      "name"
     ],
-    "title": "HeaderInput"
+    "title": "Header"
    },
    "Hours": {
     "properties": {
@@ -4731,6 +5181,88 @@
         ]
        ]
       }
+     }
+    }
+   },
+   "IdentityCheck": {
+    "properties": {
+     "accepted": {
+      "type": "boolean",
+      "title": "Accepted",
+      "description": "Whether DeskHoot would accept this user from the chat."
+     },
+     "problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Problem",
+      "description": "Why not, and what to change. Null when accepted."
+     },
+     "customer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReadUser"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What DeskHoot read from the user. Null when not accepted."
+     },
+     "ignored": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Ignored",
+      "description": "Fields that were dropped, each with the reason."
+     },
+     "advice": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Advice",
+      "description": "Things worth adding before you move on."
+     },
+     "next": {
+      "$ref": "#/components/schemas/Next"
+     }
+    },
+    "type": "object",
+    "required": [
+     "accepted",
+     "problem",
+     "customer",
+     "ignored",
+     "advice",
+     "next"
+    ],
+    "title": "IdentityCheck",
+    "example": {
+     "accepted": true,
+     "advice": [],
+     "customer": {
+      "fields": [
+       "name",
+       "email",
+       "billing_id",
+       "plan"
+      ],
+      "id": "usr_1042",
+      "metadata": [],
+      "stripe": true
+     },
+     "ignored": [],
+     "next": {
+      "action": "person",
+      "note": "Your code signs correctly. Ask the person to put DESKHOOT_SIGNING_KEY in the production environment and deploy. Identity turns done when a signed-in customer opens the chat."
      }
     }
    },
@@ -5017,45 +5549,6 @@
     ],
     "title": "InboxMembers"
    },
-   "InputSpec": {
-    "properties": {
-     "key": {
-      "type": "string",
-      "maxLength": 40,
-      "minLength": 1,
-      "title": "Key"
-     },
-     "type": {
-      "type": "string",
-      "maxLength": 20,
-      "title": "Type",
-      "default": "text"
-     },
-     "description": {
-      "type": "string",
-      "maxLength": 200,
-      "title": "Description",
-      "default": ""
-     },
-     "required": {
-      "type": "boolean",
-      "title": "Required",
-      "default": true
-     },
-     "test": {
-      "type": "string",
-      "maxLength": 300,
-      "title": "Test",
-      "default": ""
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "key"
-    ],
-    "title": "InputSpec"
-   },
    "Instructions": {
     "properties": {
      "template": {
@@ -5174,6 +5667,267 @@
      "general": "Answer in two or three short sentences. Say 'we' for Acme.",
      "template": "custom"
     }
+   },
+   "IntegrationChange": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name",
+      "description": "What the team calls it, such as `Orders`. Two integrations cannot share a name."
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[a-z0-9-]+$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon",
+      "description": "An icon's name. Leave it out."
+     },
+     "endpoint_url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2048
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Url",
+      "description": "The address DeskHoot asks about the customer. HTTPS, on the public internet, no redirect. After the host name it may carry the customer's signed details in single braces: `{customer.id}`, `{customer.email}`, `{customer.billing_id}`, `{customer.name}`, `{customer.phone}`, `{customer.plan}`, `{company.id}`, `{company.name}`, and `{attribute.<key>}` for anything else the site signed. It must answer with one JSON object, within 10 seconds, up to 256 KB."
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "GET",
+         "POST"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method",
+      "description": "`POST` (the default) sends a JSON body: `{\"type\": \"customer.lookup\", \"customer\": {\"id\", \"email\", \"billing_id\"}, \"conversation_id\", \"sent_at\"}`. `GET` sends no body, so put the customer's detail in the address."
+     },
+     "headers": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Header"
+        },
+        "type": "array",
+        "maxItems": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headers",
+      "description": "Headers to send with each request, such as an Authorization header. Their values may carry the same braces as the address. DeskHoot adds `DeskHoot-Signature` itself."
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/IntegrationField"
+        },
+        "type": "array",
+        "maxItems": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fields",
+      "description": "What to show from the answer, in the order it shows. Send the whole list. An integration needs an address and at least one field before it can be switched on."
+     },
+     "load_mode": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "auto",
+         "on_demand"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Load Mode",
+      "description": "`auto`: loaded when a conversation opens. `on_demand`: loaded when a teammate asks for it. Use `on_demand` for an endpoint that is slow or costs something to call."
+     },
+     "inbox_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox Ids",
+      "description": "The inboxes whose conversations show it. Empty: all of them."
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "off"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status",
+      "description": "`active` shows it to the team. It starts as a draft nobody sees."
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command",
+      "description": "What a teammate types after `/` to post its facts as a note. Left out, it follows the name."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "IntegrationChange",
+    "example": {
+     "endpoint_url": "https://www.acme.com/deskhoot/customer",
+     "fields": [
+      {
+       "format": "badge",
+       "label": "Plan",
+       "path": "plan",
+       "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+       },
+       "shown": true
+      },
+      {
+       "format": "badge",
+       "label": "Last order",
+       "path": "last_order.status",
+       "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+       },
+       "shown": true
+      },
+      {
+       "format": "time_ago",
+       "label": "Ordered",
+       "path": "last_order.placed_at",
+       "shown": true
+      },
+      {
+       "format": "link",
+       "label": "Tracking",
+       "path": "last_order.tracking_url",
+       "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+       },
+       "shown": true
+      },
+      {
+       "format": "list",
+       "label": "Orders",
+       "path": "orders",
+       "shown": true
+      }
+     ],
+     "method": "POST",
+     "name": "Orders",
+     "status": "active"
+    }
+   },
+   "IntegrationField": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Path",
+      "description": "Where the value is in the endpoint's JSON answer, with dots between keys: `plan`, `subscription.status`. A list cannot be walked into: name the list itself and give it the format `list`."
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Label",
+      "description": "What the team reads beside the value, such as `Last order`. Left out, it is made from the path.",
+      "default": ""
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "text",
+       "number",
+       "date",
+       "time_ago",
+       "badge",
+       "link",
+       "list"
+      ],
+      "title": "Format",
+      "description": "How the value shows. `badge` for a status word (active, paid, failed: it is coloured by what it says), `date` and `time_ago` for a time, `link` for an address, `list` for a list (it shows how many items it holds).",
+      "default": "text"
+     },
+     "shown": {
+      "type": "boolean",
+      "title": "Shown",
+      "description": "True puts it on the card beside the conversation. The card shows the first 6 shown fields; the rest are a click away.",
+      "default": false
+     },
+     "see": {
+      "$ref": "#/components/schemas/Sees",
+      "description": "Who sees this detail. Admins always do."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "path"
+    ],
+    "title": "IntegrationField"
    },
    "Invitation": {
     "properties": {
@@ -5741,6 +6495,36 @@
     ],
     "title": "MenuChoice"
    },
+   "NamedTeammate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Name",
+      "default": ""
+     },
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "agent"
+      ],
+      "title": "Role",
+      "default": "agent"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "title": "NamedTeammate"
+   },
    "NewDomain": {
     "properties": {
      "domain": {
@@ -5931,6 +6715,67 @@
     "type": "object",
     "title": "NewProcedure",
     "example": {}
+   },
+   "NewSigningKey": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "last_used_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Used At",
+      "description": "When a customer was last verified with this key. Null: no signed-in customer has opened the chat yet."
+     },
+     "secret": {
+      "type": "string",
+      "title": "Secret",
+      "description": "The signing secret, given this once. Put it where the site's server reads its secrets. Never in a web page, the repository or a message to the person."
+     },
+     "env": {
+      "type": "string",
+      "title": "Env",
+      "description": "The name to store it under, so every DeskHoot guide and example matches."
+     },
+     "next": {
+      "$ref": "#/components/schemas/Next"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "last_used_at",
+     "secret",
+     "env",
+     "next"
+    ],
+    "title": "NewSigningKey",
+    "example": {
+     "created_at": "2026-12-08T10:12:00Z",
+     "env": "DESKHOOT_SIGNING_KEY",
+     "id": "0b6f6a0e-52a8-4b53-9b3f-4a0f5f5f3b0a",
+     "next": {
+      "action": "call",
+      "call": "POST /v1/identity/check",
+      "note": "Store the secret on the site's server, write the code that signs the signed-in customer, then send one signed user here to prove it."
+     },
+     "secret": "dhi_3q8Zr1vXo0c5uT2mKe7yHn4wLs9aBd6f"
+    }
    },
    "NewWidget": {
     "properties": {
@@ -6179,6 +7024,40 @@
       "used": 2
      }
     }
+   },
+   "OwnedTopic": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "description": "The inbox's name, such as Billing."
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Description",
+      "description": "What belongs there, in a sentence.",
+      "default": ""
+     },
+     "people": {
+      "items": {
+       "type": "string",
+       "format": "email"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "People",
+      "description": "Who answers it."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "OwnedTopic"
    },
    "PathInput": {
     "properties": {
@@ -6519,6 +7398,44 @@
      "question": "Do you ship abroad?"
     }
    },
+   "ReadUser": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "The customer's ID on the site."
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields",
+      "description": "The details DeskHoot read: name, email, billing_id, plan and the rest."
+     },
+     "metadata": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Metadata",
+      "description": "Anything else you sent, kept as the customer's own data."
+     },
+     "stripe": {
+      "type": "boolean",
+      "title": "Stripe",
+      "description": "True when billing_id is a Stripe customer ID, so the customer's Stripe facts can be shown once Stripe is connected."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "fields",
+     "metadata",
+     "stripe"
+    ],
+    "title": "ReadUser"
+   },
    "Routing": {
     "properties": {
      "mode": {
@@ -6703,11 +7620,47 @@
     ],
     "title": "Seats"
    },
+   "Sees": {
+    "properties": {
+     "agent": {
+      "type": "boolean",
+      "title": "Agent",
+      "description": "Agents see this detail.",
+      "default": true
+     },
+     "leader": {
+      "type": "boolean",
+      "title": "Leader",
+      "description": "Inbox leaders see it.",
+      "default": true
+     },
+     "autopilot": {
+      "type": "boolean",
+      "title": "Autopilot",
+      "description": "AutoPilot may read it to answer a customer. Off unless you turn it on: turn it on for what helps an answer (an order's status), never for what a customer should not be told.",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Sees"
+   },
    "Setup": {
     "properties": {
      "complete": {
       "type": "boolean",
-      "title": "Complete"
+      "title": "Complete",
+      "description": "True when every step is done, not applicable or declined: nothing waits on anyone."
+     },
+     "agent_done": {
+      "type": "boolean",
+      "title": "Agent Done",
+      "description": "True when no step is left for you. What remains waits for a person, and is listed in `for_person`."
+     },
+     "open": {
+      "type": "integer",
+      "title": "Open",
+      "description": "How many steps are still yours to do."
      },
      "next_step": {
       "anyOf": [
@@ -6719,14 +7672,60 @@
        }
       ],
       "title": "Next Step",
-      "description": "The first step that is not done."
+      "description": "The step to do now: the first one that is still yours. Null when none is."
+     },
+     "current": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Current"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "That step in full. Do it, then read the checklist again."
      },
      "steps": {
       "items": {
        "$ref": "#/components/schemas/Step"
       },
       "type": "array",
-      "title": "Steps"
+      "title": "Steps",
+      "description": "Every step, in the order to work through them."
+     },
+     "for_person": {
+      "items": {
+       "$ref": "#/components/schemas/Waiting"
+      },
+      "type": "array",
+      "title": "For Person",
+      "description": "What waits for the person. Your hand-over lists each one."
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile",
+      "description": "The site profile you reported. Null until you do."
+     },
+     "answers": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answers",
+      "description": "The person's answers you saved. Null until you do."
      },
      "widget": {
       "anyOf": [
@@ -6749,7 +7748,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The project's support address. It works already: tell the person it exists."
      },
      "tools": {
       "additionalProperties": {
@@ -6763,8 +7763,14 @@
     "type": "object",
     "required": [
      "complete",
+     "agent_done",
+     "open",
      "next_step",
+     "current",
      "steps",
+     "for_person",
+     "profile",
+     "answers",
      "widget",
      "autopilot",
      "email",
@@ -6772,55 +7778,179 @@
     ],
     "title": "Setup",
     "example": {
+     "agent_done": false,
+     "answers": {
+      "from_person": [
+       "team",
+       "topics"
+      ],
+      "hours": "",
+      "never": "Never promise a refund or change an account. Hand those to a person.",
+      "team": [
+       {
+        "email": "ada@acme.com",
+        "name": "Ada Okafor",
+        "role": "agent"
+       }
+      ],
+      "topics": [
+       {
+        "description": "Invoices, refunds and plan changes",
+        "name": "Billing",
+        "people": [
+         "ada@acme.com"
+        ]
+       }
+      ]
+     },
      "autopilot": {
       "sources": 0,
       "state": "off"
      },
      "complete": false,
+     "current": {
+      "done_when": "A signed-in customer opened the chat and DeskHoot accepted the site's signature.",
+      "guide": "https://docs.deskhoot.com/sdk/identify.md",
+      "id": "identity",
+      "next": {
+       "action": "call",
+       "call": "POST /v1/identity/keys",
+       "note": "Make a signing key and put its secret where the site's server reads its secrets, never in the browser, the repository or this conversation."
+      },
+      "title": "Tell the chat who a signed-in customer is",
+      "why": "Without it a signed-in customer is a nameless guest: the team sees no name, no plan and no Stripe facts, and the customer loses their history on another device."
+     },
      "email": {
       "address": "acme-support-k3nc7@reply.deskhoot.com",
       "received": false
      },
-     "next_step": "install",
+     "for_person": [
+      {
+       "note": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+       "status": "waiting_for_person",
+       "step": "install",
+       "title": "Put the chat on the site"
+      }
+     ],
+     "next_step": "identity",
+     "open": 9,
+     "profile": {
+      "help_url": "https://www.acme.com/help",
+      "own_actions": {
+       "evidence": "",
+       "value": "unknown"
+      },
+      "own_api": {
+       "evidence": "Searched app/api: no endpoint returns a customer's records.",
+       "value": "no"
+      },
+      "payments": {
+       "evidence": "package.json lists stripe; lib/stripe.ts",
+       "value": "stripe"
+      },
+      "sign_in": {
+       "evidence": "app/api/auth/[...nextauth]/route.ts",
+       "value": "yes"
+      },
+      "stack": "Next.js 15, shared layout in app/layout.tsx",
+      "topics": [
+       "Billing"
+      ]
+     },
      "steps": [
       {
-       "done": false,
-       "how": "The chat has loaded on one of the widget's allowed websites, from the install code.",
+       "id": "learn",
+       "status": "done",
+       "title": "Learn the site"
+      },
+      {
+       "id": "ask",
+       "status": "done",
+       "title": "Ask the person four questions"
+      },
+      {
+       "id": "websites",
+       "status": "done",
+       "title": "Say where the chat may load"
+      },
+      {
+       "id": "look",
+       "status": "done",
+       "title": "Match the chat to the brand"
+      },
+      {
        "id": "install",
-       "next": {
-        "action": "call",
-        "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-        "note": "Put the widget's install_code before </body> on every page of the website, then check a live page."
-       }
+       "reason": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+       "status": "waiting_for_person",
+       "title": "Put the chat on the site"
       },
       {
-       "done": false,
-       "how": "AutoPilot has answered a customer's question.",
+       "id": "identity",
+       "status": "todo",
+       "title": "Tell the chat who a signed-in customer is"
+      },
+      {
+       "id": "inboxes",
+       "status": "todo",
+       "title": "Make an inbox for each topic and route to it"
+      },
+      {
+       "id": "team",
+       "status": "todo",
+       "title": "Invite the team"
+      },
+      {
+       "id": "hours",
+       "reason": "The person keeps no set hours.",
+       "status": "not_applicable",
+       "title": "Set business hours"
+      },
+      {
+       "id": "sources",
+       "status": "todo",
+       "title": "Give AutoPilot the help content"
+      },
+      {
+       "id": "instructions",
+       "status": "todo",
+       "title": "Tell AutoPilot how to reply"
+      },
+      {
+       "id": "test",
+       "status": "todo",
+       "title": "Check AutoPilot's answers"
+      },
+      {
        "id": "autopilot",
-       "next": {
-        "action": "call",
-        "call": "POST /v1/autopilot/sources/website",
-        "note": "Give AutoPilot something to answer from: the business's website or help pages."
-       }
+       "status": "todo",
+       "title": "Switch AutoPilot on"
       },
       {
-       "done": false,
-       "how": "An email has arrived at one of the project's addresses.",
-       "id": "email",
-       "next": {
-        "action": "person",
-        "note": "Send an email to acme-support-k3nc7@reply.deskhoot.com. This step turns done when it arrives."
-       }
+       "id": "questions",
+       "status": "todo",
+       "title": "Give customers questions to tap"
       },
       {
-       "done": false,
-       "how": "An integration is connected.",
-       "id": "tools",
-       "next": {
-        "action": "call",
-        "call": "POST /v1/tools/integrations",
-        "note": "Connect the business's own API with this call, if it has one. Stripe, Cal.com and Calendly are connected by the person, at https://app.deskhoot.com/app/integrations."
-       }
+       "id": "stripe",
+       "status": "todo",
+       "title": "Connect Stripe"
+      },
+      {
+       "id": "own_api",
+       "reason": "Searched app/api: no endpoint returns a customer's records.",
+       "status": "not_applicable",
+       "title": "Show the team facts from the business's own API"
+      },
+      {
+       "id": "actions",
+       "reason": "Searched app/api: no endpoint returns a customer's records.",
+       "status": "not_applicable",
+       "title": "Let the team act in the business's own system"
+      },
+      {
+       "id": "handover",
+       "status": "todo",
+       "title": "Tell the person what you did"
       }
      ],
      "tools": {
@@ -6837,6 +7967,84 @@
        "https://www.acme.com"
       ]
      }
+    }
+   },
+   "SetupAnswers": {
+    "properties": {
+     "team": {
+      "items": {
+       "$ref": "#/components/schemas/NamedTeammate"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Team",
+      "description": "Who answers support besides the person themselves. Empty: only them."
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/OwnedTopic"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "title": "Topics",
+      "description": "The topics someone owns. Empty: everything lands in one inbox."
+     },
+     "hours": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Hours",
+      "description": "When they reply, in their words. Empty: no set hours.",
+      "default": ""
+     },
+     "never": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Never",
+      "description": "What AutoPilot must never promise or do, and when it must hand over.",
+      "default": ""
+     },
+     "from_person": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "team",
+        "topics",
+        "hours",
+        "never"
+       ]
+      },
+      "type": "array",
+      "title": "From Person",
+      "description": "Which of these the person answered themselves. The rest are the defaults you chose for them, and your hand-over says so."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SetupAnswers",
+    "example": {
+     "from_person": [
+      "team",
+      "topics",
+      "never"
+     ],
+     "hours": "Monday to Friday, 9:00 to 17:00, Europe/Berlin",
+     "never": "Never promise a refund or change an account. Hand those to a person.",
+     "team": [
+      {
+       "email": "ada@acme.com",
+       "name": "Ada Okafor",
+       "role": "agent"
+      }
+     ],
+     "topics": [
+      {
+       "description": "Invoices, refunds and plan changes",
+       "name": "Billing",
+       "people": [
+        "ada@acme.com"
+       ]
+      }
+     ]
     }
    },
    "SetupAutopilot": {
@@ -6924,6 +8132,235 @@
     ],
     "title": "SetupWidget"
    },
+   "SignedUserCheck": {
+    "properties": {
+     "user": {
+      "type": "string",
+      "maxLength": 16384,
+      "minLength": 2,
+      "title": "User",
+      "description": "The JSON string your server code produced for one customer, exactly as it was signed, byte for byte."
+     },
+     "hash": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Hash",
+      "description": "HMAC-SHA256 of that string with the signing secret as the key, as lowercase hex."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "user",
+     "hash"
+    ],
+    "title": "SignedUserCheck",
+    "example": {
+     "hash": "5f2c1e0a9b7d4c3e8f6a1b2c3d4e5f60718293a4b5c6d7e8f9012a3b4c5d6e7f",
+     "user": "{\"id\":\"usr_1042\",\"name\":\"Ada Okafor\",\"email\":\"ada@acme.com\",\"billing_id\":\"cus_Qx81kd0aPz\",\"plan\":\"Pro\"}"
+    }
+   },
+   "SigningKey": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "last_used_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Used At",
+      "description": "When a customer was last verified with this key. Null: no signed-in customer has opened the chat yet."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "last_used_at"
+    ],
+    "title": "SigningKey"
+   },
+   "SigningKeyList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SigningKey"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "description": "How many active keys a project may hold."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "limit"
+    ],
+    "title": "SigningKeyList",
+    "example": {
+     "items": [
+      {
+       "created_at": "2026-12-08T10:12:00Z",
+       "id": "0b6f6a0e-52a8-4b53-9b3f-4a0f5f5f3b0a"
+      }
+     ],
+     "limit": 2
+    }
+   },
+   "SiteFinding": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "enum": [
+       "yes",
+       "no",
+       "unknown"
+      ],
+      "title": "Value",
+      "description": "`unknown` when you could not tell: it becomes a question for the person, never a reason to leave a step out."
+     },
+     "evidence": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Evidence",
+      "description": "Where you saw it: a file path, a URL, or what you searched for and did not find. Required unless the value is `unknown`.",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "title": "SiteFinding"
+   },
+   "SitePayments": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "enum": [
+       "stripe",
+       "other",
+       "none",
+       "unknown"
+      ],
+      "title": "Value",
+      "description": "How the site takes payments. `unknown` becomes a question for the person."
+     },
+     "evidence": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Evidence",
+      "description": "Where you saw it. Required unless the value is `unknown`.",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "title": "SitePayments"
+   },
+   "SiteProfile": {
+    "properties": {
+     "sign_in": {
+      "$ref": "#/components/schemas/SiteFinding",
+      "description": "Whether customers sign in on this site. Decides whether the chat has to be told who they are."
+     },
+     "payments": {
+      "$ref": "#/components/schemas/SitePayments"
+     },
+     "own_api": {
+      "$ref": "#/components/schemas/SiteFinding",
+      "description": "Whether the business has an API or admin endpoints of its own that hold facts about a customer (orders, subscriptions, trials) or can act for them."
+     },
+     "own_actions": {
+      "$ref": "#/components/schemas/SiteFinding",
+      "description": "Whether that system can do something for a customer that support would otherwise do by hand in an admin panel: send an order again, extend a trial, cancel a subscription. Name the endpoints in the evidence."
+     },
+     "help_url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Help Url",
+      "description": "The help centre, docs, FAQ or pricing page AutoPilot should answer from."
+     },
+     "topics": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "title": "Topics",
+      "description": "Kinds of question this business gets that different people might own, as you read them off the site: Billing, Technical help, Sales."
+     },
+     "stack": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Stack",
+      "description": "The framework, and the file every page shares.",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "sign_in",
+     "payments",
+     "own_api"
+    ],
+    "title": "SiteProfile",
+    "example": {
+     "help_url": "https://www.acme.com/help",
+     "own_actions": {
+      "evidence": "app/api/admin/orders/[id]/resend/route.ts sends an order again",
+      "value": "yes"
+     },
+     "own_api": {
+      "evidence": "app/api/orders/[id]/route.ts returns an order by ID",
+      "value": "yes"
+     },
+     "payments": {
+      "evidence": "package.json lists stripe; lib/stripe.ts",
+      "value": "stripe"
+     },
+     "sign_in": {
+      "evidence": "app/api/auth/[...nextauth]/route.ts",
+      "value": "yes"
+     },
+     "stack": "Next.js 15, shared layout in app/layout.tsx",
+     "topics": [
+      "Billing",
+      "Technical help"
+     ]
+    }
+   },
    "Source": {
     "properties": {
      "title": {
@@ -6988,217 +8425,48 @@
     ],
     "title": "SourceCounts"
    },
-   "SourceUpdate": {
-    "properties": {
-     "name": {
-      "anyOf": [
-       {
-        "type": "string",
-        "maxLength": 60,
-        "minLength": 1
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Name"
-     },
-     "icon": {
-      "anyOf": [
-       {
-        "type": "string",
-        "maxLength": 40,
-        "minLength": 1,
-        "pattern": "^[a-z0-9-]+$"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Icon"
-     },
-     "endpoint_url": {
-      "anyOf": [
-       {
-        "type": "string",
-        "maxLength": 2048
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Endpoint Url"
-     },
-     "method": {
-      "anyOf": [
-       {
-        "type": "string",
-        "enum": [
-         "GET",
-         "POST"
-        ]
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Method"
-     },
-     "headers": {
-      "anyOf": [
-       {
-        "items": {
-         "$ref": "#/components/schemas/HeaderInput"
-        },
-        "type": "array",
-        "maxItems": 10
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Headers"
-     },
-     "fields": {
-      "anyOf": [
-       {
-        "items": {
-         "$ref": "#/components/schemas/app__api__connectors__FieldInput"
-        },
-        "type": "array",
-        "maxItems": 40
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Fields"
-     },
-     "load_mode": {
-      "anyOf": [
-       {
-        "type": "string",
-        "enum": [
-         "auto",
-         "on_demand"
-        ]
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Load Mode"
-     },
-     "inbox_ids": {
-      "anyOf": [
-       {
-        "items": {
-         "type": "string",
-         "format": "uuid"
-        },
-        "type": "array",
-        "maxItems": 50
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Inbox Ids"
-     },
-     "status": {
-      "anyOf": [
-       {
-        "type": "string",
-        "enum": [
-         "active",
-         "off"
-        ]
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Status"
-     },
-     "command": {
-      "anyOf": [
-       {
-        "type": "string",
-        "maxLength": 40
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Command"
-     },
-     "actions": {
-      "anyOf": [
-       {
-        "additionalProperties": {
-         "additionalProperties": true,
-         "type": "object"
-        },
-        "type": "object",
-        "maxProperties": 40
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Actions"
-     },
-     "limit_currency": {
-      "anyOf": [
-       {
-        "type": "string",
-        "maxLength": 3
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Limit Currency"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "title": "SourceUpdate"
-   },
    "Step": {
     "properties": {
      "id": {
       "type": "string",
-      "title": "Id",
-      "description": "install, autopilot, email or tools."
+      "title": "Id"
      },
-     "done": {
-      "type": "boolean",
-      "title": "Done"
-     },
-     "how": {
+     "title": {
       "type": "string",
-      "title": "How",
-      "description": "What makes this step done."
+      "title": "Title"
      },
-     "next": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "done",
+       "todo",
+       "not_applicable",
+       "declined",
+       "waiting_for_person",
+       "blocked"
+      ],
+      "title": "Status",
+      "description": "done: the project shows it. todo: still yours to do. not_applicable: the site has no use for it. declined: the person said no. waiting_for_person: your part is finished and a person has the rest. blocked: your key may not change this area."
+     },
+     "reason": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/Next"
+        "type": "string"
        },
        {
         "type": "null"
        }
       ],
-      "description": "What to do next for this step. Null once it is done."
+      "title": "Reason",
+      "description": "Why a step is left out, turned down, waiting or blocked. Null for done and todo."
      }
     },
     "type": "object",
     "required": [
      "id",
-     "done",
-     "how",
-     "next"
+     "title",
+     "status",
+     "reason"
     ],
     "title": "Step"
    },
@@ -7242,6 +8510,38 @@
     "type": "object",
     "title": "StepInput",
     "description": "One step: plain words, or a decision with paths."
+   },
+   "StepOutcome": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "declined",
+       "waiting_for_person",
+       "done"
+      ],
+      "title": "Outcome",
+      "description": "`declined`: the person said no. `waiting_for_person`: your part is finished and a person has to deploy, sign in or connect. `done`: for the hand-over step only."
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 12,
+      "title": "Reason",
+      "description": "For `declined`, the person's own words. For `waiting_for_person`, what they have to do. For the hand-over, what you told them, in a sentence."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "outcome",
+     "reason"
+    ],
+    "title": "StepOutcome",
+    "example": {
+     "outcome": "declined",
+     "reason": "The person said: we do refunds by hand, leave Stripe out for now."
+    }
    },
    "SuggestedQuestion": {
     "properties": {
@@ -7592,6 +8892,43 @@
      "name"
     ],
     "title": "UsedBy"
+   },
+   "Waiting": {
+    "properties": {
+     "step": {
+      "type": "string",
+      "title": "Step"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "waiting_for_person or blocked."
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note",
+      "description": "What the person has to do."
+     }
+    },
+    "type": "object",
+    "required": [
+     "step",
+     "title",
+     "status",
+     "note"
+    ],
+    "title": "Waiting"
    },
    "WebhookInput": {
     "properties": {
@@ -8026,47 +9363,6 @@
     ],
     "title": "WidgetList"
    },
-   "app__api__connectors__FieldInput": {
-    "properties": {
-     "path": {
-      "type": "string",
-      "maxLength": 200,
-      "minLength": 1,
-      "title": "Path"
-     },
-     "label": {
-      "type": "string",
-      "maxLength": 40,
-      "title": "Label",
-      "default": ""
-     },
-     "format": {
-      "type": "string",
-      "maxLength": 20,
-      "title": "Format",
-      "default": "text"
-     },
-     "shown": {
-      "type": "boolean",
-      "title": "Shown",
-      "default": false
-     },
-     "see": {
-      "additionalProperties": {
-       "type": "boolean"
-      },
-      "type": "object",
-      "maxProperties": 5,
-      "title": "See"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "path"
-    ],
-    "title": "FieldInput"
-   },
    "app__api__forms__FieldInput": {
     "properties": {
      "key": {
@@ -8099,6 +9395,56 @@
      "label"
     ],
     "title": "FieldInput"
+   },
+   "app__public__tool_inputs__ActionInput": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "title": "Key",
+      "description": "The name as it is written in the request, without the braces: `order_id` for `{{order_id}}`."
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "number",
+       "boolean",
+       "list"
+      ],
+      "title": "Type",
+      "description": "What is filled in: text, a number, yes or no, or a list.",
+      "default": "text"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Description",
+      "description": "What to fill in, for the teammate and for AutoPilot: `The order number, like ord_88120`.",
+      "default": ""
+     },
+     "required": {
+      "type": "boolean",
+      "title": "Required",
+      "description": "Whether the action can run without it.",
+      "default": true
+     },
+     "test": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Test",
+      "description": "A value for a test run in the dashboard. Leave it out.",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "ActionInput"
    }
   },
   "securitySchemes": {

@@ -104,7 +104,7 @@ You have no API key yet. Ask the person for access: you show them a link, they a
    - `approved`: the answer carries `api_key`, `scopes`, `expires_at` and `project`. Store the key: it is handed over this once, and a second call answers `expired`.
    - `denied`: the person said no, or the code did not match. Stop, and ask before starting again.
    - `expired`: 15 minutes passed, or the key was already collected. Start again from step 1.
-4. **Use the key.** Start with `GET /v1/project` to see what the key may do, then `GET /v1/setup` for what is left to set up.
+4. **Use the key.** Start with `GET /v1/project` to see what the key may do, then `GET /v1/setup`: the checklist, and the step to do now.
 
 Limits without a key: 20 requests an hour from one network for `/v1/agent/authorize`, and 60 calls a minute for one request on `/v1/agent/token`.
 
@@ -118,7 +118,7 @@ The same calls are tools on DeskHoot's MCP server, at `https://app.deskhoot.com/
 
 ### What your key may do
 
-Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read. The setup areas are `project`, `team`, `inboxes`, `widgets`, `email`, `autopilot` and `tools`. The person chooses on the approval page which of them you may change, so your key may hold fewer: read `key.scopes` in `GET /v1/project`. It can always read the project and the setup checklist. A call outside your scopes answers `403` with `scope_missing`: tell the person which area you would need, and do not ask for access again by yourself. The key cannot read customers, conversations or reports, and it stops working after 30 days. An admin can remove it sooner.
+Each area has a read scope and a write scope, such as `widgets:read` and `widgets:write`. Write includes read. The setup areas are `project`, `team`, `inboxes`, `widgets`, `identity`, `email`, `autopilot` and `tools`. The person chooses on the approval page which of them you may change, so your key may hold fewer: read `key.scopes` in `GET /v1/project`. It can always read the project and the setup checklist. A call outside your scopes answers `403` with `scope_missing`: tell the person which area you would need, and do not ask for access again by yourself. The key cannot read customers, conversations or reports, and it stops working after 30 days. An admin can remove it sooner.
 
 | Area | Covers |
 | --- | --- |
@@ -126,6 +126,7 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `team` | Teammates and invitations |
 | `inboxes` | Inboxes, their members and assignment |
 | `widgets` | Widgets: look, websites, routing and customer emails |
+| `identity` | User identity: the keys a website signs its signed-in customers with |
 | `email` | Email addresses, domains and email routing |
 | `autopilot` | AutoPilot: data sources, instructions, guardrails and procedures |
 | `tools` | Integrations, actions, forms and webhooks |
@@ -133,11 +134,11 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `customers` | Customers, leads and collected data |
 | `reports` | Analytics and the activity log. Read only. |
 
-The endpoints below are the ones that exist. They cover the whole setup: the project and its hours, widgets, inboxes, the team, email, AutoPilot and tools. Do not guess at others: an address nothing answers at gives `404` with `not_found`.
+The endpoints below are the ones that exist. They cover the whole setup: the checklist, the project and its hours, widgets, signing keys for signed-in customers, inboxes, the team, email, AutoPilot and tools. Do not guess at others: an address nothing answers at gives `404` with `not_found`.
 
 These stay with a person, in the dashboard: signing in, passwords and account settings; choosing a plan and paying; transferring or deleting a project; and connecting Stripe, Cal.com or Calendly, which each need them to sign in there.
 
-Ask the person before a call that deletes or removes something, and before you invite anyone. Over MCP those tools are marked as destructive, so an app asks them before it runs one.
+Ask the person before a call that deletes or removes something. Invite only the people they named. Over MCP those tools are marked as destructive, so an app asks them before it runs one.
 
 ## Endpoints for agents
 
@@ -230,24 +231,42 @@ It answers `200` with:
 
 MCP tool: `get_setup`, which takes the same fields.
 
-The setup checklist, from what the project has really done. Call it to decide what to do next, and again to confirm a step took. Each step that is not done carries `next`: the call to make, how long to wait, or what only a person can do.
+The setup checklist: every step of setting the project up, in order, each read from what the project really shows. `current` is the step to do now, in full: why it matters, what makes it done, and `next`, the call to make or the question to ask the person.
+
+Work like this: read the checklist, do `current`, read it again. A step turns done when the project shows it, not when you say so. Stop when `agent_done` is true, and tell the person what `for_person` lists.
 
 Scope: `project:read`.
 
 It answers `200` with:
 
-- `complete` (boolean)
-- `next_step` (string | null): The first step that is not done.
-- `steps` (list of objects)
-  - `id` (string): install, autopilot, email or tools.
-  - `done` (boolean)
-  - `how` (string): What makes this step done.
-  - `next` (object | null): What to do next for this step. Null once it is done.
+- `complete` (boolean): True when every step is done, not applicable or declined: nothing waits on anyone.
+- `agent_done` (boolean): True when no step is left for you. What remains waits for a person, and is listed in `for_person`.
+- `open` (integer): How many steps are still yours to do.
+- `next_step` (string | null): The step to do now: the first one that is still yours. Null when none is.
+- `current` (object | null): That step in full. Do it, then read the checklist again.
+  - `id` (string)
+  - `title` (string)
+  - `why` (string): What this step is for.
+  - `done_when` (string): What the project has to show for this step to turn done.
+  - `guide` (string | null): The page to read before doing it, when there is one.
+  - `next` (object): The call to make, how long to wait, or what to ask the person.
     - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
     - `call` (string | null): The call to make, as METHOD /path.
     - `url` (string | null): The link to give the person, when there is one.
     - `wait_seconds` (integer | null): How long to wait before asking again.
     - `note` (string): What this step is, in words.
+- `steps` (list of objects): Every step, in the order to work through them.
+  - `id` (string)
+  - `title` (string)
+  - `status` (string, one of `done`, `todo`, `not_applicable`, `declined`, `waiting_for_person`, `blocked`): done: the project shows it. todo: still yours to do. not_applicable: the site has no use for it. declined: the person said no. waiting_for_person: your part is finished and a person has the rest. blocked: your key may not change this area.
+  - `reason` (string | null): Why a step is left out, turned down, waiting or blocked. Null for done and todo.
+- `for_person` (list of objects): What waits for the person. Your hand-over lists each one.
+  - `step` (string)
+  - `title` (string)
+  - `status` (string): waiting_for_person or blocked.
+  - `note` (string | null): What the person has to do.
+- `profile` (object | null): The site profile you reported. Null until you do.
+- `answers` (object | null): The person's answers you saved. Null until you do.
 - `widget` (object | null)
   - `id` (string)
   - `title` (string)
@@ -257,62 +276,1035 @@ It answers `200` with:
 - `autopilot` (object)
   - `state` (string): off: no widget has AutoPilot on. empty: it is on, with no data source to answer from. ready: it can answer.
   - `sources` (integer): Data sources that are ready.
-- `email` (object | null)
+- `email` (object | null): The project's support address. It works already: tell the person it exists.
   - `address` (string)
   - `received` (boolean): True once an email has arrived at one of the project's addresses.
 - `tools` (object): Which integrations are connected: stripe, calcom, calendly, custom.
 
 ```json
 {
+  "agent_done": false,
+  "answers": {
+    "from_person": [
+      "team",
+      "topics"
+    ],
+    "hours": "",
+    "never": "Never promise a refund or change an account. Hand those to a person.",
+    "team": [
+      {
+        "email": "ada@acme.com",
+        "name": "Ada Okafor",
+        "role": "agent"
+      }
+    ],
+    "topics": [
+      {
+        "description": "Invoices, refunds and plan changes",
+        "name": "Billing",
+        "people": [
+          "ada@acme.com"
+        ]
+      }
+    ]
+  },
   "autopilot": {
     "sources": 0,
     "state": "off"
   },
   "complete": false,
+  "current": {
+    "done_when": "A signed-in customer opened the chat and DeskHoot accepted the site's signature.",
+    "guide": "https://docs.deskhoot.com/sdk/identify.md",
+    "id": "identity",
+    "next": {
+      "action": "call",
+      "call": "POST /v1/identity/keys",
+      "note": "Make a signing key and put its secret where the site's server reads its secrets, never in the browser, the repository or this conversation."
+    },
+    "title": "Tell the chat who a signed-in customer is",
+    "why": "Without it a signed-in customer is a nameless guest: the team sees no name, no plan and no Stripe facts, and the customer loses their history on another device."
+  },
   "email": {
     "address": "acme-support-k3nc7@reply.deskhoot.com",
     "received": false
   },
-  "next_step": "install",
+  "for_person": [
+    {
+      "note": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "step": "install",
+      "title": "Put the chat on the site"
+    }
+  ],
+  "next_step": "identity",
+  "open": 9,
+  "profile": {
+    "help_url": "https://www.acme.com/help",
+    "own_actions": {
+      "evidence": "",
+      "value": "unknown"
+    },
+    "own_api": {
+      "evidence": "Searched app/api: no endpoint returns a customer's records.",
+      "value": "no"
+    },
+    "payments": {
+      "evidence": "package.json lists stripe; lib/stripe.ts",
+      "value": "stripe"
+    },
+    "sign_in": {
+      "evidence": "app/api/auth/[...nextauth]/route.ts",
+      "value": "yes"
+    },
+    "stack": "Next.js 15, shared layout in app/layout.tsx",
+    "topics": [
+      "Billing"
+    ]
+  },
   "steps": [
     {
-      "done": false,
-      "how": "The chat has loaded on one of the widget's allowed websites, from the install code.",
+      "id": "learn",
+      "status": "done",
+      "title": "Learn the site"
+    },
+    {
+      "id": "ask",
+      "status": "done",
+      "title": "Ask the person four questions"
+    },
+    {
+      "id": "websites",
+      "status": "done",
+      "title": "Say where the chat may load"
+    },
+    {
+      "id": "look",
+      "status": "done",
+      "title": "Match the chat to the brand"
+    },
+    {
       "id": "install",
-      "next": {
-        "action": "call",
-        "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-        "note": "Put the widget's install_code before </body> on every page of the website, then check a live page."
-      }
+      "reason": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "title": "Put the chat on the site"
     },
     {
-      "done": false,
-      "how": "AutoPilot has answered a customer's question.",
+      "id": "identity",
+      "status": "todo",
+      "title": "Tell the chat who a signed-in customer is"
+    },
+    {
+      "id": "inboxes",
+      "status": "todo",
+      "title": "Make an inbox for each topic and route to it"
+    },
+    {
+      "id": "team",
+      "status": "todo",
+      "title": "Invite the team"
+    },
+    {
+      "id": "hours",
+      "reason": "The person keeps no set hours.",
+      "status": "not_applicable",
+      "title": "Set business hours"
+    },
+    {
+      "id": "sources",
+      "status": "todo",
+      "title": "Give AutoPilot the help content"
+    },
+    {
+      "id": "instructions",
+      "status": "todo",
+      "title": "Tell AutoPilot how to reply"
+    },
+    {
+      "id": "test",
+      "status": "todo",
+      "title": "Check AutoPilot's answers"
+    },
+    {
       "id": "autopilot",
-      "next": {
-        "action": "call",
-        "call": "POST /v1/autopilot/sources/website",
-        "note": "Give AutoPilot something to answer from: the business's website or help pages."
-      }
+      "status": "todo",
+      "title": "Switch AutoPilot on"
     },
     {
-      "done": false,
-      "how": "An email has arrived at one of the project's addresses.",
-      "id": "email",
-      "next": {
-        "action": "person",
-        "note": "Send an email to acme-support-k3nc7@reply.deskhoot.com. This step turns done when it arrives."
-      }
+      "id": "questions",
+      "status": "todo",
+      "title": "Give customers questions to tap"
     },
     {
-      "done": false,
-      "how": "An integration is connected.",
-      "id": "tools",
-      "next": {
-        "action": "call",
-        "call": "POST /v1/tools/integrations",
-        "note": "Connect the business's own API with this call, if it has one. Stripe, Cal.com and Calendly are connected by the person, at https://app.deskhoot.com/app/integrations."
+      "id": "stripe",
+      "status": "todo",
+      "title": "Connect Stripe"
+    },
+    {
+      "id": "own_api",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Show the team facts from the business's own API"
+    },
+    {
+      "id": "actions",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Let the team act in the business's own system"
+    },
+    {
+      "id": "handover",
+      "status": "todo",
+      "title": "Tell the person what you did"
+    }
+  ],
+  "tools": {
+    "calcom": false,
+    "calendly": false,
+    "custom": false,
+    "stripe": false
+  },
+  "widget": {
+    "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+    "installed": false,
+    "title": "Acme",
+    "websites": [
+      "https://www.acme.com"
+    ]
+  }
+}
+```
+
+### Report what the site is
+
+`PUT /v1/setup/profile`
+
+MCP tool: `set_site_profile`, which takes the same fields.
+
+Tell DeskHoot what you found on the site, before anything else: whether customers sign in, how it takes payments, whether the business has an API of its own, where its help pages are. Look in the code if you have it, on the live pages if you do not.
+
+Each finding carries where you saw it. `unknown` is an honest answer: it becomes a question for the person. The profile decides which steps of the checklist apply, so send it again when you learn more. It is the only way to leave a step out as not applicable.
+
+Scope: `project:write`.
+
+Send a JSON body:
+
+- `sign_in` (object, required): Whether customers sign in on this site. Decides whether the chat has to be told who they are.
+  - `value` (string, one of `yes`, `no`, `unknown`): `unknown` when you could not tell: it becomes a question for the person, never a reason to leave a step out.
+  - `evidence` (string, up to 300 characters): Where you saw it: a file path, a URL, or what you searched for and did not find. Required unless the value is `unknown`.
+- `payments` (object, required)
+  - `value` (string, one of `stripe`, `other`, `none`, `unknown`): How the site takes payments. `unknown` becomes a question for the person.
+  - `evidence` (string, up to 300 characters): Where you saw it. Required unless the value is `unknown`.
+- `own_api` (object, required): Whether the business has an API or admin endpoints of its own that hold facts about a customer (orders, subscriptions, trials) or can act for them.
+  - `value` (string, one of `yes`, `no`, `unknown`): `unknown` when you could not tell: it becomes a question for the person, never a reason to leave a step out.
+  - `evidence` (string, up to 300 characters): Where you saw it: a file path, a URL, or what you searched for and did not find. Required unless the value is `unknown`.
+- `own_actions` (object): Whether that system can do something for a customer that support would otherwise do by hand in an admin panel: send an order again, extend a trial, cancel a subscription. Name the endpoints in the evidence.
+  - `value` (string, one of `yes`, `no`, `unknown`): `unknown` when you could not tell: it becomes a question for the person, never a reason to leave a step out.
+  - `evidence` (string, up to 300 characters): Where you saw it: a file path, a URL, or what you searched for and did not find. Required unless the value is `unknown`.
+- `help_url` (string | null, up to 500 characters): The help centre, docs, FAQ or pricing page AutoPilot should answer from.
+- `topics` (list of strings, up to 8 items): Kinds of question this business gets that different people might own, as you read them off the site: Billing, Technical help, Sales.
+- `stack` (string, up to 200 characters): The framework, and the file every page shares.
+
+```json
+{
+  "help_url": "https://www.acme.com/help",
+  "own_actions": {
+    "evidence": "app/api/admin/orders/[id]/resend/route.ts sends an order again",
+    "value": "yes"
+  },
+  "own_api": {
+    "evidence": "app/api/orders/[id]/route.ts returns an order by ID",
+    "value": "yes"
+  },
+  "payments": {
+    "evidence": "package.json lists stripe; lib/stripe.ts",
+    "value": "stripe"
+  },
+  "sign_in": {
+    "evidence": "app/api/auth/[...nextauth]/route.ts",
+    "value": "yes"
+  },
+  "stack": "Next.js 15, shared layout in app/layout.tsx",
+  "topics": [
+    "Billing",
+    "Technical help"
+  ]
+}
+```
+
+It answers `200` with:
+
+- `complete` (boolean): True when every step is done, not applicable or declined: nothing waits on anyone.
+- `agent_done` (boolean): True when no step is left for you. What remains waits for a person, and is listed in `for_person`.
+- `open` (integer): How many steps are still yours to do.
+- `next_step` (string | null): The step to do now: the first one that is still yours. Null when none is.
+- `current` (object | null): That step in full. Do it, then read the checklist again.
+  - `id` (string)
+  - `title` (string)
+  - `why` (string): What this step is for.
+  - `done_when` (string): What the project has to show for this step to turn done.
+  - `guide` (string | null): The page to read before doing it, when there is one.
+  - `next` (object): The call to make, how long to wait, or what to ask the person.
+    - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+    - `call` (string | null): The call to make, as METHOD /path.
+    - `url` (string | null): The link to give the person, when there is one.
+    - `wait_seconds` (integer | null): How long to wait before asking again.
+    - `note` (string): What this step is, in words.
+- `steps` (list of objects): Every step, in the order to work through them.
+  - `id` (string)
+  - `title` (string)
+  - `status` (string, one of `done`, `todo`, `not_applicable`, `declined`, `waiting_for_person`, `blocked`): done: the project shows it. todo: still yours to do. not_applicable: the site has no use for it. declined: the person said no. waiting_for_person: your part is finished and a person has the rest. blocked: your key may not change this area.
+  - `reason` (string | null): Why a step is left out, turned down, waiting or blocked. Null for done and todo.
+- `for_person` (list of objects): What waits for the person. Your hand-over lists each one.
+  - `step` (string)
+  - `title` (string)
+  - `status` (string): waiting_for_person or blocked.
+  - `note` (string | null): What the person has to do.
+- `profile` (object | null): The site profile you reported. Null until you do.
+- `answers` (object | null): The person's answers you saved. Null until you do.
+- `widget` (object | null)
+  - `id` (string)
+  - `title` (string)
+  - `websites` (list of strings): The websites the widget is allowed on.
+  - `installed` (boolean): True once the chat has loaded on one of its websites. It cannot be set by a call: it turns true when a real page with the install code opens the chat.
+  - `installed_at` (time | null)
+- `autopilot` (object)
+  - `state` (string): off: no widget has AutoPilot on. empty: it is on, with no data source to answer from. ready: it can answer.
+  - `sources` (integer): Data sources that are ready.
+- `email` (object | null): The project's support address. It works already: tell the person it exists.
+  - `address` (string)
+  - `received` (boolean): True once an email has arrived at one of the project's addresses.
+- `tools` (object): Which integrations are connected: stripe, calcom, calendly, custom.
+
+```json
+{
+  "agent_done": false,
+  "answers": {
+    "from_person": [
+      "team",
+      "topics"
+    ],
+    "hours": "",
+    "never": "Never promise a refund or change an account. Hand those to a person.",
+    "team": [
+      {
+        "email": "ada@acme.com",
+        "name": "Ada Okafor",
+        "role": "agent"
       }
+    ],
+    "topics": [
+      {
+        "description": "Invoices, refunds and plan changes",
+        "name": "Billing",
+        "people": [
+          "ada@acme.com"
+        ]
+      }
+    ]
+  },
+  "autopilot": {
+    "sources": 0,
+    "state": "off"
+  },
+  "complete": false,
+  "current": {
+    "done_when": "A signed-in customer opened the chat and DeskHoot accepted the site's signature.",
+    "guide": "https://docs.deskhoot.com/sdk/identify.md",
+    "id": "identity",
+    "next": {
+      "action": "call",
+      "call": "POST /v1/identity/keys",
+      "note": "Make a signing key and put its secret where the site's server reads its secrets, never in the browser, the repository or this conversation."
+    },
+    "title": "Tell the chat who a signed-in customer is",
+    "why": "Without it a signed-in customer is a nameless guest: the team sees no name, no plan and no Stripe facts, and the customer loses their history on another device."
+  },
+  "email": {
+    "address": "acme-support-k3nc7@reply.deskhoot.com",
+    "received": false
+  },
+  "for_person": [
+    {
+      "note": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "step": "install",
+      "title": "Put the chat on the site"
+    }
+  ],
+  "next_step": "identity",
+  "open": 9,
+  "profile": {
+    "help_url": "https://www.acme.com/help",
+    "own_actions": {
+      "evidence": "",
+      "value": "unknown"
+    },
+    "own_api": {
+      "evidence": "Searched app/api: no endpoint returns a customer's records.",
+      "value": "no"
+    },
+    "payments": {
+      "evidence": "package.json lists stripe; lib/stripe.ts",
+      "value": "stripe"
+    },
+    "sign_in": {
+      "evidence": "app/api/auth/[...nextauth]/route.ts",
+      "value": "yes"
+    },
+    "stack": "Next.js 15, shared layout in app/layout.tsx",
+    "topics": [
+      "Billing"
+    ]
+  },
+  "steps": [
+    {
+      "id": "learn",
+      "status": "done",
+      "title": "Learn the site"
+    },
+    {
+      "id": "ask",
+      "status": "done",
+      "title": "Ask the person four questions"
+    },
+    {
+      "id": "websites",
+      "status": "done",
+      "title": "Say where the chat may load"
+    },
+    {
+      "id": "look",
+      "status": "done",
+      "title": "Match the chat to the brand"
+    },
+    {
+      "id": "install",
+      "reason": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "title": "Put the chat on the site"
+    },
+    {
+      "id": "identity",
+      "status": "todo",
+      "title": "Tell the chat who a signed-in customer is"
+    },
+    {
+      "id": "inboxes",
+      "status": "todo",
+      "title": "Make an inbox for each topic and route to it"
+    },
+    {
+      "id": "team",
+      "status": "todo",
+      "title": "Invite the team"
+    },
+    {
+      "id": "hours",
+      "reason": "The person keeps no set hours.",
+      "status": "not_applicable",
+      "title": "Set business hours"
+    },
+    {
+      "id": "sources",
+      "status": "todo",
+      "title": "Give AutoPilot the help content"
+    },
+    {
+      "id": "instructions",
+      "status": "todo",
+      "title": "Tell AutoPilot how to reply"
+    },
+    {
+      "id": "test",
+      "status": "todo",
+      "title": "Check AutoPilot's answers"
+    },
+    {
+      "id": "autopilot",
+      "status": "todo",
+      "title": "Switch AutoPilot on"
+    },
+    {
+      "id": "questions",
+      "status": "todo",
+      "title": "Give customers questions to tap"
+    },
+    {
+      "id": "stripe",
+      "status": "todo",
+      "title": "Connect Stripe"
+    },
+    {
+      "id": "own_api",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Show the team facts from the business's own API"
+    },
+    {
+      "id": "actions",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Let the team act in the business's own system"
+    },
+    {
+      "id": "handover",
+      "status": "todo",
+      "title": "Tell the person what you did"
+    }
+  ],
+  "tools": {
+    "calcom": false,
+    "calendly": false,
+    "custom": false,
+    "stripe": false
+  },
+  "widget": {
+    "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+    "installed": false,
+    "title": "Acme",
+    "websites": [
+      "https://www.acme.com"
+    ]
+  }
+}
+```
+
+### Save what the person answered
+
+`PUT /v1/setup/answers`
+
+MCP tool: `set_setup_answers`, which takes the same fields.
+
+Save the person's answers to the four questions: who answers support, who owns which topic, when they reply, and what AutoPilot must never promise. Ask them once, in one message, each with its default. Where they said "you decide" or only "ok", send the default and leave that name out of `from_person`.
+
+The answers decide what the inbox, team, hours and instructions steps build, and they are kept, so a later session does not ask again. Send them again when the person changes one.
+
+Scope: `project:write`.
+
+Send a JSON body:
+
+- `team` (list of objects, up to 50 items): Who answers support besides the person themselves. Empty: only them.
+  - `name` (string, up to 80 characters)
+  - `email` (string)
+  - `role` (string, one of `admin`, `agent`, default `agent`)
+- `topics` (list of objects, up to 8 items): The topics someone owns. Empty: everything lands in one inbox.
+  - `name` (string, 1 to 60 characters): The inbox's name, such as Billing.
+  - `description` (string, up to 200 characters): What belongs there, in a sentence.
+  - `people` (list of strings, up to 50 items): Who answers it.
+- `hours` (string, up to 300 characters): When they reply, in their words. Empty: no set hours.
+- `never` (string, up to 1,000 characters): What AutoPilot must never promise or do, and when it must hand over.
+- `from_person` (list of strings): Which of these the person answered themselves. The rest are the defaults you chose for them, and your hand-over says so.
+
+```json
+{
+  "from_person": [
+    "team",
+    "topics",
+    "never"
+  ],
+  "hours": "Monday to Friday, 9:00 to 17:00, Europe/Berlin",
+  "never": "Never promise a refund or change an account. Hand those to a person.",
+  "team": [
+    {
+      "email": "ada@acme.com",
+      "name": "Ada Okafor",
+      "role": "agent"
+    }
+  ],
+  "topics": [
+    {
+      "description": "Invoices, refunds and plan changes",
+      "name": "Billing",
+      "people": [
+        "ada@acme.com"
+      ]
+    }
+  ]
+}
+```
+
+It answers `200` with:
+
+- `complete` (boolean): True when every step is done, not applicable or declined: nothing waits on anyone.
+- `agent_done` (boolean): True when no step is left for you. What remains waits for a person, and is listed in `for_person`.
+- `open` (integer): How many steps are still yours to do.
+- `next_step` (string | null): The step to do now: the first one that is still yours. Null when none is.
+- `current` (object | null): That step in full. Do it, then read the checklist again.
+  - `id` (string)
+  - `title` (string)
+  - `why` (string): What this step is for.
+  - `done_when` (string): What the project has to show for this step to turn done.
+  - `guide` (string | null): The page to read before doing it, when there is one.
+  - `next` (object): The call to make, how long to wait, or what to ask the person.
+    - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+    - `call` (string | null): The call to make, as METHOD /path.
+    - `url` (string | null): The link to give the person, when there is one.
+    - `wait_seconds` (integer | null): How long to wait before asking again.
+    - `note` (string): What this step is, in words.
+- `steps` (list of objects): Every step, in the order to work through them.
+  - `id` (string)
+  - `title` (string)
+  - `status` (string, one of `done`, `todo`, `not_applicable`, `declined`, `waiting_for_person`, `blocked`): done: the project shows it. todo: still yours to do. not_applicable: the site has no use for it. declined: the person said no. waiting_for_person: your part is finished and a person has the rest. blocked: your key may not change this area.
+  - `reason` (string | null): Why a step is left out, turned down, waiting or blocked. Null for done and todo.
+- `for_person` (list of objects): What waits for the person. Your hand-over lists each one.
+  - `step` (string)
+  - `title` (string)
+  - `status` (string): waiting_for_person or blocked.
+  - `note` (string | null): What the person has to do.
+- `profile` (object | null): The site profile you reported. Null until you do.
+- `answers` (object | null): The person's answers you saved. Null until you do.
+- `widget` (object | null)
+  - `id` (string)
+  - `title` (string)
+  - `websites` (list of strings): The websites the widget is allowed on.
+  - `installed` (boolean): True once the chat has loaded on one of its websites. It cannot be set by a call: it turns true when a real page with the install code opens the chat.
+  - `installed_at` (time | null)
+- `autopilot` (object)
+  - `state` (string): off: no widget has AutoPilot on. empty: it is on, with no data source to answer from. ready: it can answer.
+  - `sources` (integer): Data sources that are ready.
+- `email` (object | null): The project's support address. It works already: tell the person it exists.
+  - `address` (string)
+  - `received` (boolean): True once an email has arrived at one of the project's addresses.
+- `tools` (object): Which integrations are connected: stripe, calcom, calendly, custom.
+
+```json
+{
+  "agent_done": false,
+  "answers": {
+    "from_person": [
+      "team",
+      "topics"
+    ],
+    "hours": "",
+    "never": "Never promise a refund or change an account. Hand those to a person.",
+    "team": [
+      {
+        "email": "ada@acme.com",
+        "name": "Ada Okafor",
+        "role": "agent"
+      }
+    ],
+    "topics": [
+      {
+        "description": "Invoices, refunds and plan changes",
+        "name": "Billing",
+        "people": [
+          "ada@acme.com"
+        ]
+      }
+    ]
+  },
+  "autopilot": {
+    "sources": 0,
+    "state": "off"
+  },
+  "complete": false,
+  "current": {
+    "done_when": "A signed-in customer opened the chat and DeskHoot accepted the site's signature.",
+    "guide": "https://docs.deskhoot.com/sdk/identify.md",
+    "id": "identity",
+    "next": {
+      "action": "call",
+      "call": "POST /v1/identity/keys",
+      "note": "Make a signing key and put its secret where the site's server reads its secrets, never in the browser, the repository or this conversation."
+    },
+    "title": "Tell the chat who a signed-in customer is",
+    "why": "Without it a signed-in customer is a nameless guest: the team sees no name, no plan and no Stripe facts, and the customer loses their history on another device."
+  },
+  "email": {
+    "address": "acme-support-k3nc7@reply.deskhoot.com",
+    "received": false
+  },
+  "for_person": [
+    {
+      "note": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "step": "install",
+      "title": "Put the chat on the site"
+    }
+  ],
+  "next_step": "identity",
+  "open": 9,
+  "profile": {
+    "help_url": "https://www.acme.com/help",
+    "own_actions": {
+      "evidence": "",
+      "value": "unknown"
+    },
+    "own_api": {
+      "evidence": "Searched app/api: no endpoint returns a customer's records.",
+      "value": "no"
+    },
+    "payments": {
+      "evidence": "package.json lists stripe; lib/stripe.ts",
+      "value": "stripe"
+    },
+    "sign_in": {
+      "evidence": "app/api/auth/[...nextauth]/route.ts",
+      "value": "yes"
+    },
+    "stack": "Next.js 15, shared layout in app/layout.tsx",
+    "topics": [
+      "Billing"
+    ]
+  },
+  "steps": [
+    {
+      "id": "learn",
+      "status": "done",
+      "title": "Learn the site"
+    },
+    {
+      "id": "ask",
+      "status": "done",
+      "title": "Ask the person four questions"
+    },
+    {
+      "id": "websites",
+      "status": "done",
+      "title": "Say where the chat may load"
+    },
+    {
+      "id": "look",
+      "status": "done",
+      "title": "Match the chat to the brand"
+    },
+    {
+      "id": "install",
+      "reason": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "title": "Put the chat on the site"
+    },
+    {
+      "id": "identity",
+      "status": "todo",
+      "title": "Tell the chat who a signed-in customer is"
+    },
+    {
+      "id": "inboxes",
+      "status": "todo",
+      "title": "Make an inbox for each topic and route to it"
+    },
+    {
+      "id": "team",
+      "status": "todo",
+      "title": "Invite the team"
+    },
+    {
+      "id": "hours",
+      "reason": "The person keeps no set hours.",
+      "status": "not_applicable",
+      "title": "Set business hours"
+    },
+    {
+      "id": "sources",
+      "status": "todo",
+      "title": "Give AutoPilot the help content"
+    },
+    {
+      "id": "instructions",
+      "status": "todo",
+      "title": "Tell AutoPilot how to reply"
+    },
+    {
+      "id": "test",
+      "status": "todo",
+      "title": "Check AutoPilot's answers"
+    },
+    {
+      "id": "autopilot",
+      "status": "todo",
+      "title": "Switch AutoPilot on"
+    },
+    {
+      "id": "questions",
+      "status": "todo",
+      "title": "Give customers questions to tap"
+    },
+    {
+      "id": "stripe",
+      "status": "todo",
+      "title": "Connect Stripe"
+    },
+    {
+      "id": "own_api",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Show the team facts from the business's own API"
+    },
+    {
+      "id": "actions",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Let the team act in the business's own system"
+    },
+    {
+      "id": "handover",
+      "status": "todo",
+      "title": "Tell the person what you did"
+    }
+  ],
+  "tools": {
+    "calcom": false,
+    "calendly": false,
+    "custom": false,
+    "stripe": false
+  },
+  "widget": {
+    "id": "d84f7d48-bca5-421c-bd82-c4e0a627f57c",
+    "installed": false,
+    "title": "Acme",
+    "websites": [
+      "https://www.acme.com"
+    ]
+  }
+}
+```
+
+### Record how a step ended
+
+`PUT /v1/setup/steps/{step_id}`
+
+MCP tool: `record_setup_step`, which takes the same fields.
+
+Record a step the project cannot show by itself: one the person turned down, or one that now waits for them. A step the project can show turns done without this, and a record never marks one done: it is not a way to finish early.
+
+A step the site has no use for is not recorded here. Correct the site profile or the answers instead, and the step leaves the list with your evidence. The hand-over step is the one step recorded as `done`, after you have told the person what you did.
+
+Scope: `project:write`.
+
+Send a JSON body:
+
+- `outcome` (string, required, one of `declined`, `waiting_for_person`, `done`): `declined`: the person said no. `waiting_for_person`: your part is finished and a person has to deploy, sign in or connect. `done`: for the hand-over step only.
+- `reason` (string, required, 12 to 500 characters): For `declined`, the person's own words. For `waiting_for_person`, what they have to do. For the hand-over, what you told them, in a sentence.
+
+```json
+{
+  "outcome": "declined",
+  "reason": "The person said: we do refunds by hand, leave Stripe out for now."
+}
+```
+
+It answers `200` with:
+
+- `complete` (boolean): True when every step is done, not applicable or declined: nothing waits on anyone.
+- `agent_done` (boolean): True when no step is left for you. What remains waits for a person, and is listed in `for_person`.
+- `open` (integer): How many steps are still yours to do.
+- `next_step` (string | null): The step to do now: the first one that is still yours. Null when none is.
+- `current` (object | null): That step in full. Do it, then read the checklist again.
+  - `id` (string)
+  - `title` (string)
+  - `why` (string): What this step is for.
+  - `done_when` (string): What the project has to show for this step to turn done.
+  - `guide` (string | null): The page to read before doing it, when there is one.
+  - `next` (object): The call to make, how long to wait, or what to ask the person.
+    - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+    - `call` (string | null): The call to make, as METHOD /path.
+    - `url` (string | null): The link to give the person, when there is one.
+    - `wait_seconds` (integer | null): How long to wait before asking again.
+    - `note` (string): What this step is, in words.
+- `steps` (list of objects): Every step, in the order to work through them.
+  - `id` (string)
+  - `title` (string)
+  - `status` (string, one of `done`, `todo`, `not_applicable`, `declined`, `waiting_for_person`, `blocked`): done: the project shows it. todo: still yours to do. not_applicable: the site has no use for it. declined: the person said no. waiting_for_person: your part is finished and a person has the rest. blocked: your key may not change this area.
+  - `reason` (string | null): Why a step is left out, turned down, waiting or blocked. Null for done and todo.
+- `for_person` (list of objects): What waits for the person. Your hand-over lists each one.
+  - `step` (string)
+  - `title` (string)
+  - `status` (string): waiting_for_person or blocked.
+  - `note` (string | null): What the person has to do.
+- `profile` (object | null): The site profile you reported. Null until you do.
+- `answers` (object | null): The person's answers you saved. Null until you do.
+- `widget` (object | null)
+  - `id` (string)
+  - `title` (string)
+  - `websites` (list of strings): The websites the widget is allowed on.
+  - `installed` (boolean): True once the chat has loaded on one of its websites. It cannot be set by a call: it turns true when a real page with the install code opens the chat.
+  - `installed_at` (time | null)
+- `autopilot` (object)
+  - `state` (string): off: no widget has AutoPilot on. empty: it is on, with no data source to answer from. ready: it can answer.
+  - `sources` (integer): Data sources that are ready.
+- `email` (object | null): The project's support address. It works already: tell the person it exists.
+  - `address` (string)
+  - `received` (boolean): True once an email has arrived at one of the project's addresses.
+- `tools` (object): Which integrations are connected: stripe, calcom, calendly, custom.
+
+```json
+{
+  "agent_done": false,
+  "answers": {
+    "from_person": [
+      "team",
+      "topics"
+    ],
+    "hours": "",
+    "never": "Never promise a refund or change an account. Hand those to a person.",
+    "team": [
+      {
+        "email": "ada@acme.com",
+        "name": "Ada Okafor",
+        "role": "agent"
+      }
+    ],
+    "topics": [
+      {
+        "description": "Invoices, refunds and plan changes",
+        "name": "Billing",
+        "people": [
+          "ada@acme.com"
+        ]
+      }
+    ]
+  },
+  "autopilot": {
+    "sources": 0,
+    "state": "off"
+  },
+  "complete": false,
+  "current": {
+    "done_when": "A signed-in customer opened the chat and DeskHoot accepted the site's signature.",
+    "guide": "https://docs.deskhoot.com/sdk/identify.md",
+    "id": "identity",
+    "next": {
+      "action": "call",
+      "call": "POST /v1/identity/keys",
+      "note": "Make a signing key and put its secret where the site's server reads its secrets, never in the browser, the repository or this conversation."
+    },
+    "title": "Tell the chat who a signed-in customer is",
+    "why": "Without it a signed-in customer is a nameless guest: the team sees no name, no plan and no Stripe facts, and the customer loses their history on another device."
+  },
+  "email": {
+    "address": "acme-support-k3nc7@reply.deskhoot.com",
+    "received": false
+  },
+  "for_person": [
+    {
+      "note": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "step": "install",
+      "title": "Put the chat on the site"
+    }
+  ],
+  "next_step": "identity",
+  "open": 9,
+  "profile": {
+    "help_url": "https://www.acme.com/help",
+    "own_actions": {
+      "evidence": "",
+      "value": "unknown"
+    },
+    "own_api": {
+      "evidence": "Searched app/api: no endpoint returns a customer's records.",
+      "value": "no"
+    },
+    "payments": {
+      "evidence": "package.json lists stripe; lib/stripe.ts",
+      "value": "stripe"
+    },
+    "sign_in": {
+      "evidence": "app/api/auth/[...nextauth]/route.ts",
+      "value": "yes"
+    },
+    "stack": "Next.js 15, shared layout in app/layout.tsx",
+    "topics": [
+      "Billing"
+    ]
+  },
+  "steps": [
+    {
+      "id": "learn",
+      "status": "done",
+      "title": "Learn the site"
+    },
+    {
+      "id": "ask",
+      "status": "done",
+      "title": "Ask the person four questions"
+    },
+    {
+      "id": "websites",
+      "status": "done",
+      "title": "Say where the chat may load"
+    },
+    {
+      "id": "look",
+      "status": "done",
+      "title": "Match the chat to the brand"
+    },
+    {
+      "id": "install",
+      "reason": "The code is in app/layout.tsx. It turns done when the site is deployed and someone opens it.",
+      "status": "waiting_for_person",
+      "title": "Put the chat on the site"
+    },
+    {
+      "id": "identity",
+      "status": "todo",
+      "title": "Tell the chat who a signed-in customer is"
+    },
+    {
+      "id": "inboxes",
+      "status": "todo",
+      "title": "Make an inbox for each topic and route to it"
+    },
+    {
+      "id": "team",
+      "status": "todo",
+      "title": "Invite the team"
+    },
+    {
+      "id": "hours",
+      "reason": "The person keeps no set hours.",
+      "status": "not_applicable",
+      "title": "Set business hours"
+    },
+    {
+      "id": "sources",
+      "status": "todo",
+      "title": "Give AutoPilot the help content"
+    },
+    {
+      "id": "instructions",
+      "status": "todo",
+      "title": "Tell AutoPilot how to reply"
+    },
+    {
+      "id": "test",
+      "status": "todo",
+      "title": "Check AutoPilot's answers"
+    },
+    {
+      "id": "autopilot",
+      "status": "todo",
+      "title": "Switch AutoPilot on"
+    },
+    {
+      "id": "questions",
+      "status": "todo",
+      "title": "Give customers questions to tap"
+    },
+    {
+      "id": "stripe",
+      "status": "todo",
+      "title": "Connect Stripe"
+    },
+    {
+      "id": "own_api",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Show the team facts from the business's own API"
+    },
+    {
+      "id": "actions",
+      "reason": "Searched app/api: no endpoint returns a customer's records.",
+      "status": "not_applicable",
+      "title": "Let the team act in the business's own system"
+    },
+    {
+      "id": "handover",
+      "status": "todo",
+      "title": "Tell the person what you did"
     }
   ],
   "tools": {
@@ -1575,6 +2567,153 @@ It answers `200` with:
 }
 ```
 
+### List signing keys
+
+`GET /v1/identity/keys`
+
+MCP tool: `list_identity_keys`, which takes the same fields.
+
+The signing keys the site's server may sign customers with. A key whose `last_used_at` is set has verified a real customer: identity works on the live site.
+
+Scope: `identity:read`.
+
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `created_at` (time)
+  - `last_used_at` (time | null): When a customer was last verified with this key. Null: no signed-in customer has opened the chat yet.
+- `limit` (integer): How many active keys a project may hold.
+
+```json
+{
+  "items": [
+    {
+      "created_at": "2026-12-08T10:12:00Z",
+      "id": "0b6f6a0e-52a8-4b53-9b3f-4a0f5f5f3b0a"
+    }
+  ],
+  "limit": 2
+}
+```
+
+### Make a signing key
+
+`POST /v1/identity/keys`
+
+MCP tool: `create_identity_key`, which takes the same fields.
+
+Make the key the site's server signs customers with. Make one only when you can put its secret straight into the server's secret store (an environment variable, the host's secrets). Whoever holds it can pass as any customer in the chat, so it never goes into a web page, a commit, a log or a message to the person. If you cannot reach the server's secrets, ask the person to make the key in the dashboard, under Settings › User identity.
+
+A project holds two active keys at most, so one can be rotated in. When there is one already and you do not have its secret, ask the person before making a second: theirs may be in use.
+
+Scope: `identity:write`.
+
+It answers `201` with:
+
+- `id` (string)
+- `created_at` (time)
+- `last_used_at` (time | null): When a customer was last verified with this key. Null: no signed-in customer has opened the chat yet.
+- `secret` (string): The signing secret, given this once. Put it where the site's server reads its secrets. Never in a web page, the repository or a message to the person.
+- `env` (string): The name to store it under, so every DeskHoot guide and example matches.
+- `next` (object)
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "created_at": "2026-12-08T10:12:00Z",
+  "env": "DESKHOOT_SIGNING_KEY",
+  "id": "0b6f6a0e-52a8-4b53-9b3f-4a0f5f5f3b0a",
+  "next": {
+    "action": "call",
+    "call": "POST /v1/identity/check",
+    "note": "Store the secret on the site's server, write the code that signs the signed-in customer, then send one signed user here to prove it."
+  },
+  "secret": "dhi_3q8Zr1vXo0c5uT2mKe7yHn4wLs9aBd6f"
+}
+```
+
+### Revoke an unused signing key
+
+`DELETE /v1/identity/keys/{key_id}`
+
+MCP tool: `revoke_identity_key`, which takes the same fields.
+
+Revoke a key no customer has been verified with: one you made and no longer need. A key that has been used is revoked only by a person, in the dashboard, because revoking it signs every customer verified with it out of the chat.
+
+Scope: `identity:write`.
+
+It answers `204` with no body.
+
+### Check a signed user
+
+`POST /v1/identity/check`
+
+MCP tool: `check_identity`, which takes the same fields.
+
+Prove the site's signing code before it is deployed. Run the code you wrote for one customer (a test account will do) and send the string it signed with the hash it made. DeskHoot checks the signature against the project's keys and reads the user exactly as the chat would, without saving the customer or starting a session.
+
+When it is not accepted, `problem` says what to change. When it is, `advice` lists what is worth adding, such as the Stripe customer ID. The checklist's identity step moves on to waiting for the person once a check has been accepted.
+
+Scope: `identity:write`.
+
+Send a JSON body:
+
+- `user` (string, required, 2 to 16,384 characters): The JSON string your server code produced for one customer, exactly as it was signed, byte for byte.
+- `hash` (string, required, 1 to 200 characters): HMAC-SHA256 of that string with the signing secret as the key, as lowercase hex.
+
+```json
+{
+  "hash": "5f2c1e0a9b7d4c3e8f6a1b2c3d4e5f60718293a4b5c6d7e8f9012a3b4c5d6e7f",
+  "user": "{\"id\":\"usr_1042\",\"name\":\"Ada Okafor\",\"email\":\"ada@acme.com\",\"billing_id\":\"cus_Qx81kd0aPz\",\"plan\":\"Pro\"}"
+}
+```
+
+It answers `200` with:
+
+- `accepted` (boolean): Whether DeskHoot would accept this user from the chat.
+- `problem` (string | null): Why not, and what to change. Null when accepted.
+- `customer` (object | null): What DeskHoot read from the user. Null when not accepted.
+  - `id` (string): The customer's ID on the site.
+  - `fields` (list of strings): The details DeskHoot read: name, email, billing_id, plan and the rest.
+  - `metadata` (list of strings): Anything else you sent, kept as the customer's own data.
+  - `stripe` (boolean): True when billing_id is a Stripe customer ID, so the customer's Stripe facts can be shown once Stripe is connected.
+- `ignored` (list of objects): Fields that were dropped, each with the reason.
+- `advice` (list of strings): Things worth adding before you move on.
+- `next` (object)
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
+```json
+{
+  "accepted": true,
+  "advice": [],
+  "customer": {
+    "fields": [
+      "name",
+      "email",
+      "billing_id",
+      "plan"
+    ],
+    "id": "usr_1042",
+    "metadata": [],
+    "stripe": true
+  },
+  "ignored": [],
+  "next": {
+    "action": "person",
+    "note": "Your code signs correctly. Ask the person to put DESKHOOT_SIGNING_KEY in the production environment and deploy. Identity turns done when a signed-in customer opens the chat."
+  }
+}
+```
+
 ### List inboxes
 
 `GET /v1/inboxes`
@@ -2523,7 +3662,7 @@ It answers `204` with no body.
 
 MCP tool: `get_autopilot_guardrails`, which takes the same fields.
 
-How many messages a customer may send AutoPilot in a stretch of time, what it says when they pass that, and whether it sets spam aside.
+How many messages a customer may send AutoPilot in a stretch of time, what it says when they pass that, and whether it looks for spam.
 
 Scope: `autopilot:read`.
 
@@ -2638,11 +3777,20 @@ Scope: `tools:read`.
 
 MCP tool: `add_integration`, which takes the same fields.
 
-Start an integration with the business's own API. It is a draft nobody sees until you give it an address and fields with `PATCH /v1/tools/integrations/{integration_id}` and set `status` to `active`.
+Start an integration with the business's own API: a card beside each conversation with facts about the customer (their plan, their orders), loaded from an address in the business's own system. Use it for reading. To change something there, add an action.
 
-The answer carries `secret` this once: DeskHoot signs each request with it, so the API can check that the request is DeskHoot's. Store it where the API's code reads its secrets.
+It is a draft nobody sees until you give it an address and fields with `PATCH /v1/tools/integrations/{integration_id}` and set `status` to `active`.
+
+The answer carries `secret` this once: DeskHoot signs each request with it (`DeskHoot-Signature: t=<unix time>,v1=<HMAC-SHA256 of "<t>." and the body, or the path for a GET>`), so the endpoint can check that the request is DeskHoot's and needs no token of its own. Store it where the endpoint's code reads its secrets, never in the repository.
+
+Send the integration's name, address, fields and status in this same call to set it up in one step, or send nothing and fill it in later. When what you send is refused, nothing is made.
+
+The card fills only for a customer the site signed in (see `POST /v1/identity/keys`): a guest has no ID to ask about. Set identity up first.
 
 Scope: `tools:write`.
+
+Send a JSON body:
+
 
 ### Change an integration
 
@@ -2650,31 +3798,90 @@ Scope: `tools:write`.
 
 MCP tool: `change_integration`, which takes the same fields.
 
-Give an integration its name, the address DeskHoot loads from (`endpoint_url`, which may carry variables such as `{customer.email}`), the `fields` to show from the answer, and the inboxes that see it. Send only what changes. Set `status` to `active` to show it to the team.
+Give an integration its name, the address DeskHoot loads from, the `fields` to show from the answer, and the inboxes that see it. Send only what changes. Set `status` to `active` to show it to the team: that needs an address and at least one field.
+
+You know the endpoint's answer because you wrote it or read its code, so name the fields yourself. Show the few a teammate needs at a glance, and let AutoPilot see only what helps it answer a customer. The endpoint is not called when you save: tell the person the card fills once the endpoint is deployed.
 
 Scope: `tools:write`.
 
 Send a JSON body:
 
-- `name` (string | null, 1 to 60 characters)
-- `icon` (string | null, 1 to 40 characters)
-- `endpoint_url` (string | null, up to 2,048 characters)
-- `method` (string | null, one of `GET`, `POST`)
-- `headers` (list of objects | null, up to 10 items)
-  - `name` (string, 1 to 64 characters)
-  - `value` (string | null, up to 2,000 characters)
-- `fields` (list of objects | null, up to 40 items)
-  - `path` (string, 1 to 200 characters)
-  - `label` (string, up to 40 characters)
-  - `format` (string, up to 20 characters, default `text`)
-  - `shown` (boolean, default `false`)
-  - `see` (object)
-- `load_mode` (string | null, one of `auto`, `on_demand`)
-- `inbox_ids` (list of strings | null, up to 50 items)
-- `status` (string | null, one of `active`, `off`)
-- `command` (string | null, up to 40 characters)
-- `actions` (object | null)
-- `limit_currency` (string | null, up to 3 characters)
+- `name` (string | null, 1 to 60 characters): What the team calls it, such as `Orders`. Two integrations cannot share a name.
+- `icon` (string | null, 1 to 40 characters): An icon's name. Leave it out.
+- `endpoint_url` (string | null, up to 2,048 characters): The address DeskHoot asks about the customer. HTTPS, on the public internet, no redirect. After the host name it may carry the customer's signed details in single braces: `{customer.id}`, `{customer.email}`, `{customer.billing_id}`, `{customer.name}`, `{customer.phone}`, `{customer.plan}`, `{company.id}`, `{company.name}`, and `{attribute.<key>}` for anything else the site signed. It must answer with one JSON object, within 10 seconds, up to 256 KB.
+- `method` (string | null, one of `GET`, `POST`): `POST` (the default) sends a JSON body: `{"type": "customer.lookup", "customer": {"id", "email", "billing_id"}, "conversation_id", "sent_at"}`. `GET` sends no body, so put the customer's detail in the address.
+- `headers` (list of objects | null, up to 10 items): Headers to send with each request, such as an Authorization header. Their values may carry the same braces as the address. DeskHoot adds `DeskHoot-Signature` itself.
+  - `name` (string, 1 to 64 characters): The header's name, such as `Authorization`.
+  - `value` (string | null, up to 2,000 characters): Its value. Left out, a header that is already saved keeps the value it has. A saved value is never shown again.
+- `fields` (list of objects | null, up to 40 items): What to show from the answer, in the order it shows. Send the whole list. An integration needs an address and at least one field before it can be switched on.
+  - `path` (string, 1 to 200 characters): Where the value is in the endpoint's JSON answer, with dots between keys: `plan`, `subscription.status`. A list cannot be walked into: name the list itself and give it the format `list`.
+  - `label` (string, up to 40 characters): What the team reads beside the value, such as `Last order`. Left out, it is made from the path.
+  - `format` (string, one of `text`, `number`, `date`, `time_ago`, `badge`, `link`, `list`, default `text`): How the value shows. `badge` for a status word (active, paid, failed: it is coloured by what it says), `date` and `time_ago` for a time, `link` for an address, `list` for a list (it shows how many items it holds).
+  - `shown` (boolean, default `false`): True puts it on the card beside the conversation. The card shows the first 6 shown fields; the rest are a click away.
+  - `see` (object): Who sees this detail. Admins always do.
+    - `agent` (boolean, default `true`): Agents see this detail.
+    - `leader` (boolean, default `true`): Inbox leaders see it.
+    - `autopilot` (boolean, default `false`): AutoPilot may read it to answer a customer. Off unless you turn it on: turn it on for what helps an answer (an order's status), never for what a customer should not be told.
+- `load_mode` (string | null, one of `auto`, `on_demand`): `auto`: loaded when a conversation opens. `on_demand`: loaded when a teammate asks for it. Use `on_demand` for an endpoint that is slow or costs something to call.
+- `inbox_ids` (list of strings | null, up to 50 items): The inboxes whose conversations show it. Empty: all of them.
+- `status` (string | null, one of `active`, `off`): `active` shows it to the team. It starts as a draft nobody sees.
+- `command` (string | null, up to 40 characters): What a teammate types after `/` to post its facts as a note. Left out, it follows the name.
+
+```json
+{
+  "endpoint_url": "https://www.acme.com/deskhoot/customer",
+  "fields": [
+    {
+      "format": "badge",
+      "label": "Plan",
+      "path": "plan",
+      "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+      },
+      "shown": true
+    },
+    {
+      "format": "badge",
+      "label": "Last order",
+      "path": "last_order.status",
+      "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+      },
+      "shown": true
+    },
+    {
+      "format": "time_ago",
+      "label": "Ordered",
+      "path": "last_order.placed_at",
+      "shown": true
+    },
+    {
+      "format": "link",
+      "label": "Tracking",
+      "path": "last_order.tracking_url",
+      "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+      },
+      "shown": true
+    },
+    {
+      "format": "list",
+      "label": "Orders",
+      "path": "orders",
+      "shown": true
+    }
+  ],
+  "method": "POST",
+  "name": "Orders",
+  "status": "active"
+}
+```
 
 ### Remove an integration
 
@@ -2714,9 +3921,14 @@ Scope: `tools:read`.
 
 MCP tool: `add_action`, which takes the same fields.
 
-Start an action. It is a draft nobody can run until you give it a name, an address and its inputs with `PATCH /v1/tools/actions/{action_id}` and set `status` to `active`. The answer carries its signing `secret` this once.
+Start an action: something a teammate does in the business's own system from inside a conversation, such as resending an order or extending a trial. Add one only for something the person agreed to: it changes their system.
+
+It is a draft nobody can run until you give it a name, an address and its inputs with `PATCH /v1/tools/actions/{action_id}` and set `status` to `active`. Send them in this same call to set it up in one step. When what you send is refused, nothing is made. The answer carries its signing `secret` this once: the endpoint checks `DeskHoot-Signature` with it.
 
 Scope: `tools:write`.
+
+Send a JSON body:
+
 
 ### Change an action
 
@@ -2724,34 +3936,67 @@ Scope: `tools:write`.
 
 MCP tool: `change_action`, which takes the same fields.
 
-Give an action its name, what it does (`description`, which AutoPilot reads to decide when to offer it), the request it makes (`method`, `url`, `headers`, `body`), what it asks for (`inputs`), and who may run it (`rules`: for `agent` and `leader`, one of `free`, `approval` or `off`; for `autopilot`, one of `free`, `procedure` or `off`). Send only what changes.
+Give an action its name, when to use it (`description`), the request it makes (`method`, `url`, `headers`, `body`), what the person running it fills in (`inputs`), and who may run it (`rules`). Send only what changes.
 
-Ask the person before letting AutoPilot run an action without asking: it then acts in their system on a customer's word.
+Choose the rules with care. An action that costs money or cannot be undone gets `approval` for agents. AutoPilot stays `off` unless the person asked for it to act, and then `procedure` before `free`: with `free` it acts in their system on a customer's word. The endpoint is not called when you save, and there is no test call: a test would be a real request.
 
 Scope: `tools:write`.
 
 Send a JSON body:
 
-- `name` (string | null, 1 to 60 characters)
-- `command` (string | null, up to 40 characters)
-- `description` (string | null, up to 600 characters)
-- `method` (string | null, one of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`)
-- `url` (string | null, up to 2,048 characters)
-- `headers` (list of objects | null, up to 10 items)
-  - `name` (string, 1 to 64 characters)
-  - `value` (string | null, up to 2,000 characters)
-- `body` (string | null, up to 8,000 characters)
-- `inputs` (list of objects | null, up to 40 items)
-  - `key` (string, 1 to 40 characters)
-  - `type` (string, up to 20 characters, default `text`)
-  - `description` (string, up to 200 characters)
-  - `required` (boolean, default `true`)
-  - `test` (string, up to 300 characters)
-- `rules` (object | null)
-- `see` (string | null, one of `all`, `picked`)
-- `see_fields` (list of strings | null, up to 40 items)
-- `inbox_ids` (list of strings | null, up to 100 items)
-- `status` (string | null, one of `active`, `off`)
+- `name` (string | null, 1 to 60 characters): What the team sees and runs, such as `Resend order`.
+- `command` (string | null, up to 40 characters): What a teammate types after `/` to run it. Left out, it follows the name: `/resend-order`.
+- `description` (string | null, up to 600 characters): When to use it, in plain words. AutoPilot decides from this alone whether to run the action; the team does not see it. Say when, and what it needs.
+- `method` (string | null, one of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`): The request's method.
+- `url` (string | null, up to 2,048 characters): The address the action calls: HTTPS, on the public internet, a fixed host. After the host it may carry names in DOUBLE braces: an input such as `{{order_id}}`, or a signed detail of the conversation's customer, `{{customer.id}}`, `{{customer.email}}`, `{{customer.billing_id}}`, `{{customer.plan}}`, `{{company.id}}`. It must answer within 10 seconds, without a redirect.
+- `headers` (list of objects | null, up to 10 items): Headers to send, such as an Authorization header. DeskHoot adds `DeskHoot-Signature` itself.
+  - `name` (string, 1 to 64 characters): The header's name, such as `Authorization`.
+  - `value` (string | null, up to 2,000 characters): Its value. Left out, a header that is already saved keeps the value it has. A saved value is never shown again.
+- `body` (string | null, up to 8,000 characters): The JSON to send, as a string, with the same double-brace names. Not for `GET`.
+- `inputs` (list of objects | null, up to 12 items): What the person running it fills in: one for each `{{name}}` in the request that is not a customer detail. Every input has to appear in the request.
+  - `key` (string, 1 to 40 characters): The name as it is written in the request, without the braces: `order_id` for `{{order_id}}`.
+  - `type` (string, one of `text`, `number`, `boolean`, `list`, default `text`): What is filled in: text, a number, yes or no, or a list.
+  - `description` (string, up to 200 characters): What to fill in, for the teammate and for AutoPilot: `The order number, like ord_88120`.
+  - `required` (boolean, default `true`): Whether the action can run without it.
+  - `test` (string, up to 300 characters): A value for a test run in the dashboard. Leave it out.
+- `rules` (object | null): Who may run it. Admins always can.
+  - `agent` (string | null, one of `free`, `approval`, `off`): Agents: `free` (can run it), `approval` (a leader or an admin has to say yes first), `off`. Starts as `free`.
+  - `leader` (string | null, one of `free`, `approval`, `off`): Inbox leaders: the same choices. Starts as `free`.
+  - `autopilot` (string | null, one of `free`, `procedure`, `off`): AutoPilot: `off` (never), `procedure` (only as a step of a procedure that names it), `free` (by itself, whenever `description` fits, without asking anyone). Starts as `off`, and stays `off` unless the person asked for more. Never `free` for anything that moves money, cancels, or cannot be undone.
+- `see` (string | null, one of `all`, `picked`): What of the answer is put in the conversation's note: `all`, or only `see_fields`. AutoPilot is told only these.
+- `see_fields` (list of strings | null, up to 40 items): For `picked`: paths in the answer, with dots between keys.
+- `inbox_ids` (list of strings | null, up to 100 items): The inboxes whose conversations may run it. Empty: all of them.
+- `status` (string | null, one of `active`, `off`): `active` lets it be run. It starts off, and needs an address first.
+
+```json
+{
+  "body": "{\"reason\": \"{{reason}}\", \"customer_id\": \"{{customer.id}}\"}",
+  "description": "Send an order again, free of charge, when the customer says a parcel is lost or arrived broken. Needs the order number.",
+  "inputs": [
+    {
+      "description": "The order number, like ord_88120",
+      "key": "order_id",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "description": "Lost or broken, in a few words",
+      "key": "reason",
+      "required": false,
+      "type": "text"
+    }
+  ],
+  "method": "POST",
+  "name": "Resend order",
+  "rules": {
+    "agent": "approval",
+    "autopilot": "off",
+    "leader": "free"
+  },
+  "status": "active",
+  "url": "https://www.acme.com/admin/api/orders/{{order_id}}/resend"
+}
+```
 
 ### Remove an action
 
@@ -2791,7 +4036,7 @@ Scope: `tools:read`.
 
 MCP tool: `add_form`, which takes the same fields.
 
-Start a form: `lead` collects contact details, `data` any fields you name. Fill it in with `PATCH /v1/tools/forms/{form_id}`.
+Start a form: `lead` collects contact details, `data` any fields you name. A project can have several of each, such as one for each thing people ask about. Fill it in with `PATCH /v1/tools/forms/{form_id}`.
 
 Scope: `tools:write`.
 
@@ -2805,7 +4050,7 @@ Send a JSON body:
 
 MCP tool: `change_form`, which takes the same fields.
 
-Change a form's name, the words it opens with (`message`), its `fields`, and who may send it (`use`: `agent`, `autopilot`). Send only what changes.
+Change a form's name, the words it opens with (`message`), its `fields`, who may send it (`use`: `agent`, `autopilot`), when AutoPilot should (`description`), and which widgets' chats it is for (`widget_ids`, empty for all). Send only what changes.
 
 Scope: `tools:write`.
 
@@ -2813,6 +4058,7 @@ Send a JSON body:
 
 - `name` (string | null, 1 to 60 characters)
 - `command` (string | null, up to 40 characters)
+- `description` (string | null, up to 600 characters): When AutoPilot should send the form, in plain words.
 - `message` (string | null, up to 500 characters)
 - `fields` (list of objects | null, up to 20 items)
   - `key` (string, up to 45 characters)
@@ -2820,6 +4066,7 @@ Send a JSON body:
   - `type` (string, up to 20 characters, default `text`)
   - `required` (boolean, default `false`)
 - `use` (object | null)
+- `widget_ids` (list of strings | null, up to 100 items): The widgets whose chats it is for. An empty list means all of them.
 - `status` (string | null, one of `active`, `off`)
 
 ### Remove a form
@@ -2828,7 +4075,7 @@ Send a JSON body:
 
 MCP tool: `remove_form`, which takes the same fields.
 
-Remove a form. What customers already answered is kept. Ask the person first.
+Remove a form. The answers it collected are deleted with it, and stay only in their conversations. Ask the person first.
 
 Scope: `tools:write`.
 
@@ -3609,18 +4856,48 @@ Setting DeskHoot up takes more than one call: a website is read over minutes, an
 | `wait` | The work is running. Wait `next.wait_seconds`, then make the call in `next.call` to ask again. |
 | `person` | Only a person can do this. Give them `next.url` when there is one, and the words in `next.note`. Carry on with whatever else is left meanwhile. |
 
-`next` is `null` when nothing is left. `GET /v1/setup` gives one `next` for each step of the setup, so it is the call to come back to after each thing you finish.
+`next` is `null` when nothing is left.
 
-A setup from nothing goes in this order:
+### The setup checklist
 
-1. `GET /v1/setup`, to see what is left.
-2. `PUT /v1/widgets/{widget_id}/websites`, when the widget has no website yet.
-3. Put the widget's `install_code` in the website's code, deploy it, then `POST /v1/widgets/{widget_id}/install-check` with a live page.
-4. `PATCH /v1/widgets/{widget_id}` to match the chat to the website: its colour, title and greeting.
-5. `POST /v1/autopilot/sources/website` with the website's help pages, then wait until the source is `ready`.
-6. `POST /v1/autopilot/ask` with a few questions a customer would ask. Add a `POST /v1/autopilot/sources/qa` for anything it gets wrong.
-7. `PUT /v1/autopilot/channels/widget/{widget_id}` with `{"enabled": true}`.
-8. Tell the person what is done and what is left for them.
+Setting a project up is a checklist DeskHoot keeps, and `GET /v1/setup` is the call to come back to after each thing you finish. Work it one step at a time:
+
+1. `GET /v1/setup`.
+2. Do the step in `current`: it says why the step matters, what makes it done, and `next`.
+3. `GET /v1/setup` again.
+
+You are finished when it answers `agent_done: true`. Putting the chat on the site is one step of many.
+
+| # | Step | Call | Done when |
+| --- | --- | --- | --- |
+| 1 | `learn` | `PUT /v1/setup/profile` | You reported what the site is |
+| 2 | `ask` | `PUT /v1/setup/answers` | You saved the person's answers to the four questions |
+| 3 | `websites` | `PUT /v1/widgets/{widget_id}/websites` | The widget has a website |
+| 4 | `look` | `PATCH /v1/widgets/{widget_id}` | Its look is published |
+| 5 | `install` | `install_code` in the site's pages, then `POST /v1/widgets/{widget_id}/install-check` | The chat loaded in a real browser |
+| 6 | `identity` | `POST /v1/identity/keys`, then `POST /v1/identity/check` | A signed-in customer opened the chat |
+| 7 | `inboxes` | `POST /v1/inboxes`, `PUT /v1/widgets/{widget_id}/routing` | Each topic has an inbox and something sends to it |
+| 8 | `team` | `POST /v1/team/invitations` | Everyone named is a member or invited |
+| 9 | `hours` | `PUT /v1/hours` | Hours are saved |
+| 10 | `sources` | `POST /v1/autopilot/sources/website` | A data source is ready |
+| 11 | `instructions` | `PATCH /v1/autopilot/instructions` | Instructions or guardrails are saved |
+| 12 | `test` | `POST /v1/autopilot/ask` | Three test questions were asked |
+| 13 | `autopilot` | `PUT /v1/autopilot/channels/widget/{widget_id}` | AutoPilot is on for a widget |
+| 14 | `questions` | `PATCH /v1/widgets/{widget_id}` | The widget has suggested questions |
+| 15 | `stripe` | The link in the step's `next`, for the person | Stripe is connected |
+| 16 | `own_api` | `POST /v1/tools/integrations`, then `PATCH` it | An integration is on |
+| 17 | `actions` | `POST /v1/tools/actions`, then `PATCH` it | An action is on |
+| 18 | `handover` | `PUT /v1/setup/steps/handover` | You told the person, then recorded it |
+
+A step turns done because the project shows it, never because you say so. Never leave one out silently: every step ends as one of these.
+
+| Status | Meaning | How it gets there |
+| --- | --- | --- |
+| `done` | The project shows it | By itself |
+| `not_applicable` | This site has no use for it | From the site profile or the answers you sent, with your evidence |
+| `declined` | The person said no | `PUT /v1/setup/steps/{step_id}`, with their words |
+| `waiting_for_person` | Your part is finished; they have to deploy, sign in or connect | The same call, saying what they have to do |
+| `blocked` | Your key may not change that area | By itself; say so when you hand over |
 
 ## Lists for agents
 

@@ -6,6 +6,12 @@ icon: "fingerprint"
 
 Your server signs a short description of the customer. DeskHoot checks the signature, so your team can trust the name, email and plan they see, and the customer gets their own conversation history on every device.
 
+<Visibility for="agents">
+
+**AI agents setting DeskHoot up:** make the key yourself with `POST https://app.deskhoot.com/v1/identity/keys` (MCP tool `create_identity_key`) and store its secret on the site's server as `DESKHOOT_SIGNING_KEY`. Write the code below, then prove it before anything is deployed: `POST https://app.deskhoot.com/v1/identity/check` (MCP tool `check_identity`) with one `user` and `hash` your code made says whether DeskHoot would accept them and what to fix. When the site takes payments with Stripe, send the customer's Stripe customer ID as `billing_id`, and call `DeskHoot.reset()` on sign-out.
+
+</Visibility>
+
 <Steps>
   <Step title="Create a signing key">
     Create one in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Keep it on your server; anyone who has it can sign in as any customer.
