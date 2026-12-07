@@ -4,7 +4,7 @@ description: "How support is going"
 icon: "chart-bar"
 ---
 
-Open [**Analytics**](https://app.deskhoot.com/app/analytics?tab=summary) to see how many customers reached out, how fast they heard back, and how they rated the help. Only admins can open it.
+Open [**Analytics**](https://app.deskhoot.com/app/analytics?tab=summary) to see how many customers reached out, how fast they heard back, how they rated the help, and how much AutoPilot handled by itself. Only admins can open it.
 
 ## Choose the period
 
@@ -90,6 +90,29 @@ Customers are asked to rate after a chat is [resolved](/conversations/manage#res
 | **Transfers** | Conversations they [moved to another inbox](/conversations/manage#move-to-another-inbox). |
 | **Assignments** | Times a conversation became theirs. |
 | **Assigned time** | How long they owned active conversations. Conversations held at the same time add up, so it is not hours worked. |
+
+## AutoPilot
+
+What [AutoPilot](/autopilot/start) handled by itself. It counts the conversations AutoPilot answered that started in the period.
+
+| Number | How it is counted |
+| --- | --- |
+| Resolved | Conversations that ended without your team: the customer resolved the chat, or it closed after a quiet day. |
+| Handed to your team | Conversations AutoPilot passed on, or that a teammate took over. **Why it handed off** counts each one under its [reason](/autopilot/handoff#what-your-team-sees). |
+| Still open | Conversations AutoPilot is still answering. |
+| Answers written | Answers AutoPilot sent in the period. |
+| To answer | The median time AutoPilot took to write an answer. |
+| Test answers used this month | Answers given on [Try it](/autopilot/try) and through the API, out of your monthly count. It shows only where your project has one. |
+
+### Questions it could not answer
+
+The newest 50 questions that made AutoPilot hand off because it could not find the answer.
+
+Select **Add answer**, write the answer and select **Save answer**. It is added to your [data sources](/autopilot/sources) as a Q&A, and the question leaves the list.
+
+<Note>
+  AutoPilot gives the same reason when your instructions, a procedure or a tool made it hand off. So not every question here is missing from your data sources: open the conversation to check.
+</Note>
 
 ## Related
 
