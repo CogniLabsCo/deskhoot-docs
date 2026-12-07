@@ -39,7 +39,7 @@ After every step, follow `next` in the answer: it names the call to make, how lo
 | 6. Check the answers | `POST /v1/autopilot/ask` with `{"question": "..."}`. Fix a wrong answer with `POST /v1/autopilot/sources/qa` |
 | 7. Switch AutoPilot on | `PUT /v1/autopilot/channels/widget/{widget_id}` with `{"enabled": true}` |
 | 8. Say how AutoPilot should reply | `PATCH /v1/autopilot/instructions` with `{"general": "...", "guardrails": "..."}` |
-| 9. Give customers questions to tap | `PATCH /v1/widgets/{widget_id}` with `{"look": {"suggested_questions": ["...", "..."]}}`: up to 4, only ones AutoPilot answered in step 6 |
+| 9. Give customers questions to tap | `PATCH /v1/widgets/{widget_id}` with `{"look": {"suggested_questions": [{"question": "..."}]}}`: up to 4, only ones AutoPilot answered in step 6 |
 
 What each call takes and answers is in https://docs.deskhoot.com/api-reference/overview.md. Read it before your first call to an endpoint.
 
