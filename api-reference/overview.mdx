@@ -1068,7 +1068,7 @@ It answers `200` with:
 
 MCP tool: `record_setup_step`, which takes the same fields.
 
-Record a step the project cannot show by itself: one the person turned down, or one that now waits for them. A step the project can show turns done without this, and a record never marks one done: it is not a way to finish early.
+Record a step the project cannot show by itself: one the person turned down, or one that now waits for them. A person who did not answer has not turned it down: record `waiting_for_person` with the question you asked, never `declined`. A step the project can show turns done without this, and a record never marks one done: it is not a way to finish early.
 
 A step the site has no use for is not recorded here. Correct the site profile or the answers instead, and the step leaves the list with your evidence. The hand-over step is the one step recorded as `done`, after you have told the person what you did.
 
@@ -1076,8 +1076,8 @@ Scope: `project:write`.
 
 Send a JSON body:
 
-- `outcome` (string, required, one of `declined`, `waiting_for_person`, `done`): `declined`: the person said no. `waiting_for_person`: your part is finished and a person has to deploy, sign in or connect. `done`: for the hand-over step only.
-- `reason` (string, required, 12 to 500 characters): For `declined`, the person's own words. For `waiting_for_person`, what they have to do. For the hand-over, what you told them, in a sentence.
+- `outcome` (string, required, one of `declined`, `waiting_for_person`, `done`): `declined`: the person said no, in so many words. `waiting_for_person`: your part is finished and a person has to deploy, sign in or connect, or you asked them and they have not answered. `done`: for the hand-over step only.
+- `reason` (string, required, 12 to 500 characters): For `declined`, the person's own words. For `waiting_for_person`, what they have to do, or the question they have not answered. For the hand-over, what you told them, in a sentence.
 
 ```json
 {
@@ -3703,6 +3703,27 @@ Every procedure: steps AutoPilot follows for one kind of request, such as a refu
 
 Scope: `autopilot:read`.
 
+It answers `200` with:
+
+- `items` (list of objects): Every procedure: `id`, `name`, `when_to_use`, `steps`, `status`, and `problems`, which says why one cannot run as it is.
+- `tools` (list of objects): What a step can point at in this project.
+  - `token` (string): What a step writes to point at it, inside `@{...}`.
+  - `kind` (string): handoff, source (an integration's lookup), action, stripe or form.
+  - `name` (string)
+  - `ok` (boolean): False when AutoPilot cannot use it as things are.
+  - `problem` (string | null): Why not.
+  - `hint` (string): A few words on how AutoPilot may use it, such as a limit.
+- `variables` (list of objects): The details a step can name, in double braces.
+  - `name` (string): The name to write in braces, such as `customer.id`.
+  - `label` (string): What it is, in words.
+- `templates` (list of objects): What a new procedure can start from. Add one from a template to read its steps.
+  - `key` (string): What to send as `template` when adding a procedure.
+  - `name` (string)
+  - `about` (string)
+  - `when_to_use` (string)
+  - `steps` (integer): How many steps it starts with.
+- `limits` (object): How many procedures, steps and characters are allowed.
+
 ### Add a procedure
 
 `POST /v1/autopilot/procedures`
@@ -3780,6 +3801,37 @@ Every integration of the project: Stripe and calendars a person connected, and t
 
 Scope: `tools:read`.
 
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `kind` (string): `custom`: the business's own API, which a key may change. `stripe`, `calcom`, `calendly`: an account a person signed in to, which a key can only see.
+  - `name` (string)
+  - `status` (string): `draft`: not set up yet, nobody sees it. `active`: the team sees it. `off`: switched off.
+  - `command` (string | null): What a teammate types after `/` to post its facts as a note.
+  - `endpoint_url` (string | null): For `custom`: the address DeskHoot asks about the customer.
+  - `method` (string | null): For `custom`: GET or POST.
+  - `headers` (list of objects): For `custom`: the headers sent, by name.
+    - `name` (string): The header's name. Its value is never shown again.
+    - `uses` (list of strings): For an action: the names its value carries in double braces.
+  - `fields` (list of objects): For `custom`: what is shown from the answer, in order. Empty for the other kinds.
+    - `path` (string): Where the value is in the endpoint's answer.
+    - `label` (string): What the team reads beside it.
+    - `format` (string): text, number, date, time_ago, badge, link or list.
+    - `shown` (boolean): Whether it is on the card beside the conversation.
+    - `see` (object): Who sees it: `agent`, `leader`, `autopilot`.
+  - `load_mode` (string | null): `auto`: loaded when a conversation opens. `on_demand`: when a teammate asks.
+  - `inbox_ids` (list of strings): The inboxes that see it. Empty: all of them.
+  - `connected` (boolean | null): For an account a person signed in to: whether it still is.
+  - `account_name` (string | null): For Stripe: the account's name.
+  - `last_ok_at` (time | null): When it last loaded for a customer without an error.
+  - `error` (string | null): What went wrong the last time it failed, if it is failing.
+  - `created_at` (time | null)
+- `limit` (integer): How many integrations a project may have.
+- `variables` (list of objects): The customer's signed details an address or a header may carry, in single braces.
+  - `name` (string): The name to write in braces, such as `customer.id`.
+  - `label` (string): What it is, in words.
+
 ### Add an integration for the business's own API
 
 `POST /v1/tools/integrations`
@@ -3800,6 +3852,109 @@ Scope: `tools:write`.
 
 Send a JSON body:
 
+- `name` (string | null, 1 to 60 characters): What the team calls it, such as `Orders`. Two integrations cannot share a name.
+- `icon` (string | null, 1 to 40 characters): An icon's name. Leave it out.
+- `endpoint_url` (string | null, up to 2,048 characters): The address DeskHoot asks about the customer. HTTPS, on the public internet, no redirect. After the host name it may carry the customer's signed details in single braces: `{customer.id}`, `{customer.email}`, `{customer.billing_id}`, `{customer.name}`, `{customer.phone}`, `{customer.plan}`, `{company.id}`, `{company.name}`, and `{attribute.<key>}` for anything else the site signed. It must answer with one JSON object, within 10 seconds, up to 256 KB.
+- `method` (string | null, one of `GET`, `POST`): `POST` (the default) sends a JSON body: `{"type": "customer.lookup", "customer": {"id", "email", "billing_id"}, "conversation_id", "sent_at"}`. `GET` sends no body, so put the customer's detail in the address.
+- `headers` (list of objects | null, up to 10 items): Headers to send with each request, such as an Authorization header. Their values may carry the same braces as the address. DeskHoot adds `DeskHoot-Signature` itself.
+  - `name` (string, 1 to 64 characters): The header's name, such as `Authorization`.
+  - `value` (string | null, up to 2,000 characters): Its value. Left out, a header that is already saved keeps the value it has. A saved value is never shown again.
+- `fields` (list of objects | null, up to 40 items): What to show from the answer, in the order it shows. Send the whole list. An integration needs an address and at least one field before it can be switched on.
+  - `path` (string, 1 to 200 characters): Where the value is in the endpoint's JSON answer, with dots between keys: `plan`, `subscription.status`. A list cannot be walked into: name the list itself and give it the format `list`.
+  - `label` (string, up to 40 characters): What the team reads beside the value, such as `Last order`. Left out, it is made from the path.
+  - `format` (string, one of `text`, `number`, `date`, `time_ago`, `badge`, `link`, `list`, default `text`): How the value shows. `badge` for a status word (active, paid, failed: it is coloured by what it says), `date` and `time_ago` for a time, `link` for an address, `list` for a list (it shows how many items it holds).
+  - `shown` (boolean, default `false`): True puts it on the card beside the conversation. The card shows the first 6 shown fields; the rest are a click away.
+  - `see` (object): Who sees this detail. Admins always do.
+    - `agent` (boolean, default `true`): Agents see this detail.
+    - `leader` (boolean, default `true`): Inbox leaders see it.
+    - `autopilot` (boolean, default `false`): AutoPilot may read it to answer a customer. Off unless you turn it on: turn it on for what helps an answer (an order's status), never for what a customer should not be told.
+- `load_mode` (string | null, one of `auto`, `on_demand`): `auto`: loaded when a conversation opens. `on_demand`: loaded when a teammate asks for it. Use `on_demand` for an endpoint that is slow or costs something to call.
+- `inbox_ids` (list of strings | null, up to 50 items): The inboxes whose conversations show it. Empty: all of them.
+- `status` (string | null, one of `active`, `off`): `active` shows it to the team. It starts as a draft nobody sees.
+- `command` (string | null, up to 40 characters): What a teammate types after `/` to post its facts as a note. Left out, it follows the name.
+
+```json
+{
+  "endpoint_url": "https://www.acme.com/deskhoot/customer",
+  "fields": [
+    {
+      "format": "badge",
+      "label": "Plan",
+      "path": "plan",
+      "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+      },
+      "shown": true
+    },
+    {
+      "format": "badge",
+      "label": "Last order",
+      "path": "last_order.status",
+      "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+      },
+      "shown": true
+    },
+    {
+      "format": "time_ago",
+      "label": "Ordered",
+      "path": "last_order.placed_at",
+      "shown": true
+    },
+    {
+      "format": "link",
+      "label": "Tracking",
+      "path": "last_order.tracking_url",
+      "see": {
+        "agent": true,
+        "autopilot": true,
+        "leader": true
+      },
+      "shown": true
+    },
+    {
+      "format": "list",
+      "label": "Orders",
+      "path": "orders",
+      "shown": true
+    }
+  ],
+  "method": "POST",
+  "name": "Orders",
+  "status": "active"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `kind` (string): `custom`: the business's own API, which a key may change. `stripe`, `calcom`, `calendly`: an account a person signed in to, which a key can only see.
+- `name` (string)
+- `status` (string): `draft`: not set up yet, nobody sees it. `active`: the team sees it. `off`: switched off.
+- `command` (string | null): What a teammate types after `/` to post its facts as a note.
+- `endpoint_url` (string | null): For `custom`: the address DeskHoot asks about the customer.
+- `method` (string | null): For `custom`: GET or POST.
+- `headers` (list of objects): For `custom`: the headers sent, by name.
+  - `name` (string): The header's name. Its value is never shown again.
+  - `uses` (list of strings): For an action: the names its value carries in double braces.
+- `fields` (list of objects): For `custom`: what is shown from the answer, in order. Empty for the other kinds.
+  - `path` (string): Where the value is in the endpoint's answer.
+  - `label` (string): What the team reads beside it.
+  - `format` (string): text, number, date, time_ago, badge, link or list.
+  - `shown` (boolean): Whether it is on the card beside the conversation.
+  - `see` (object): Who sees it: `agent`, `leader`, `autopilot`.
+- `load_mode` (string | null): `auto`: loaded when a conversation opens. `on_demand`: when a teammate asks.
+- `inbox_ids` (list of strings): The inboxes that see it. Empty: all of them.
+- `connected` (boolean | null): For an account a person signed in to: whether it still is.
+- `account_name` (string | null): For Stripe: the account's name.
+- `last_ok_at` (time | null): When it last loaded for a customer without an error.
+- `error` (string | null): What went wrong the last time it failed, if it is failing.
+- `created_at` (time | null)
+- `secret` (string): The signing secret, shown this once. The endpoint checks `DeskHoot-Signature` with it. Store it where the endpoint's code reads its secrets.
 
 ### Change an integration
 
@@ -3892,6 +4047,32 @@ Send a JSON body:
 }
 ```
 
+It answers `200` with:
+
+- `id` (string)
+- `kind` (string): `custom`: the business's own API, which a key may change. `stripe`, `calcom`, `calendly`: an account a person signed in to, which a key can only see.
+- `name` (string)
+- `status` (string): `draft`: not set up yet, nobody sees it. `active`: the team sees it. `off`: switched off.
+- `command` (string | null): What a teammate types after `/` to post its facts as a note.
+- `endpoint_url` (string | null): For `custom`: the address DeskHoot asks about the customer.
+- `method` (string | null): For `custom`: GET or POST.
+- `headers` (list of objects): For `custom`: the headers sent, by name.
+  - `name` (string): The header's name. Its value is never shown again.
+  - `uses` (list of strings): For an action: the names its value carries in double braces.
+- `fields` (list of objects): For `custom`: what is shown from the answer, in order. Empty for the other kinds.
+  - `path` (string): Where the value is in the endpoint's answer.
+  - `label` (string): What the team reads beside it.
+  - `format` (string): text, number, date, time_ago, badge, link or list.
+  - `shown` (boolean): Whether it is on the card beside the conversation.
+  - `see` (object): Who sees it: `agent`, `leader`, `autopilot`.
+- `load_mode` (string | null): `auto`: loaded when a conversation opens. `on_demand`: when a teammate asks.
+- `inbox_ids` (list of strings): The inboxes that see it. Empty: all of them.
+- `connected` (boolean | null): For an account a person signed in to: whether it still is.
+- `account_name` (string | null): For Stripe: the account's name.
+- `last_ok_at` (time | null): When it last loaded for a customer without an error.
+- `error` (string | null): What went wrong the last time it failed, if it is failing.
+- `created_at` (time | null)
+
 ### Remove an integration
 
 `DELETE /v1/tools/integrations/{integration_id}`
@@ -3924,6 +4105,36 @@ Every action of the project. An action calls an address in the business's own sy
 
 Scope: `tools:read`.
 
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `name` (string)
+  - `command` (string | null): What a teammate types after `/` to run it.
+  - `description` (string): When to use it. AutoPilot decides from this.
+  - `method` (string | null)
+  - `url` (string | null)
+  - `headers` (list of objects)
+    - `name` (string): The header's name. Its value is never shown again.
+    - `uses` (list of strings): For an action: the names its value carries in double braces.
+  - `body` (string | null)
+  - `inputs` (list of objects): What the person running it fills in.
+    - `key` (string)
+    - `type` (string): text, number, boolean or list.
+    - `description` (string)
+    - `required` (boolean)
+  - `rules` (object): Who may run it: `agent` and `leader` are `free`, `approval` or `off`; `autopilot` is `off`, `procedure` or `free`.
+  - `see` (string | null): `all` or `picked`: what of the answer goes into the conversation's note.
+  - `see_fields` (list of strings)
+  - `inbox_ids` (list of strings): The inboxes that may run it. Empty: all of them.
+  - `status` (string): `active`: it can be run. `off`: it cannot. A new action is off until it has an address.
+  - `tested_at` (time | null): When a person last sent a test from the dashboard.
+  - `runs_this_week` (integer): How often it ran in the last seven days.
+- `limit` (integer): How many actions a project may have.
+- `variables` (list of objects): The customer's signed details a request may carry, in double braces.
+  - `name` (string): The name to write in braces, such as `customer.id`.
+  - `label` (string): What it is, in words.
+
 ### Add an action
 
 `POST /v1/tools/actions`
@@ -3938,6 +4149,85 @@ Scope: `tools:write`.
 
 Send a JSON body:
 
+- `name` (string | null, 1 to 60 characters): What the team sees and runs, such as `Resend order`.
+- `command` (string | null, up to 40 characters): What a teammate types after `/` to run it. Left out, it follows the name: `/resend-order`.
+- `description` (string | null, up to 600 characters): When to use it, in plain words. AutoPilot decides from this alone whether to run the action; the team does not see it. Say when, and what it needs.
+- `method` (string | null, one of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`): The request's method.
+- `url` (string | null, up to 2,048 characters): The address the action calls: HTTPS, on the public internet, a fixed host. After the host it may carry names in DOUBLE braces: an input such as `{{order_id}}`, or a signed detail of the conversation's customer, `{{customer.id}}`, `{{customer.email}}`, `{{customer.billing_id}}`, `{{customer.plan}}`, `{{company.id}}`. It must answer within 10 seconds, without a redirect.
+- `headers` (list of objects | null, up to 10 items): Headers to send, such as an Authorization header. DeskHoot adds `DeskHoot-Signature` itself.
+  - `name` (string, 1 to 64 characters): The header's name, such as `Authorization`.
+  - `value` (string | null, up to 2,000 characters): Its value. Left out, a header that is already saved keeps the value it has. A saved value is never shown again.
+- `body` (string | null, up to 8,000 characters): The JSON to send, as a string, with the same double-brace names. Not for `GET`.
+- `inputs` (list of objects | null, up to 12 items): What the person running it fills in: one for each `{{name}}` in the request that is not a customer detail. Every input has to appear in the request.
+  - `key` (string, 1 to 40 characters): The name as it is written in the request, without the braces: `order_id` for `{{order_id}}`.
+  - `type` (string, one of `text`, `number`, `boolean`, `list`, default `text`): What is filled in: text, a number, yes or no, or a list.
+  - `description` (string, up to 200 characters): What to fill in, for the teammate and for AutoPilot: `The order number, like ord_88120`.
+  - `required` (boolean, default `true`): Whether the action can run without it.
+  - `test` (string, up to 300 characters): A value for a test run in the dashboard. Leave it out.
+- `rules` (object | null): Who may run it. Admins always can.
+  - `agent` (string | null, one of `free`, `approval`, `off`): Agents: `free` (can run it), `approval` (a leader or an admin has to say yes first), `off`. Starts as `free`.
+  - `leader` (string | null, one of `free`, `approval`, `off`): Inbox leaders: the same choices. Starts as `free`.
+  - `autopilot` (string | null, one of `free`, `procedure`, `off`): AutoPilot: `off` (never), `procedure` (only as a step of a procedure that names it), `free` (by itself, whenever `description` fits, without asking anyone). Starts as `off`, and stays `off` unless the person asked for more. Never `free` for anything that moves money, cancels, or cannot be undone.
+- `see` (string | null, one of `all`, `picked`): What of the answer is put in the conversation's note: `all`, or only `see_fields`. AutoPilot is told only these.
+- `see_fields` (list of strings | null, up to 40 items): For `picked`: paths in the answer, with dots between keys.
+- `inbox_ids` (list of strings | null, up to 100 items): The inboxes whose conversations may run it. Empty: all of them.
+- `status` (string | null, one of `active`, `off`): `active` lets it be run. It starts off, and needs an address first.
+
+```json
+{
+  "body": "{\"reason\": \"{{reason}}\", \"customer_id\": \"{{customer.id}}\"}",
+  "description": "Send an order again, free of charge, when the customer says a parcel is lost or arrived broken. Needs the order number.",
+  "inputs": [
+    {
+      "description": "The order number, like ord_88120",
+      "key": "order_id",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "description": "Lost or broken, in a few words",
+      "key": "reason",
+      "required": false,
+      "type": "text"
+    }
+  ],
+  "method": "POST",
+  "name": "Resend order",
+  "rules": {
+    "agent": "approval",
+    "autopilot": "off",
+    "leader": "free"
+  },
+  "status": "active",
+  "url": "https://www.acme.com/admin/api/orders/{{order_id}}/resend"
+}
+```
+
+It answers `201` with:
+
+- `id` (string)
+- `name` (string)
+- `command` (string | null): What a teammate types after `/` to run it.
+- `description` (string): When to use it. AutoPilot decides from this.
+- `method` (string | null)
+- `url` (string | null)
+- `headers` (list of objects)
+  - `name` (string): The header's name. Its value is never shown again.
+  - `uses` (list of strings): For an action: the names its value carries in double braces.
+- `body` (string | null)
+- `inputs` (list of objects): What the person running it fills in.
+  - `key` (string)
+  - `type` (string): text, number, boolean or list.
+  - `description` (string)
+  - `required` (boolean)
+- `rules` (object): Who may run it: `agent` and `leader` are `free`, `approval` or `off`; `autopilot` is `off`, `procedure` or `free`.
+- `see` (string | null): `all` or `picked`: what of the answer goes into the conversation's note.
+- `see_fields` (list of strings)
+- `inbox_ids` (list of strings): The inboxes that may run it. Empty: all of them.
+- `status` (string): `active`: it can be run. `off`: it cannot. A new action is off until it has an address.
+- `tested_at` (time | null): When a person last sent a test from the dashboard.
+- `runs_this_week` (integer): How often it ran in the last seven days.
+- `secret` (string): The signing secret, shown this once. The endpoint checks `DeskHoot-Signature` with it.
 
 ### Change an action
 
@@ -4007,6 +4297,31 @@ Send a JSON body:
 }
 ```
 
+It answers `200` with:
+
+- `id` (string)
+- `name` (string)
+- `command` (string | null): What a teammate types after `/` to run it.
+- `description` (string): When to use it. AutoPilot decides from this.
+- `method` (string | null)
+- `url` (string | null)
+- `headers` (list of objects)
+  - `name` (string): The header's name. Its value is never shown again.
+  - `uses` (list of strings): For an action: the names its value carries in double braces.
+- `body` (string | null)
+- `inputs` (list of objects): What the person running it fills in.
+  - `key` (string)
+  - `type` (string): text, number, boolean or list.
+  - `description` (string)
+  - `required` (boolean)
+- `rules` (object): Who may run it: `agent` and `leader` are `free`, `approval` or `off`; `autopilot` is `off`, `procedure` or `free`.
+- `see` (string | null): `all` or `picked`: what of the answer goes into the conversation's note.
+- `see_fields` (list of strings)
+- `inbox_ids` (list of strings): The inboxes that may run it. Empty: all of them.
+- `status` (string): `active`: it can be run. `off`: it cannot. A new action is off until it has an address.
+- `tested_at` (time | null): When a person last sent a test from the dashboard.
+- `runs_this_week` (integer): How often it ran in the last seven days.
+
 ### Remove an action
 
 `DELETE /v1/tools/actions/{action_id}`
@@ -4039,6 +4354,29 @@ Every form of the project. A form asks a customer for details inside the chat: a
 
 Scope: `tools:read`.
 
+It answers `200` with:
+
+- `items` (list of objects)
+  - `id` (string)
+  - `kind` (string): `lead`: contact details, listed under Customers › Leads. `data`: any fields, listed under Customers › Collected data.
+  - `name` (string)
+  - `command` (string | null): What a teammate types after `/` to send it.
+  - `description` (string | null): When AutoPilot should send it.
+  - `message` (string | null): The words above the fields.
+  - `fields` (list of objects)
+    - `key` (string): The field's own name, made from its label.
+    - `label` (string): What the customer reads above the field.
+    - `type` (string): text, number, email, phone, date or boolean.
+    - `required` (boolean)
+  - `use` (object): Who may send it.
+    - `agent` (boolean): The team can send it in a chat.
+    - `autopilot` (boolean): AutoPilot sends it when a conversation calls for it.
+  - `widget_ids` (list of strings): The widgets whose chats it is for. Empty: all of them.
+  - `status` (string): `active` or `off`. A new form is off.
+  - `this_month` (integer): How many customers filled it in this month.
+  - `created_at` (time | null)
+- `limit` (integer): How many forms a project may have.
+
 ### Add a form
 
 `POST /v1/tools/forms`
@@ -4053,6 +4391,27 @@ Send a JSON body:
 
 - `kind` (string, required, one of `lead`, `data`)
 
+It answers `201` with:
+
+- `id` (string)
+- `kind` (string): `lead`: contact details, listed under Customers › Leads. `data`: any fields, listed under Customers › Collected data.
+- `name` (string)
+- `command` (string | null): What a teammate types after `/` to send it.
+- `description` (string | null): When AutoPilot should send it.
+- `message` (string | null): The words above the fields.
+- `fields` (list of objects)
+  - `key` (string): The field's own name, made from its label.
+  - `label` (string): What the customer reads above the field.
+  - `type` (string): text, number, email, phone, date or boolean.
+  - `required` (boolean)
+- `use` (object): Who may send it.
+  - `agent` (boolean): The team can send it in a chat.
+  - `autopilot` (boolean): AutoPilot sends it when a conversation calls for it.
+- `widget_ids` (list of strings): The widgets whose chats it is for. Empty: all of them.
+- `status` (string): `active` or `off`. A new form is off.
+- `this_month` (integer): How many customers filled it in this month.
+- `created_at` (time | null)
+
 ### Change a form
 
 `PATCH /v1/tools/forms/{form_id}`
@@ -4065,18 +4424,63 @@ Scope: `tools:write`.
 
 Send a JSON body:
 
-- `name` (string | null, 1 to 60 characters)
-- `command` (string | null, up to 40 characters)
+- `name` (string | null, 1 to 60 characters): What the team calls the form.
+- `command` (string | null, up to 40 characters): What a teammate types after `/` to send it. Left out, it follows the name.
 - `description` (string | null, up to 600 characters): When AutoPilot should send the form, in plain words.
-- `message` (string | null, up to 500 characters)
-- `fields` (list of objects | null, up to 20 items)
-  - `key` (string, up to 45 characters)
-  - `label` (string, 1 to 60 characters)
-  - `type` (string, up to 20 characters, default `text`)
-  - `required` (boolean, default `false`)
-- `use` (object | null)
+- `message` (string | null, up to 500 characters): The words the customer reads above the fields.
+- `fields` (list of objects | null, up to 20 items): The fields, in order. Send the whole list. A `lead` form keeps name, email and phone.
+  - `key` (string, up to 45 characters): The field's own name. Leave it out for a new field: it is made from the label. Send it back to keep a field you are only relabelling.
+  - `label` (string, 1 to 60 characters): What the customer reads above the field, such as `Order number`.
+  - `type` (string, one of `text`, `number`, `email`, `phone`, `date`, `boolean`, default `text`): What goes in it. `boolean` is a yes or no.
+  - `required` (boolean, default `false`): Whether the form can be sent without it. A customer always has to fill in at least one field.
+- `use` (object | null): Who may send it, as `{"agent": true, "autopilot": true}`. `agent`: the team can send it in a chat. `autopilot`: AutoPilot sends it by itself when `description` fits, in chats only. Both start as true.
 - `widget_ids` (list of strings | null, up to 100 items): The widgets whose chats it is for. An empty list means all of them.
-- `status` (string | null, one of `active`, `off`)
+- `status` (string | null, one of `active`, `off`): `active` lets it be sent. A new form is off.
+
+```json
+{
+  "description": "Send it when a customer asks about an order and has not said which one.",
+  "fields": [
+    {
+      "label": "Order number",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": "Email used for the order",
+      "type": "email"
+    }
+  ],
+  "message": "Which order is this about?",
+  "name": "Order number",
+  "status": "active",
+  "use": {
+    "agent": true,
+    "autopilot": true
+  }
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `kind` (string): `lead`: contact details, listed under Customers › Leads. `data`: any fields, listed under Customers › Collected data.
+- `name` (string)
+- `command` (string | null): What a teammate types after `/` to send it.
+- `description` (string | null): When AutoPilot should send it.
+- `message` (string | null): The words above the fields.
+- `fields` (list of objects)
+  - `key` (string): The field's own name, made from its label.
+  - `label` (string): What the customer reads above the field.
+  - `type` (string): text, number, email, phone, date or boolean.
+  - `required` (boolean)
+- `use` (object): Who may send it.
+  - `agent` (boolean): The team can send it in a chat.
+  - `autopilot` (boolean): AutoPilot sends it when a conversation calls for it.
+- `widget_ids` (list of strings): The widgets whose chats it is for. Empty: all of them.
+- `status` (string): `active` or `off`. A new form is off.
+- `this_month` (integer): How many customers filled it in this month.
+- `created_at` (time | null)
 
 ### Remove a form
 
@@ -4179,7 +4583,9 @@ Scope: `tools:write`.
 
 MCP tool: `ask_autopilot`, which takes the same fields.
 
-Get the answer a customer would get, without a customer: nothing is saved and nobody is told. Use it to check the data sources and instructions you set up. It does not use tools or procedures, and it works whether or not AutoPilot is switched on for a channel.
+Get the answer a customer would get, without a customer: nothing is saved and nobody is told. Use it to check the data sources and instructions you set up. It works whether or not AutoPilot is switched on for a channel.
+
+Send `tools: true` to try a procedure, a form or an action too: AutoPilot then has what a signed-in customer's chat would give it, and the answer says what it used, but no form is sent and no action runs. Send the customer's next message with `history` to follow a procedure past its first step. A test starts a procedure afresh each time.
 
 Scope: `autopilot:read`. Up to 20 questions a minute for one key. Each answer takes one of the project's monthly test answers.
 
@@ -4189,11 +4595,13 @@ Send a JSON body:
 - `history` (list of objects, up to 20 items): Earlier questions and answers of the same test, oldest first, for a follow-up.
   - `question` (string, 1 to 4,000 characters): What the customer asked.
   - `answer` (string, up to 8,000 characters): What AutoPilot answered.
+- `tools` (boolean, default `false`): True gives AutoPilot the project's procedures, forms, actions and lookups for this answer, as a chat with a signed-in customer would, except that nothing really happens: no form reaches anyone, no action is sent, nothing is looked up. `used`, `form` and `procedure` in the answer say what it would have done.
 
 ```json
 {
   "history": [],
-  "question": "How long does shipping take?"
+  "question": "My parcel never arrived.",
+  "tools": true
 }
 ```
 
@@ -4207,6 +4615,19 @@ It answers `200` with:
   - `title` (string | null): The page or source the answer used.
   - `url` (string | null): Its address, when it has one.
 - `suggested` (list of strings): Replies AutoPilot would offer the customer to tap.
+- `used` (list of objects): With `tools`: each tool AutoPilot used for this answer, in order. Nothing was really done. Empty without `tools`.
+  - `kind` (string): lookup, action, stripe or form.
+  - `name` (string): What it is, as AutoPilot was told.
+  - `inputs` (object): What AutoPilot filled in.
+  - `said` (string): What the tool answered. In a test an action answers that nothing was sent.
+  - `failed` (boolean): True when the tool refused, such as a detail that was missing.
+- `form` (object | null): With `tools`: the form that would show under the answer.
+  - `id` (string)
+  - `name` (string)
+- `procedure` (object | null): With `tools`: the procedure AutoPilot followed for this answer.
+  - `id` (string)
+  - `name` (string)
+  - `status` (string): running: it would carry on in the customer's next message. finished: it reached its end. dropped: the customer wanted something else.
 - `test_answers` (object): Where the month's count of test answers stands after this one.
   - `used` (integer): Test answers given this month, on the Try it page and through this call.
   - `included` (integer | null): How many the project may have in a month. Null: no limit.
@@ -4232,7 +4653,8 @@ It answers `200` with:
     "left": 7,
     "resets_at": "2027-01-02T09:39:54Z",
     "used": 13
-  }
+  },
+  "used": []
 }
 ```
 

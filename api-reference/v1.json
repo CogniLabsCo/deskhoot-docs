@@ -246,7 +246,7 @@
      "Project"
     ],
     "summary": "Record how a step ended",
-    "description": "Record a step the project cannot show by itself: one the person turned down, or one that\nnow waits for them. A step the project can show turns done without this, and a record never\nmarks one done: it is not a way to finish early.\n\nA step the site has no use for is not recorded here. Correct the site profile or the\nanswers instead, and the step leaves the list with your evidence. The hand-over step is the\none step recorded as `done`, after you have told the person what you did.\n\nScope: `project:write`.",
+    "description": "Record a step the project cannot show by itself: one the person turned down, or one that\nnow waits for them. A person who did not answer has not turned it down: record\n`waiting_for_person` with the question you asked, never `declined`. A step the project can show turns done without this, and a record never\nmarks one done: it is not a way to finish early.\n\nA step the site has no use for is not recorded here. Correct the site profile or the\nanswers instead, and the step leaves the list with your evidence. The hand-over step is the\none step recorded as `done`, after you have told the person what you did.\n\nScope: `project:write`.",
     "operationId": "record_setup_step",
     "parameters": [
      {
@@ -1931,7 +1931,9 @@
       "description": "Every procedure, and the templates a new one can start from.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ProcedureList"
+        }
        }
       }
      }
@@ -2101,7 +2103,9 @@
       "description": "Every integration, with the variables an address may use.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/IntegrationList"
+        }
        }
       }
      }
@@ -2141,7 +2145,9 @@
       "description": "The new integration as a draft, with its signing secret.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NewIntegration"
+        }
        }
       }
      }
@@ -2188,7 +2194,9 @@
       "description": "The integration after the change.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Integration"
+        }
        }
       }
      }
@@ -2280,7 +2288,9 @@
       "description": "Every action.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ActionList"
+        }
        }
       }
      }
@@ -2320,7 +2330,9 @@
       "description": "The new action as a draft, with its signing secret.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NewAction"
+        }
        }
       }
      }
@@ -2367,7 +2379,9 @@
       "description": "The action after the change.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Action"
+        }
        }
       }
      }
@@ -2459,7 +2473,9 @@
       "description": "Every form.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/FormList"
+        }
        }
       }
      }
@@ -2492,7 +2508,9 @@
       "description": "The new form.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Form"
+        }
        }
       }
      }
@@ -2529,7 +2547,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/FormUpdate"
+        "$ref": "#/components/schemas/FormChange"
        }
       }
      }
@@ -2539,7 +2557,9 @@
       "description": "The form after the change.",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Form"
+        }
        }
       }
      }
@@ -2831,7 +2851,7 @@
      "AutoPilot"
     ],
     "summary": "Ask AutoPilot a question",
-    "description": "Get the answer a customer would get, without a customer: nothing is saved and nobody is\ntold. Use it to check the data sources and instructions you set up. It does not use tools or\nprocedures, and it works whether or not AutoPilot is switched on for a channel.\n\nScope: `autopilot:read`. Up to 20 questions a minute for one key. Each answer takes one of the\nproject's monthly test answers.",
+    "description": "Get the answer a customer would get, without a customer: nothing is saved and nobody is\ntold. Use it to check the data sources and instructions you set up. It works whether or not\nAutoPilot is switched on for a channel.\n\nSend `tools: true` to try a procedure, a form or an action too: AutoPilot then has what a\nsigned-in customer's chat would give it, and the answer says what it used, but no form is\nsent and no action runs. Send the customer's next message with `history` to follow a\nprocedure past its first step. A test starts a procedure afresh each time.\n\nScope: `autopilot:read`. Up to 20 questions a minute for one key. Each answer takes one of the\nproject's monthly test answers.",
     "operationId": "ask_autopilot",
     "requestBody": {
      "content": {
@@ -3298,6 +3318,153 @@
     ],
     "title": "Access"
    },
+   "Action": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command",
+      "description": "What a teammate types after `/` to run it."
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "When to use it. AutoPilot decides from this.",
+      "default": ""
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "headers": {
+      "items": {
+       "$ref": "#/components/schemas/HeaderName"
+      },
+      "type": "array",
+      "title": "Headers"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "inputs": {
+      "items": {
+       "$ref": "#/components/schemas/ActionInputSpec"
+      },
+      "type": "array",
+      "title": "Inputs",
+      "description": "What the person running it fills in."
+     },
+     "rules": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Rules",
+      "description": "Who may run it: `agent` and `leader` are `free`, `approval` or `off`; `autopilot` is `off`, `procedure` or `free`."
+     },
+     "see": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "See",
+      "description": "`all` or `picked`: what of the answer goes into the conversation's note."
+     },
+     "see_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "See Fields"
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Inbox Ids",
+      "description": "The inboxes that may run it. Empty: all of them."
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`active`: it can be run. `off`: it cannot. A new action is off until it has an address."
+     },
+     "tested_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tested At",
+      "description": "When a person last sent a test from the dashboard."
+     },
+     "runs_this_week": {
+      "type": "integer",
+      "title": "Runs This Week",
+      "description": "How often it ran in the last seven days.",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "rules",
+     "status"
+    ],
+    "title": "Action"
+   },
    "ActionChange": {
     "properties": {
      "name": {
@@ -3525,6 +3692,66 @@
      "url": "https://www.acme.com/admin/api/orders/{{order_id}}/resend"
     }
    },
+   "ActionInputSpec": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "description": "text, number, boolean or list."
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "default": ""
+     },
+     "required": {
+      "type": "boolean",
+      "title": "Required",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "type"
+    ],
+    "title": "ActionInputSpec"
+   },
+   "ActionList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Action"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "description": "How many actions a project may have."
+     },
+     "variables": {
+      "items": {
+       "$ref": "#/components/schemas/Variable"
+      },
+      "type": "array",
+      "title": "Variables",
+      "description": "The customer's signed details a request may carry, in double braces."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "limit",
+     "variables"
+    ],
+    "title": "ActionList"
+   },
    "ActionRules": {
     "properties": {
      "agent": {
@@ -3670,6 +3897,12 @@
       "maxItems": 20,
       "title": "History",
       "description": "Earlier questions and answers of the same test, oldest first, for a follow-up."
+     },
+     "tools": {
+      "type": "boolean",
+      "title": "Tools",
+      "description": "True gives AutoPilot the project's procedures, forms, actions and lookups for this answer, as a chat with a signed-in customer would, except that nothing really happens: no form reaches anyone, no action is sent, nothing is looked up. `used`, `form` and `procedure` in the answer say what it would have done.",
+      "default": false
      }
     },
     "additionalProperties": false,
@@ -3680,7 +3913,8 @@
     "title": "Ask",
     "example": {
      "history": [],
-     "question": "How long does shipping take?"
+     "question": "My parcel never arrived.",
+     "tools": true
     }
    },
    "Asked": {
@@ -3735,6 +3969,36 @@
       "title": "Suggested",
       "description": "Replies AutoPilot would offer the customer to tap."
      },
+     "used": {
+      "items": {
+       "$ref": "#/components/schemas/Used"
+      },
+      "type": "array",
+      "title": "Used",
+      "description": "With `tools`: each tool AutoPilot used for this answer, in order. Nothing was really done. Empty without `tools`."
+     },
+     "form": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Shown"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "With `tools`: the form that would show under the answer."
+     },
+     "procedure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Followed"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "With `tools`: the procedure AutoPilot followed for this answer."
+     },
      "test_answers": {
       "$ref": "#/components/schemas/TestAnswers",
       "description": "Where the month's count of test answers stands after this one."
@@ -3748,6 +4012,9 @@
      "handoff_reason_text",
      "sources",
      "suggested",
+     "used",
+     "form",
+     "procedure",
      "test_answers"
     ],
     "title": "Asked",
@@ -3769,7 +4036,8 @@
       "left": 7,
       "resets_at": "2027-01-02T09:39:54Z",
       "used": 13
-     }
+     },
+     "used": []
     }
    },
    "Authorize": {
@@ -4923,25 +5191,139 @@
      "mode": "inbox"
     }
    },
-   "FormInput": {
+   "Followed": {
     "properties": {
-     "kind": {
+     "id": {
       "type": "string",
-      "enum": [
-       "lead",
-       "data"
-      ],
-      "title": "Kind"
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "running: it would carry on in the customer's next message. finished: it reached its end. dropped: the customer wanted something else."
      }
     },
-    "additionalProperties": false,
     "type": "object",
     "required": [
-     "kind"
+     "id",
+     "name",
+     "status"
     ],
-    "title": "FormInput"
+    "title": "Followed"
    },
-   "FormUpdate": {
+   "Form": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "`lead`: contact details, listed under Customers \u203a Leads. `data`: any fields, listed under Customers \u203a Collected data."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command",
+      "description": "What a teammate types after `/` to send it."
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description",
+      "description": "When AutoPilot should send it."
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message",
+      "description": "The words above the fields."
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/FormField"
+      },
+      "type": "array",
+      "title": "Fields"
+     },
+     "use": {
+      "$ref": "#/components/schemas/FormUse",
+      "description": "Who may send it."
+     },
+     "widget_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Widget Ids",
+      "description": "The widgets whose chats it is for. Empty: all of them."
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`active` or `off`. A new form is off."
+     },
+     "this_month": {
+      "type": "integer",
+      "title": "This Month",
+      "description": "How many customers filled it in this month.",
+      "default": 0
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "fields",
+     "use",
+     "status"
+    ],
+    "title": "Form"
+   },
+   "FormChange": {
     "properties": {
      "name": {
       "anyOf": [
@@ -4954,7 +5336,8 @@
         "type": "null"
        }
       ],
-      "title": "Name"
+      "title": "Name",
+      "description": "What the team calls the form."
      },
      "command": {
       "anyOf": [
@@ -4966,7 +5349,8 @@
         "type": "null"
        }
       ],
-      "title": "Command"
+      "title": "Command",
+      "description": "What a teammate types after `/` to send it. Left out, it follows the name."
      },
      "description": {
       "anyOf": [
@@ -4991,13 +5375,14 @@
         "type": "null"
        }
       ],
-      "title": "Message"
+      "title": "Message",
+      "description": "The words the customer reads above the fields."
      },
      "fields": {
       "anyOf": [
        {
         "items": {
-         "$ref": "#/components/schemas/app__api__forms__FieldInput"
+         "$ref": "#/components/schemas/FormFieldChange"
         },
         "type": "array",
         "maxItems": 20,
@@ -5007,7 +5392,8 @@
         "type": "null"
        }
       ],
-      "title": "Fields"
+      "title": "Fields",
+      "description": "The fields, in order. Send the whole list. A `lead` form keeps name, email and phone."
      },
      "use": {
       "anyOf": [
@@ -5022,7 +5408,8 @@
         "type": "null"
        }
       ],
-      "title": "Use"
+      "title": "Use",
+      "description": "Who may send it, as `{\"agent\": true, \"autopilot\": true}`. `agent`: the team can send it in a chat. `autopilot`: AutoPilot sends it by itself when `description` fits, in chats only. Both start as true."
      },
      "widget_ids": {
       "anyOf": [
@@ -5054,12 +5441,169 @@
         "type": "null"
        }
       ],
-      "title": "Status"
+      "title": "Status",
+      "description": "`active` lets it be sent. A new form is off."
      }
     },
     "additionalProperties": false,
     "type": "object",
-    "title": "FormUpdate"
+    "title": "FormChange",
+    "example": {
+     "description": "Send it when a customer asks about an order and has not said which one.",
+     "fields": [
+      {
+       "label": "Order number",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "label": "Email used for the order",
+       "type": "email"
+      }
+     ],
+     "message": "Which order is this about?",
+     "name": "Order number",
+     "status": "active",
+     "use": {
+      "agent": true,
+      "autopilot": true
+     }
+    }
+   },
+   "FormField": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "The field's own name, made from its label."
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "What the customer reads above the field."
+     },
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "description": "text, number, email, phone, date or boolean."
+     },
+     "required": {
+      "type": "boolean",
+      "title": "Required"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "type",
+     "required"
+    ],
+    "title": "FormField"
+   },
+   "FormFieldChange": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 45,
+      "title": "Key",
+      "description": "The field's own name. Leave it out for a new field: it is made from the label. Send it back to keep a field you are only relabelling.",
+      "default": ""
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Label",
+      "description": "What the customer reads above the field, such as `Order number`."
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "number",
+       "email",
+       "phone",
+       "date",
+       "boolean"
+      ],
+      "title": "Type",
+      "description": "What goes in it. `boolean` is a yes or no.",
+      "default": "text"
+     },
+     "required": {
+      "type": "boolean",
+      "title": "Required",
+      "description": "Whether the form can be sent without it. A customer always has to fill in at least one field.",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label"
+    ],
+    "title": "FormFieldChange"
+   },
+   "FormInput": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "lead",
+       "data"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "FormInput"
+   },
+   "FormList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Form"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "description": "How many forms a project may have."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "limit"
+    ],
+    "title": "FormList"
+   },
+   "FormUse": {
+    "properties": {
+     "agent": {
+      "type": "boolean",
+      "title": "Agent",
+      "description": "The team can send it in a chat."
+     },
+     "autopilot": {
+      "type": "boolean",
+      "title": "Autopilot",
+      "description": "AutoPilot sends it when a conversation calls for it."
+     }
+    },
+    "type": "object",
+    "required": [
+     "agent",
+     "autopilot"
+    ],
+    "title": "FormUse"
    },
    "GuardrailsInput": {
     "properties": {
@@ -5131,6 +5675,28 @@
      "name"
     ],
     "title": "Header"
+   },
+   "HeaderName": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "The header's name. Its value is never shown again."
+     },
+     "uses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Uses",
+      "description": "For an action: the names its value carries in double braces."
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "HeaderName"
    },
    "Hours": {
     "properties": {
@@ -5738,6 +6304,171 @@
      "template": "custom"
     }
    },
+   "Integration": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "`custom`: the business's own API, which a key may change. `stripe`, `calcom`, `calendly`: an account a person signed in to, which a key can only see."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`draft`: not set up yet, nobody sees it. `active`: the team sees it. `off`: switched off."
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command",
+      "description": "What a teammate types after `/` to post its facts as a note."
+     },
+     "endpoint_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Url",
+      "description": "For `custom`: the address DeskHoot asks about the customer."
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method",
+      "description": "For `custom`: GET or POST."
+     },
+     "headers": {
+      "items": {
+       "$ref": "#/components/schemas/HeaderName"
+      },
+      "type": "array",
+      "title": "Headers",
+      "description": "For `custom`: the headers sent, by name."
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/ShownField"
+      },
+      "type": "array",
+      "title": "Fields",
+      "description": "For `custom`: what is shown from the answer, in order. Empty for the other kinds."
+     },
+     "load_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Load Mode",
+      "description": "`auto`: loaded when a conversation opens. `on_demand`: when a teammate asks."
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Inbox Ids",
+      "description": "The inboxes that see it. Empty: all of them."
+     },
+     "connected": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Connected",
+      "description": "For an account a person signed in to: whether it still is."
+     },
+     "account_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Name",
+      "description": "For Stripe: the account's name."
+     },
+     "last_ok_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ok At",
+      "description": "When it last loaded for a customer without an error."
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error",
+      "description": "What went wrong the last time it failed, if it is failing."
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "status"
+    ],
+    "title": "Integration"
+   },
    "IntegrationChange": {
     "properties": {
      "name": {
@@ -5998,6 +6729,37 @@
      "path"
     ],
     "title": "IntegrationField"
+   },
+   "IntegrationList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Integration"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "description": "How many integrations a project may have."
+     },
+     "variables": {
+      "items": {
+       "$ref": "#/components/schemas/Variable"
+      },
+      "type": "array",
+      "title": "Variables",
+      "description": "The customer's signed details an address or a header may carry, in single braces."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "limit",
+     "variables"
+    ],
+    "title": "IntegrationList"
    },
    "Invitation": {
     "properties": {
@@ -6595,6 +7357,159 @@
     ],
     "title": "NamedTeammate"
    },
+   "NewAction": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command",
+      "description": "What a teammate types after `/` to run it."
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "When to use it. AutoPilot decides from this.",
+      "default": ""
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "headers": {
+      "items": {
+       "$ref": "#/components/schemas/HeaderName"
+      },
+      "type": "array",
+      "title": "Headers"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "inputs": {
+      "items": {
+       "$ref": "#/components/schemas/ActionInputSpec"
+      },
+      "type": "array",
+      "title": "Inputs",
+      "description": "What the person running it fills in."
+     },
+     "rules": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Rules",
+      "description": "Who may run it: `agent` and `leader` are `free`, `approval` or `off`; `autopilot` is `off`, `procedure` or `free`."
+     },
+     "see": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "See",
+      "description": "`all` or `picked`: what of the answer goes into the conversation's note."
+     },
+     "see_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "See Fields"
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Inbox Ids",
+      "description": "The inboxes that may run it. Empty: all of them."
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`active`: it can be run. `off`: it cannot. A new action is off until it has an address."
+     },
+     "tested_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tested At",
+      "description": "When a person last sent a test from the dashboard."
+     },
+     "runs_this_week": {
+      "type": "integer",
+      "title": "Runs This Week",
+      "description": "How often it ran in the last seven days.",
+      "default": 0
+     },
+     "secret": {
+      "type": "string",
+      "title": "Secret",
+      "description": "The signing secret, shown this once. The endpoint checks `DeskHoot-Signature` with it."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "rules",
+     "status",
+     "secret"
+    ],
+    "title": "NewAction"
+   },
    "NewDomain": {
     "properties": {
      "domain": {
@@ -6722,6 +7637,177 @@
      "description": "Invoices, refunds and plan changes",
      "name": "Billing"
     }
+   },
+   "NewIntegration": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "`custom`: the business's own API, which a key may change. `stripe`, `calcom`, `calendly`: an account a person signed in to, which a key can only see."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "`draft`: not set up yet, nobody sees it. `active`: the team sees it. `off`: switched off."
+     },
+     "command": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Command",
+      "description": "What a teammate types after `/` to post its facts as a note."
+     },
+     "endpoint_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Url",
+      "description": "For `custom`: the address DeskHoot asks about the customer."
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method",
+      "description": "For `custom`: GET or POST."
+     },
+     "headers": {
+      "items": {
+       "$ref": "#/components/schemas/HeaderName"
+      },
+      "type": "array",
+      "title": "Headers",
+      "description": "For `custom`: the headers sent, by name."
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/ShownField"
+      },
+      "type": "array",
+      "title": "Fields",
+      "description": "For `custom`: what is shown from the answer, in order. Empty for the other kinds."
+     },
+     "load_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Load Mode",
+      "description": "`auto`: loaded when a conversation opens. `on_demand`: when a teammate asks."
+     },
+     "inbox_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Inbox Ids",
+      "description": "The inboxes that see it. Empty: all of them."
+     },
+     "connected": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Connected",
+      "description": "For an account a person signed in to: whether it still is."
+     },
+     "account_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Name",
+      "description": "For Stripe: the account's name."
+     },
+     "last_ok_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ok At",
+      "description": "When it last loaded for a customer without an error."
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error",
+      "description": "What went wrong the last time it failed, if it is failing."
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "secret": {
+      "type": "string",
+      "title": "Secret",
+      "description": "The signing secret, shown this once. The endpoint checks `DeskHoot-Signature` with it. Store it where the endpoint's code reads its secrets."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "status",
+     "secret"
+    ],
+    "title": "NewIntegration"
    },
    "NewInvitation": {
     "properties": {
@@ -7177,6 +8263,142 @@
      "message"
     ],
     "title": "Problem"
+   },
+   "ProcedureList": {
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Items",
+      "description": "Every procedure: `id`, `name`, `when_to_use`, `steps`, `status`, and `problems`, which says why one cannot run as it is."
+     },
+     "tools": {
+      "items": {
+       "$ref": "#/components/schemas/ProcedureTool"
+      },
+      "type": "array",
+      "title": "Tools",
+      "description": "What a step can point at in this project."
+     },
+     "variables": {
+      "items": {
+       "$ref": "#/components/schemas/Variable"
+      },
+      "type": "array",
+      "title": "Variables",
+      "description": "The details a step can name, in double braces."
+     },
+     "templates": {
+      "items": {
+       "$ref": "#/components/schemas/ProcedureTemplate"
+      },
+      "type": "array",
+      "title": "Templates",
+      "description": "What a new procedure can start from. Add one from a template to read its steps."
+     },
+     "limits": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Limits",
+      "description": "How many procedures, steps and characters are allowed."
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "tools",
+     "variables",
+     "templates",
+     "limits"
+    ],
+    "title": "ProcedureList"
+   },
+   "ProcedureTemplate": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "What to send as `template` when adding a procedure."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "about": {
+      "type": "string",
+      "title": "About"
+     },
+     "when_to_use": {
+      "type": "string",
+      "title": "When To Use"
+     },
+     "steps": {
+      "type": "integer",
+      "title": "Steps",
+      "description": "How many steps it starts with."
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "name",
+     "about",
+     "when_to_use",
+     "steps"
+    ],
+    "title": "ProcedureTemplate"
+   },
+   "ProcedureTool": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token",
+      "description": "What a step writes to point at it, inside `@{...}`."
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "handoff, source (an integration's lookup), action, stripe or form."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "ok": {
+      "type": "boolean",
+      "title": "Ok",
+      "description": "False when AutoPilot cannot use it as things are."
+     },
+     "problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Problem",
+      "description": "Why not."
+     },
+     "hint": {
+      "type": "string",
+      "title": "Hint",
+      "description": "A few words on how AutoPilot may use it, such as a limit.",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "kind",
+     "name",
+     "ok"
+    ],
+    "title": "ProcedureTool"
    },
    "ProcedureUpdate": {
     "properties": {
@@ -8202,6 +9424,66 @@
     ],
     "title": "SetupWidget"
    },
+   "Shown": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "Shown"
+   },
+   "ShownField": {
+    "properties": {
+     "path": {
+      "type": "string",
+      "title": "Path",
+      "description": "Where the value is in the endpoint's answer."
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "What the team reads beside it."
+     },
+     "format": {
+      "type": "string",
+      "title": "Format",
+      "description": "text, number, date, time_ago, badge, link or list."
+     },
+     "shown": {
+      "type": "boolean",
+      "title": "Shown",
+      "description": "Whether it is on the card beside the conversation."
+     },
+     "see": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "See",
+      "description": "Who sees it: `agent`, `leader`, `autopilot`."
+     }
+    },
+    "type": "object",
+    "required": [
+     "path",
+     "label",
+     "format",
+     "shown",
+     "see"
+    ],
+    "title": "ShownField"
+   },
    "SignedUserCheck": {
     "properties": {
      "user": {
@@ -8591,14 +9873,14 @@
        "done"
       ],
       "title": "Outcome",
-      "description": "`declined`: the person said no. `waiting_for_person`: your part is finished and a person has to deploy, sign in or connect. `done`: for the hand-over step only."
+      "description": "`declined`: the person said no, in so many words. `waiting_for_person`: your part is finished and a person has to deploy, sign in or connect, or you asked them and they have not answered. `done`: for the hand-over step only."
      },
      "reason": {
       "type": "string",
       "maxLength": 500,
       "minLength": 12,
       "title": "Reason",
-      "description": "For `declined`, the person's own words. For `waiting_for_person`, what they have to do. For the hand-over, what you told them, in a sentence."
+      "description": "For `declined`, the person's own words. For `waiting_for_person`, what they have to do, or the question they have not answered. For the hand-over, what you told them, in a sentence."
      }
     },
     "additionalProperties": false,
@@ -8965,6 +10247,45 @@
     ],
     "title": "Turn"
    },
+   "Used": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "lookup, action, stripe or form."
+     },
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "What it is, as AutoPilot was told."
+     },
+     "inputs": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Inputs",
+      "description": "What AutoPilot filled in."
+     },
+     "said": {
+      "type": "string",
+      "title": "Said",
+      "description": "What the tool answered. In a test an action answers that nothing was sent."
+     },
+     "failed": {
+      "type": "boolean",
+      "title": "Failed",
+      "description": "True when the tool refused, such as a detail that was missing."
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "name",
+     "inputs",
+     "said",
+     "failed"
+    ],
+    "title": "Used"
+   },
    "UsedBy": {
     "properties": {
      "kind": {
@@ -8992,6 +10313,26 @@
      "name"
     ],
     "title": "UsedBy"
+   },
+   "Variable": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "The name to write in braces, such as `customer.id`."
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "What it is, in words."
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "label"
+    ],
+    "title": "Variable"
    },
    "Waiting": {
     "properties": {
@@ -9462,39 +10803,6 @@
      "next_cursor"
     ],
     "title": "WidgetList"
-   },
-   "app__api__forms__FieldInput": {
-    "properties": {
-     "key": {
-      "type": "string",
-      "maxLength": 45,
-      "title": "Key",
-      "default": ""
-     },
-     "label": {
-      "type": "string",
-      "maxLength": 60,
-      "minLength": 1,
-      "title": "Label"
-     },
-     "type": {
-      "type": "string",
-      "maxLength": 20,
-      "title": "Type",
-      "default": "text"
-     },
-     "required": {
-      "type": "boolean",
-      "title": "Required",
-      "default": false
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "label"
-    ],
-    "title": "FieldInput"
    },
    "app__public__tool_inputs__ActionInput": {
     "properties": {

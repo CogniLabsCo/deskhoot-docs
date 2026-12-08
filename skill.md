@@ -70,8 +70,8 @@ A step turns done because the project shows it, never because you say so. Never 
 | --- | --- | --- |
 | `done` | The project shows it | By itself |
 | `not_applicable` | This site has no use for it | From the site profile or the answers you sent, with your evidence |
-| `declined` | The person said no | `PUT /v1/setup/steps/{step_id}` with `{"outcome": "declined", "reason": "<their words>"}` |
-| `waiting_for_person` | Your part is finished; they have to deploy, sign in or connect | The same call with `"outcome": "waiting_for_person"` and what they have to do |
+| `declined` | The person said no, in so many words | `PUT /v1/setup/steps/{step_id}` with `{"outcome": "declined", "reason": "<their words>"}` |
+| `waiting_for_person` | Your part is finished; they have to deploy, sign in or connect. Also when you asked and they have not answered: no answer is not a no | The same call with `"outcome": "waiting_for_person"` and what they have to do, or what you asked |
 | `blocked` | Your key may not change that area | By itself; say so in your hand-over |
 
 ## Learn the site first
@@ -117,11 +117,13 @@ It then waits for the person to put the secret in production. If you cannot reac
 | Form | The chat asks the customer for details: a lead's contact details, an order number | When the site collects them today |
 | Webhook | The business's server is told when something happens | Only when you see where the events would go. Ask first |
 
-**An integration.** `POST /v1/tools/integrations` gives a draft and a signing `secret`, once. Best is one route made for DeskHoot that checks `DeskHoot-Signature` with that secret (https://docs.deskhoot.com/api-reference/signatures.md) and answers one flat JSON object about the customer in the request. Then `PATCH /v1/tools/integrations/{integration_id}` with `name`, `endpoint_url`, `fields` (each a `path` into the answer, a `label`, a `format`, `shown`) and `"status": "active"`. AutoPilot reads a field only when its `see.autopilot` is true: turn that on for what helps an answer. The card fills only for signed-in customers, so identity comes first.
+**An integration.** `POST /v1/tools/integrations` with `name`, `endpoint_url`, `fields` and `"status": "active"` sets it up in one call and gives a signing `secret`, once. Best is one route made for DeskHoot that checks `DeskHoot-Signature` with that secret (https://docs.deskhoot.com/api-reference/signatures.md) and answers one flat JSON object about the customer in the request. Each of `fields` is a `path` into the answer, a `label`, a `format` and `shown`. Change it later with `PATCH /v1/tools/integrations/{integration_id}`. AutoPilot reads a field only when its `see.autopilot` is true: turn that on for what helps an answer. The card fills only for signed-in customers, so identity comes first.
 
-**An action.** `POST /v1/tools/actions`, then `PATCH /v1/tools/actions/{action_id}` with `name`, `description` (when to use it: AutoPilot decides from this), the request (`method`, `url`, `body`, with inputs and customer details in double braces: `{{order_id}}`, `{{customer.id}}`), `inputs`, `rules` and `"status": "active"`. Rules: agents get `approval` for anything that costs money or cannot be undone; AutoPilot stays `off` unless the person asked for it to act, and then `procedure` before `free`.
+**An action.** `POST /v1/tools/actions`, in one call, with `name`, `description` (when to use it: AutoPilot decides from this), the request (`method`, `url`, `body`, with inputs and customer details in double braces: `{{order_id}}`, `{{customer.id}}`), `inputs`, `rules` and `"status": "active"`. Rules: agents get `approval` for anything that costs money or cannot be undone; AutoPilot stays `off` unless the person asked for it to act, and then `procedure` before `free`.
 
 **Forms, webhooks, procedures.** `POST /v1/tools/forms` (`lead` or `data`), `POST /v1/tools/webhooks` (`url`, `events`), `POST /v1/autopilot/procedures` (steps AutoPilot follows for one kind of request, which may name a form or an action).
+
+**Try what you built.** `POST /v1/autopilot/ask` with `{"question": "...", "tools": true}` gives AutoPilot the project's procedures, forms, actions and lookups for that one answer, and nothing really happens: `used`, `form` and `procedure` in the answer say what it would have done.
 
 ## What stays with the person
 

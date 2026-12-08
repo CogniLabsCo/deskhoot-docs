@@ -29,9 +29,16 @@ def prose(text):
 
 
 def resolve(spec, schema):
-    while "$ref" in schema:
-        schema = spec["components"]["schemas"][schema["$ref"].rsplit("/", 1)[1]]
-    return schema
+    while True:
+        if "$ref" in schema:
+            schema = spec["components"]["schemas"][schema["$ref"].rsplit("/", 1)[1]]
+            continue
+        # A body that may be left out is written as "this object, or nothing": describe the object.
+        parts = [part for part in schema.get("anyOf", []) if part.get("type") != "null"]
+        if len(parts) == 1 and len(schema["anyOf"]) == 2 and ("$ref" in parts[0] or parts[0].get("type") == "object"):
+            schema = parts[0]
+            continue
+        return schema
 
 
 def kind(spec, schema):
