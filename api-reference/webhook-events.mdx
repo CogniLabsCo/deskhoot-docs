@@ -267,7 +267,7 @@ The name in blue is what the event is called in [**Settings › Webhooks**](http
 </ResponseField>
 
 <ResponseField name="webhook.test" type="event" post={["Test event"]}>
-  Sent when an admin selects **Send test event**, whichever events the webhook has. A paused webhook cannot be tested. It has no conversation or customer: `data` is `{"message": "This is a test from DeskHoot."}`.
+  Sent when an admin selects **Send test event**, whichever events the webhook has. A webhook that is off cannot be tested. It has no conversation or customer: `data` is `{"message": "This is a test from DeskHoot."}`.
 </ResponseField>
 
 <Info>
@@ -329,7 +329,7 @@ Each wait can be up to 5 seconds longer.
 | --- | --- |
 | Your server answers `200` to `299` | The event is received. |
 | The sixth try fails | The event is given up. It is not sent again. |
-| An admin selects **Pause** | Retries still waiting are dropped. They are not sent after **Resume**. |
+| An admin switches the webhook off | Retries still waiting are dropped. They are not sent when it is switched on again. |
 | An admin deletes the webhook | Retries still waiting are dropped. |
 
 Taking an event off a webhook does not stop a retry that is already waiting.
@@ -339,7 +339,7 @@ Taking an event off a webhook does not stop a retry that is already waiting.
 After any failed try, the webhook shows "Failing since" with the time of the first failure. It goes away when the next delivery succeeds.
 
 <Info>
-  DeskHoot never pauses a failing webhook for you. New events keep being sent, each with its own six tries.
+  A webhook that has only failed for a day is switched off. Switch it on again when your server works.
 </Info>
 
 ## Duplicates
@@ -354,7 +354,7 @@ The same event can reach you more than once, for example when your server did th
 
 <CardGroup cols={2}>
   <Card title="Check the signature" icon="shield-check" href="/api-reference/signatures">Make sure a request came from DeskHoot.</Card>
-  <Card title="Webhooks" icon="settings" href="/tools/webhooks">Add, test and pause a webhook in the dashboard.</Card>
+  <Card title="Webhooks" icon="settings" href="/tools/webhooks">Add, test and switch off a webhook in the dashboard.</Card>
   <Card title="Actions and your own API" icon="send" href="/api-reference/requests">The other requests DeskHoot sends your server.</Card>
   <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
 </CardGroup>
