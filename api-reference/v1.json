@@ -3583,6 +3583,76 @@
     "type": "object",
     "title": "ActionRules"
    },
+   "AnswerForm": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "form",
+      "title": "Type"
+     },
+     "form_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Form Id",
+      "description": "A form that is on and for this widget's chats, from `GET /v1/tools/forms`."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "form_id"
+    ],
+    "title": "AnswerForm",
+    "description": "Show a form under the answer, to fill in inside the chat."
+   },
+   "AnswerHandoff": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "team",
+      "title": "Type"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "AnswerHandoff",
+    "description": "Give the chat to the team after the answer. AutoPilot never answers in it."
+   },
+   "AnswerMeeting": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "meeting",
+      "title": "Type"
+     },
+     "integration_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Integration Id",
+      "description": "The connected calendar, from `GET /v1/tools/integrations`."
+     },
+     "event_type_id": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Event Type Id",
+      "description": "One of that calendar's `event_types` that is offered."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "integration_id",
+     "event_type_id"
+    ],
+    "title": "AnswerMeeting",
+    "description": "Offer a meeting under the answer: the customer picks a time inside the chat."
+   },
    "Ask": {
     "properties": {
      "question": {
@@ -6142,7 +6212,7 @@
       "type": "array",
       "maxItems": 4,
       "title": "Suggested Questions",
-      "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
+      "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
      }
     },
     "type": "object",
@@ -6403,7 +6473,7 @@
        }
       ],
       "title": "Suggested Questions",
-      "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
+      "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
      }
     },
     "additionalProperties": false,
@@ -8559,6 +8629,36 @@
       "title": "Answer",
       "description": "The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.",
       "default": ""
+     },
+     "action": {
+      "anyOf": [
+       {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/AnswerForm"
+         },
+         {
+          "$ref": "#/components/schemas/AnswerMeeting"
+         },
+         {
+          "$ref": "#/components/schemas/AnswerHandoff"
+         }
+        ],
+        "discriminator": {
+         "propertyName": "type",
+         "mapping": {
+          "form": "#/components/schemas/AnswerForm",
+          "meeting": "#/components/schemas/AnswerMeeting",
+          "team": "#/components/schemas/AnswerHandoff"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action",
+      "description": "What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none."
      }
     },
     "additionalProperties": false,
