@@ -455,7 +455,7 @@
      "Widgets"
     ],
     "summary": "Change a widget",
-    "description": "Change a widget's name or parts of its look, such as its colour, its greeting or the\nsuggested questions customers can tap. Send only what changes. Customers see the new look on\ntheir next page load: there is no separate publish step here.\n\nScope: `widgets:write`.",
+    "description": "Change a widget's name or parts of its look, such as its colour, its greeting or the\nsuggested questions customers can tap. Send only what changes. Customers see the new look on\ntheir next page load: there is no separate publish step here.\n\nThe look also holds the nudge, a small card above the chat button for a visitor who hasn't\nopened the chat. Leave it off unless the person asks for it.\n\nScope: `widgets:write`.",
     "operationId": "change_widget",
     "parameters": [
      {
@@ -6975,6 +6975,31 @@
       "maxItems": 4,
       "title": "Suggested Questions",
       "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
+     },
+     "nudge_on": {
+      "type": "boolean",
+      "title": "Nudge On",
+      "description": "Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks."
+     },
+     "nudge_text": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[^\\r\\n]*$",
+      "title": "Nudge Text",
+      "description": "The card's one line of words, such as \"Have questions?\". Tapping it opens the chat."
+     },
+     "nudge_after_seconds": {
+      "type": "integer",
+      "enum": [
+       10,
+       20,
+       30,
+       60,
+       120
+      ],
+      "title": "Nudge After Seconds",
+      "description": "How many seconds the page is in view before the card appears."
      }
     },
     "type": "object",
@@ -6994,7 +7019,10 @@
      "start_mode",
      "start_button_label",
      "start_message",
-     "suggested_questions"
+     "suggested_questions",
+     "nudge_on",
+     "nudge_text",
+     "nudge_after_seconds"
     ],
     "title": "Look",
     "description": "How the chat looks and what it says."
@@ -7236,6 +7264,52 @@
       ],
       "title": "Suggested Questions",
       "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
+     },
+     "nudge_on": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nudge On",
+      "description": "Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks."
+     },
+     "nudge_text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1,
+        "pattern": "^[^\\r\\n]*$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nudge Text",
+      "description": "The card's one line of words, such as \"Have questions?\". Tapping it opens the chat."
+     },
+     "nudge_after_seconds": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "enum": [
+         10,
+         20,
+         30,
+         60,
+         120
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nudge After Seconds",
+      "description": "How many seconds the page is in view before the card appears."
      }
     },
     "additionalProperties": false,
@@ -10691,6 +10765,9 @@
       "button_message": "Chat with us",
       "launcher_icon": "chat",
       "launcher_icon_side": "left",
+      "nudge_after_seconds": 20,
+      "nudge_on": false,
+      "nudge_text": "Have questions?",
       "offline_message": "Leave us a message and we\u2019ll reply here.",
       "placeholder": "Write a message\u2026",
       "position": "right",

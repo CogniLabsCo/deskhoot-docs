@@ -28,14 +28,14 @@ stop(); // stop listening
 
 ## Events
 
-The chat loads the first time it opens, or straight away for a visitor who has chatted before. To get events earlier, call `DeskHoot.ready()`.
+The chat loads by itself once your page has finished loading, or straight away for a visitor who has chatted before. See [What it loads](/sdk/install#what-it-loads). To get events earlier, call `DeskHoot.ready()`.
 
 <ResponseField name="ready" type="{}" post={["fires once"]}>
   The chat has loaded and is ready for your calls.
 </ResponseField>
 
 <ResponseField name="open" type="{}">
-  The chat opened, from the chat button or from `DeskHoot.open()`.
+  The chat opened: from the chat button, from `DeskHoot.open()`, or because the visitor tapped a reply preview or the [nudge](/widgets/customize#nudge). A nudge showing or being closed fires no event.
 </ResponseField>
 
 <ResponseField name="close" type="{}">

@@ -80,6 +80,40 @@ With a preset answer, **Then** adds one action:
   Without a preset answer, pick questions AutoPilot can answer. Check them in [Try it](/autopilot/try) first.
 </Tip>
 
+## Nudge
+
+A small card above the chat button, for a visitor who has had your page open for a while without opening the chat. It shows one line of your text, with your [suggested questions](#suggested-questions) under it. Switch on **Nudge visitors** under **On your site**.
+
+<Info>
+  The nudge is off until you switch it on. A new widget copies your line and your timing, and starts with the nudge off.
+</Info>
+
+| | What happens |
+| --- | --- |
+| **When it shows** | After the page has been in view for the time you pick in **After**: 10, 20 or 30 seconds, 1 minute or 2 minutes. Time in a background tab is not counted. It waits while the visitor is typing in a form on your page. |
+| **What it shows** | Your line, up to 80 characters, and your suggested questions. It makes no sound. |
+| **No suggested questions, or [Menu routing](/widgets/routing#menu)** | Your line alone. |
+| **The visitor taps your line** | The chat opens. |
+| **The visitor taps a question** | The chat opens and the question is sent as their own message. It starts a chat like any other. |
+| **The visitor closes it** | It stays away for about a week. Less in a browser that clears a website's storage sooner. |
+| **On a small screen** | At most two questions show, and the card leaves by itself after about 20 seconds. |
+
+A visitor sees the nudge at most once a day. It never shows:
+
+- To someone who has already chatted on your website.
+- While the chat is open.
+- Where your website [hides the chat button](/sdk/control).
+- To a visitor with data saver on.
+- In a browser that blocks storage.
+
+<Note>
+  A nudge that nobody taps creates no customer and no conversation.
+</Note>
+
+<Tip>
+  For developers: `data-nudge="off"` in your [install code](/sdk/install#attributes) switches the nudge off on that page.
+</Tip>
+
 ## When changes show
 
 | | What happens |

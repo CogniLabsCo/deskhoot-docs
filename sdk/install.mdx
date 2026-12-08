@@ -34,6 +34,10 @@ Paste it before `</body>` on every page.
   A name for this chat, for pages that load [more than one](/sdk/methods#more-than-one-chat). The chat named `default` is `window.DeskHoot`; reach any other with `DeskHootClients.get(name)`.
 </ParamField>
 
+<ParamField body="data-nudge" type='"off"'>
+  Set it to `off` to never show the widget's [nudge](/widgets/customize#nudge) on this page, whatever the widget's settings say. Left out, or with any other value, the widget's settings decide.
+</ParamField>
+
 ## React and single-page apps
 
 Add the script once, in your root component. The chat stays in place as your routes change.
@@ -77,10 +81,18 @@ The chat only works on websites you allow, so nobody can put your chat on their 
 | When | What |
 | --- | --- |
 | On page load | The script, its stylesheet, and one request for your button's look. |
-| When the chat first opens | The chat itself, in an iframe. |
-| On page load, for returning visitors | The chat too, so unread replies show on the button. |
+| Once your page has finished loading | The chat itself, in an iframe, so it opens at once. It starts no session, so no customer exists yet. With data saver on, or while the chat button is hidden, it waits until the visitor reaches for the button or your code shows it. |
+| When the chat first opens | The visitor's session. |
+| On page load, for returning visitors | The chat with their session, so unread replies show on the button. |
 
-The script stores one flag in your site's `localStorage`, to remember that the visitor has chatted. Everything else, including the session cookie, is stored on DeskHoot's own address. Having the script on a page twice still gives one chat.
+The script stores two small entries in your site's `localStorage`. Neither holds a name, a message or anything else from a chat.
+
+| Key | Holds |
+| --- | --- |
+| `deskhoot:chats:{project}:{client}:{inbox}` | `1` while this browser has chats in that widget. |
+| `deskhoot:nudge:{project}` | Two times: when a [nudge](/widgets/customize#nudge) was last shown, and when the visitor last closed one. |
+
+Everything else, including the session cookie, is stored on DeskHoot's own address. Having the script on a page twice still gives one chat.
 
 ## Content Security Policy
 

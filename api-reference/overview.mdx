@@ -1539,6 +1539,9 @@ It answers `200` with:
       - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
       - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
       - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+    - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+    - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+    - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
   - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
   - `created_at` (time)
   - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1618,6 +1621,9 @@ It answers `201` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1641,6 +1647,9 @@ It answers `201` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",
@@ -1742,6 +1751,9 @@ It answers `200` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1765,6 +1777,9 @@ It answers `200` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",
@@ -1819,6 +1834,8 @@ MCP tool: `change_widget`, which takes the same fields.
 
 Change a widget's name or parts of its look, such as its colour, its greeting or the suggested questions customers can tap. Send only what changes. Customers see the new look on their next page load: there is no separate publish step here.
 
+The look also holds the nudge, a small card above the chat button for a visitor who hasn't opened the chat. Leave it off unless the person asks for it.
+
 Scope: `widgets:write`.
 
 Send a JSON body:
@@ -1844,6 +1861,9 @@ Send a JSON body:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean | null): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string | null, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer | null, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 
 ```json
 {
@@ -1900,6 +1920,9 @@ It answers `200` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -1923,6 +1946,9 @@ It answers `200` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",
@@ -2053,6 +2079,9 @@ It answers `200` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -2076,6 +2105,9 @@ It answers `200` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",
@@ -2177,6 +2209,9 @@ It answers `200` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -2200,6 +2235,9 @@ It answers `200` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",
@@ -2321,6 +2359,9 @@ It answers `200` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -2344,6 +2385,9 @@ It answers `200` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",
@@ -2456,6 +2500,9 @@ It answers `200` with:
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
+  - `nudge_on` (boolean): Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks.
+  - `nudge_text` (string, 1 to 80 characters): The card's one line of words, such as "Have questions?". Tapping it opens the chat.
+  - `nudge_after_seconds` (integer, one of `10`, `20`, `30`, `60`, `120`): How many seconds the page is in view before the card appears.
 - `unpublished_changes` (boolean): True when someone left changes unpublished in the dashboard. A change made here does not publish them.
 - `created_at` (time)
 - `next` (object | null): What to do next to get this widget in front of customers. Null: nothing is left.
@@ -2479,6 +2526,9 @@ It answers `200` with:
     "button_message": "Chat with us",
     "launcher_icon": "chat",
     "launcher_icon_side": "left",
+    "nudge_after_seconds": 20,
+    "nudge_on": false,
+    "nudge_text": "Have questions?",
     "offline_message": "Leave us a message and we’ll reply here.",
     "placeholder": "Write a message…",
     "position": "right",

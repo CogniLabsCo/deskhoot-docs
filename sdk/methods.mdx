@@ -9,7 +9,7 @@ Every method is on `window.DeskHoot` once the script has loaded. To call one ear
 ## Loading
 
 <ResponseField name="ready()" type="Promise<void>" post={["timeout: 20 s"]}>
-  Loads the chat now, without opening it. Resolves when the chat is ready and rejects if it cannot load. Without this call, the chat loads the first time it opens.
+  Loads the chat now, without opening it. Resolves when the chat is ready and rejects if it cannot load. Without this call, the chat loads by itself once your page has finished loading, or when it first opens. See [What it loads](/sdk/install#what-it-loads).
 </ResponseField>
 
 <ResponseField name="destroy()" type="void">
@@ -27,11 +27,11 @@ Every method is on `window.DeskHoot` once the script has loaded. To call one ear
 </ResponseField>
 
 <ResponseField name="hide()" type="void">
-  Hides the chat button, and closes the chat if it is open.
+  Hides the chat button, and closes the chat if it is open. No reply preview and no [nudge](/widgets/customize#nudge) shows while it is hidden.
 </ResponseField>
 
 <ResponseField name="show()" type="void">
-  Shows the chat button again.
+  Shows the chat button again. Reply previews and the nudge can show again.
 </ResponseField>
 
 See [Open and close](/sdk/control).
@@ -211,6 +211,9 @@ DeskHootClients.get("billing").hide();
     </ParamField>
     <ParamField body="options.widgetOrigin" type="string" default="where the script loaded from" post={["https", "origin only"]}>
       The address the chat is served from: `https://widget.deskhoot.com`. Leave it out. A path, query, fragment, username or password in it is refused, and `http://` is accepted only for `localhost` and `127.0.0.1`.
+    </ParamField>
+    <ParamField body="options.nudge" type="boolean" default="true">
+      Pass `false` to never show the widget's [nudge](/widgets/customize#nudge) in this chat, as `data-nudge="off"` does on a script tag. `true` leaves it to the widget's settings. It is read when the chat is made: a chat that already has this name keeps its own.
     </ParamField>
   </Expandable>
 </ResponseField>

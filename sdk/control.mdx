@@ -21,11 +21,11 @@ Open the chat from your own button, close it, or hide the chat button on pages w
 </ResponseField>
 
 <ResponseField name="DeskHoot.hide()" type="void">
-  Hides the chat button, and closes the chat if it is open. The chat stays loaded, so events keep arriving.
+  Hides the chat button, and closes the chat if it is open. While the button is hidden, no reply preview and no [nudge](/widgets/customize#nudge) shows, and one that is showing is taken down. The chat stays loaded, so events keep arriving.
 </ResponseField>
 
 <ResponseField name="DeskHoot.show()" type="void">
-  Shows the chat button again after `hide()`.
+  Shows the chat button again after `hide()`. Reply previews and the nudge can show again. On a page that loaded with the button hidden, this is also when the chat loads.
 </ResponseField>
 
 ## Open it when the page loads
