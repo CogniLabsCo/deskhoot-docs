@@ -455,7 +455,7 @@
      "Widgets"
     ],
     "summary": "Change a widget",
-    "description": "Change a widget's name or parts of its look, such as its colour, its greeting or the\nsuggested questions customers can tap. Send only what changes. Customers see the new look on\ntheir next page load: there is no separate publish step here.\n\nThe look also holds the nudge, a small card above the chat button for a visitor who hasn't\nopened the chat. Leave it off unless the person asks for it.\n\nScope: `widgets:write`.",
+    "description": "Change a widget's name or parts of its look, such as its colour, its greeting or the\nsuggested questions customers can tap. Send only what changes. Customers see the new look on\ntheir next page load: there is no separate publish step here.\n\nThe look also holds the nudge, a small menu in the widget's colour above the chat button for\na visitor who hasn't opened the chat. Leave it off unless the person asks for it.\n\nScope: `widgets:write`.",
     "operationId": "change_widget",
     "parameters": [
      {
@@ -6979,7 +6979,7 @@
      "nudge_on": {
       "type": "boolean",
       "title": "Nudge On",
-      "description": "Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks."
+      "description": "Whether a small menu in the widget's colour appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions as rows to tap. Switch it on only when the person asks."
      },
      "nudge_text": {
       "type": "string",
@@ -6987,7 +6987,7 @@
       "minLength": 1,
       "pattern": "^[^\\r\\n]*$",
       "title": "Nudge Text",
-      "description": "The card's one line of words, such as \"Have questions?\". Tapping it opens the chat."
+      "description": "The nudge's one line of words, such as \"Have questions?\". Tapping it opens the chat."
      },
      "nudge_after_seconds": {
       "type": "integer",
@@ -6999,7 +6999,7 @@
        120
       ],
       "title": "Nudge After Seconds",
-      "description": "How many seconds the page is in view before the card appears."
+      "description": "How many seconds the page is in view before the nudge appears."
      }
     },
     "type": "object",
@@ -7275,7 +7275,7 @@
        }
       ],
       "title": "Nudge On",
-      "description": "Whether a small card appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions. Switch it on only when the person asks."
+      "description": "Whether a small menu in the widget's colour appears above the chat button for a visitor who has had the page in view for a while without opening the chat. It shows `nudge_text` and, under it, the suggested questions as rows to tap. Switch it on only when the person asks."
      },
      "nudge_text": {
       "anyOf": [
@@ -7290,7 +7290,7 @@
        }
       ],
       "title": "Nudge Text",
-      "description": "The card's one line of words, such as \"Have questions?\". Tapping it opens the chat."
+      "description": "The nudge's one line of words, such as \"Have questions?\". Tapping it opens the chat."
      },
      "nudge_after_seconds": {
       "anyOf": [
@@ -7309,7 +7309,7 @@
        }
       ],
       "title": "Nudge After Seconds",
-      "description": "How many seconds the page is in view before the card appears."
+      "description": "How many seconds the page is in view before the nudge appears."
      }
     },
     "additionalProperties": false,
