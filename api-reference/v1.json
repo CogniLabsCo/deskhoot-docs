@@ -1727,6 +1727,55 @@
     ]
    }
   },
+  "/v1/emails/{email_id}/design": {
+   "put": {
+    "tags": [
+     "Email"
+    ],
+    "summary": "Set how an address's emails look",
+    "description": "Change how the emails customers get from this address look: replies to their emails, chat\nreplies sent by email, new-reply notices and verification codes. Keys left out stay as they are.\n\nScope: `email:write`.",
+    "operationId": "set_email_design",
+    "parameters": [
+     {
+      "name": "email_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Email Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailDesignChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The address with its new design.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Email"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
   "/v1/email-domains": {
    "get": {
     "tags": [
@@ -4856,6 +4905,10 @@
      "routing": {
       "$ref": "#/components/schemas/EmailRoute"
      },
+     "design": {
+      "$ref": "#/components/schemas/EmailDesign",
+      "description": "How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`."
+     },
      "last_received_at": {
       "anyOf": [
        {
@@ -4885,6 +4938,7 @@
      "domain_id",
      "autopilot",
      "routing",
+     "design",
      "last_received_at",
      "created_at"
     ],
@@ -4893,6 +4947,15 @@
      "address": "acme-support-k3f9@reply.deskhootmail.com",
      "autopilot": false,
      "created_at": "2026-12-02T09:39:54Z",
+     "design": {
+      "font": "sans",
+      "footer": "",
+      "show_agent": true,
+      "show_logo": true,
+      "show_name": true,
+      "sign_off": "",
+      "template": "plain"
+     },
      "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
      "kind": "free",
      "name": "Support",
@@ -4965,6 +5028,197 @@
     "title": "EmailChange",
     "example": {
      "name": "Billing"
+    }
+   },
+   "EmailDesign": {
+    "properties": {
+     "template": {
+      "type": "string",
+      "enum": [
+       "plain",
+       "letterhead",
+       "card",
+       "banner",
+       "chat"
+      ],
+      "title": "Template",
+      "description": "The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name."
+     },
+     "accent_color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accent Color",
+      "description": "The colour, like `#164bdd`. Null follows the default widget's colour."
+     },
+     "font": {
+      "type": "string",
+      "enum": [
+       "sans",
+       "serif"
+      ],
+      "title": "Font"
+     },
+     "show_logo": {
+      "type": "boolean",
+      "title": "Show Logo",
+      "description": "The logo in the header."
+     },
+     "show_name": {
+      "type": "boolean",
+      "title": "Show Name",
+      "description": "The business name in the header."
+     },
+     "show_agent": {
+      "type": "boolean",
+      "title": "Show Agent",
+      "description": "The teammate's or AutoPilot's name on replies and in the sender's name (\"Sam from Acme\"). Off: replies are signed and sent as the business."
+     },
+     "sign_off": {
+      "type": "string",
+      "title": "Sign Off",
+      "description": "A line above the signature, such as `Best regards,`."
+     },
+     "footer": {
+      "type": "string",
+      "title": "Footer",
+      "description": "Lines at the very bottom of every email, such as a postal address."
+     }
+    },
+    "type": "object",
+    "required": [
+     "template",
+     "accent_color",
+     "font",
+     "show_logo",
+     "show_name",
+     "show_agent",
+     "sign_off",
+     "footer"
+    ],
+    "title": "EmailDesign"
+   },
+   "EmailDesignChange": {
+    "properties": {
+     "template": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "plain",
+         "letterhead",
+         "card",
+         "banner",
+         "chat"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template",
+      "description": "The layout."
+     },
+     "accent_color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accent Color",
+      "description": "A colour like `#164bdd`, or null to follow the default widget's colour."
+     },
+     "font": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "sans",
+         "serif"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Font"
+     },
+     "show_logo": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show Logo"
+     },
+     "show_name": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show Name"
+     },
+     "show_agent": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show Agent",
+      "description": "Show who wrote each reply, and send it as them."
+     },
+     "sign_off": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sign Off",
+      "description": "One line above the signature. Empty: none."
+     },
+     "footer": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Footer",
+      "description": "Up to 4 lines at the bottom of every email. Empty: none."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "EmailDesignChange",
+    "example": {
+     "accent_color": "#0f9d76",
+     "sign_off": "Best regards,",
+     "template": "card"
     }
    },
    "EmailDomain": {

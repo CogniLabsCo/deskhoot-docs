@@ -127,7 +127,7 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `inboxes` | Inboxes, their members and assignment |
 | `widgets` | Widgets: look, websites, routing and customer emails |
 | `identity` | User identity: the keys a website signs its signed-in customers with |
-| `email` | Email addresses, domains and email routing |
+| `email` | Email addresses, domains, email routing and how the emails look |
 | `autopilot` | AutoPilot: data sources, instructions, guardrails and procedures |
 | `tools` | Integrations, actions, forms and webhooks |
 | `conversations` | Conversations and messages |
@@ -3394,6 +3394,15 @@ It answers `200` with:
     - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
     - `inbox_id` (string)
     - `routing_inboxes` (list of strings)
+  - `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+    - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
+    - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
+    - `font` (string, one of `sans`, `serif`)
+    - `show_logo` (boolean): The logo in the header.
+    - `show_name` (boolean): The business name in the header.
+    - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
+    - `sign_off` (string): A line above the signature, such as `Best regards,`.
+    - `footer` (string): Lines at the very bottom of every email, such as a postal address.
   - `last_received_at` (time | null): When an email last arrived here. Null: none has.
   - `created_at` (time)
 - `next_cursor` (string | null): Always null.
@@ -3437,6 +3446,15 @@ It answers `201` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
+- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+  - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
+  - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
+  - `font` (string, one of `sans`, `serif`)
+  - `show_logo` (boolean): The logo in the header.
+  - `show_name` (boolean): The business name in the header.
+  - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
+  - `sign_off` (string): A line above the signature, such as `Best regards,`.
+  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3445,6 +3463,15 @@ It answers `201` with:
   "address": "acme-support-k3f9@reply.deskhootmail.com",
   "autopilot": false,
   "created_at": "2026-12-02T09:39:54Z",
+  "design": {
+    "font": "sans",
+    "footer": "",
+    "show_agent": true,
+    "show_logo": true,
+    "show_name": true,
+    "sign_off": "",
+    "template": "plain"
+  },
   "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
   "kind": "free",
   "name": "Support",
@@ -3480,6 +3507,15 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
+- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+  - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
+  - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
+  - `font` (string, one of `sans`, `serif`)
+  - `show_logo` (boolean): The logo in the header.
+  - `show_name` (boolean): The business name in the header.
+  - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
+  - `sign_off` (string): A line above the signature, such as `Best regards,`.
+  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3488,6 +3524,15 @@ It answers `200` with:
   "address": "acme-support-k3f9@reply.deskhootmail.com",
   "autopilot": false,
   "created_at": "2026-12-02T09:39:54Z",
+  "design": {
+    "font": "sans",
+    "footer": "",
+    "show_agent": true,
+    "show_logo": true,
+    "show_name": true,
+    "sign_off": "",
+    "template": "plain"
+  },
   "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
   "kind": "free",
   "name": "Support",
@@ -3536,6 +3581,15 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
+- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+  - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
+  - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
+  - `font` (string, one of `sans`, `serif`)
+  - `show_logo` (boolean): The logo in the header.
+  - `show_name` (boolean): The business name in the header.
+  - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
+  - `sign_off` (string): A line above the signature, such as `Best regards,`.
+  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3544,6 +3598,15 @@ It answers `200` with:
   "address": "acme-support-k3f9@reply.deskhootmail.com",
   "autopilot": false,
   "created_at": "2026-12-02T09:39:54Z",
+  "design": {
+    "font": "sans",
+    "footer": "",
+    "show_agent": true,
+    "show_logo": true,
+    "show_name": true,
+    "sign_off": "",
+    "template": "plain"
+  },
   "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
   "kind": "free",
   "name": "Support",
@@ -3604,6 +3667,15 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
+- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+  - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
+  - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
+  - `font` (string, one of `sans`, `serif`)
+  - `show_logo` (boolean): The logo in the header.
+  - `show_name` (boolean): The business name in the header.
+  - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
+  - `sign_off` (string): A line above the signature, such as `Best regards,`.
+  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3612,6 +3684,95 @@ It answers `200` with:
   "address": "acme-support-k3f9@reply.deskhootmail.com",
   "autopilot": false,
   "created_at": "2026-12-02T09:39:54Z",
+  "design": {
+    "font": "sans",
+    "footer": "",
+    "show_agent": true,
+    "show_logo": true,
+    "show_name": true,
+    "sign_off": "",
+    "template": "plain"
+  },
+  "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
+  "kind": "free",
+  "name": "Support",
+  "ready": true,
+  "routing": {
+    "inbox_id": "5d0c3f0e-6f0a-4c0e-9d57-1f2f6a2f8f11",
+    "mode": "inbox",
+    "routing_inboxes": []
+  }
+}
+```
+
+### Set how an address's emails look
+
+`PUT /v1/emails/{email_id}/design`
+
+MCP tool: `set_email_design`, which takes the same fields.
+
+Change how the emails customers get from this address look: replies to their emails, chat replies sent by email, new-reply notices and verification codes. Keys left out stay as they are.
+
+Scope: `email:write`.
+
+Send a JSON body:
+
+- `template` (string | null, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout.
+- `accent_color` (string | null): A colour like `#164bdd`, or null to follow the default widget's colour.
+- `font` (string | null, one of `sans`, `serif`)
+- `show_logo` (boolean | null)
+- `show_name` (boolean | null)
+- `show_agent` (boolean | null): Show who wrote each reply, and send it as them.
+- `sign_off` (string | null, up to 120 characters): One line above the signature. Empty: none.
+- `footer` (string | null, up to 300 characters): Up to 4 lines at the bottom of every email. Empty: none.
+
+```json
+{
+  "accent_color": "#0f9d76",
+  "sign_off": "Best regards,",
+  "template": "card"
+}
+```
+
+It answers `200` with:
+
+- `id` (string)
+- `name` (string): Its name in the dashboard.
+- `kind` (string, one of `free`, `custom`): `free`: an address DeskHoot gives the project. `custom`: an address on one of the project's own domains.
+- `address` (string | null): The address customers write to.
+- `ready` (boolean): False while a custom address waits for its domain to be connected.
+- `domain_id` (string | null): The domain a custom address is on.
+- `autopilot` (boolean): Whether AutoPilot answers this address's emails first. Change it with `PUT /v1/autopilot/channels/email/{email_id}`.
+- `routing` (object)
+  - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
+  - `inbox_id` (string)
+  - `routing_inboxes` (list of strings)
+- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+  - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
+  - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
+  - `font` (string, one of `sans`, `serif`)
+  - `show_logo` (boolean): The logo in the header.
+  - `show_name` (boolean): The business name in the header.
+  - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
+  - `sign_off` (string): A line above the signature, such as `Best regards,`.
+  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+- `last_received_at` (time | null): When an email last arrived here. Null: none has.
+- `created_at` (time)
+
+```json
+{
+  "address": "acme-support-k3f9@reply.deskhootmail.com",
+  "autopilot": false,
+  "created_at": "2026-12-02T09:39:54Z",
+  "design": {
+    "font": "sans",
+    "footer": "",
+    "show_agent": true,
+    "show_logo": true,
+    "show_name": true,
+    "sign_off": "",
+    "template": "plain"
+  },
   "id": "9b6c1f5e-0f43-4b61-8a0b-6d1b7a51c2aa",
   "kind": "free",
   "name": "Support",

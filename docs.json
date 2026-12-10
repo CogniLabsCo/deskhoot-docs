@@ -102,6 +102,7 @@
                   "email/forwarding/cloudflare"
                 ]
               },
+              "email/customize",
               "email/routing"
             ]
           },
