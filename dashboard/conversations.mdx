@@ -1,0 +1,158 @@
+---
+title: "Conversations"
+description: "Every conversation you can open, by state"
+icon: "messages"
+---
+
+[**Conversations**](https://app.deskhoot.com/app/conversations) lists every conversation you can open, whoever owns it. It is in the Support view, for agents, leaders and admins. Admins see every conversation; everyone else sees what [their role can open](/team/roles#who-can-see-a-conversation).
+
+<Columns cols={2}>
+  <Card title="Open" icon="message-circle" href="#open">
+    Still going: open, waiting, snoozed, or with AutoPilot.
+  </Card>
+  <Card title="Resolved" icon="circle-check" href="#resolved">
+    Finished, and can still be reopened.
+  </Card>
+  <Card title="Archived" icon="archive" href="#archived">
+    Past the reopen window. Read-only.
+  </Card>
+  <Card title="Spam" icon="ban" href="#spam">
+    Marked as spam by a teammate.
+  </Card>
+</Columns>
+
+<Note>
+  Your own work is in the [Inbox](/dashboard/inbox). Conversations is where you look at everyone's: a leader checking an agent, anyone watching AutoPilot, or finding something finished.
+</Note>
+
+## Open
+
+[**Conversations › Open**](https://app.deskhoot.com/app/conversations?tab=open) holds everything not resolved and not spam, newest message first.
+
+| The row says | Meaning |
+| --- | --- |
+| <Badge color="orange">Reply owed</Badge> | A customer is waiting for a person. |
+| <Badge color="blue">Open</Badge> | Back from a snooze, or reopened by a teammate. Nobody has answered since. |
+| <Badge color="gray">Waiting on customer</Badge> | Your team answered last. |
+| <Badge color="gray">Snoozed · back</Badge> | Comes back on the day shown. |
+| <Badge color="green">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
+| <Badge color="red">Escalated</Badge> | Waiting for a leader to claim it. |
+
+**Reply owed** above the list keeps only conversations where a customer waits for a person. It is only on this tab. A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
+
+## Resolved
+
+[**Conversations › Resolved**](https://app.deskhoot.com/app/conversations?tab=resolved) holds resolved conversations that can still be reopened. **Reopen** in a conversation shows until when.
+
+| What happens | Where it goes |
+| --- | --- |
+| **The customer writes in it, or selects Reopen in the chat** | Back to **Open**, a reply owed. It goes to its owner if they are still in its inbox, otherwise it is offered again like a new one. |
+| **A teammate selects Reopen** | Back to **Open**, with the same owner. Nobody is owed a reply. |
+| **AutoPilot had closed it** | Back to AutoPilot, which answers again. |
+| **The reopen window ends** | **Archived**. |
+
+The reopen window is 15 days to begin with. Admins choose 1 to 90 days under **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general). The new window also counts for conversations already resolved.
+
+<Card title="Resolve" icon="circle-check" href="/conversations/manage#resolve" horizontal>
+  Reasons, ratings and what the customer sees.
+</Card>
+
+## Archived
+
+[**Conversations › Archived**](https://app.deskhoot.com/app/conversations?tab=archived) holds resolved conversations past their reopen window.
+
+<Warning>
+  An archived conversation can never be reopened. Nobody can reply or add a note. If the customer writes again, a new conversation starts, and goes through routing and [AutoPilot](/autopilot/channels) again.
+</Warning>
+
+Archived conversations are kept. Time never deletes them. They go only with [**Delete customer data**](/account/data), which only the project owner can do.
+
+## Spam
+
+[**Conversations › Spam**](https://app.deskhoot.com/app/conversations?tab=spam) holds conversations a teammate marked as spam, whatever their state. Anyone who can open a conversation can mark it.
+
+| While it is spam | |
+| --- | --- |
+| **Lists** | It leaves every Inbox and the other three tabs. |
+| **AutoPilot** | Does not answer. |
+| **The customer** | Is not told. They can keep writing, and their messages land here with no alert to anyone. |
+| **Your replies** | Show in the chat, but are not emailed. |
+| **Auto-assign** | It no longer counts toward its owner's limit. |
+
+**Restore from spam** undoes it straight away, from the right-click menu, the conversation's **Moderation** card, or `/spam`. It goes back to the tab its state says. If AutoPilot was answering, it answers the customer's last message, and AutoPilot never checks that conversation for spam again.
+
+<Info>
+  AutoPilot never puts a conversation here. Its [spam detection](/autopilot/guardrails#spam-detection) marks the customer as a spammer and hands the conversation to your team, so it shows in **Open**. A **spammer** is a mark on the customer; **spam** is a mark on one conversation. See [Spam and block](/conversations/manage#spam-and-block).
+</Info>
+
+## One conversation
+
+Select a row to open it beside the list. **Copy link** gives a link that opens it for anyone on your team who can open it.
+
+<Note>
+  Opening a conversation reads it: the row stops being bold, an unread mention clears, and with [read receipts](/widgets/read-receipts) on the customer sees **Seen**. Nothing is read while the window is in the background.
+</Note>
+
+### Replies and private notes
+
+- A reply goes to the customer, in the chat or by email. A private note is for your team, and `@` mentions bring a teammate in.
+- Replying in a conversation nobody owns makes it yours, when you could have claimed it. An escalated one is taken with **Claim** instead.
+- While AutoPilot is answering, the status reads **AutoPilot** and **Take over** replaces **Resolve**. Sending a reply takes over too, for good. A private note does not.
+- AutoPilot's replies show the [data sources](/autopilot/sources) they used. Its handoff line says why it handed off.
+
+<Columns cols={2}>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Notes, files, questions and slash commands.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation on.</Card>
+</Columns>
+
+### What each role can do
+
+| | Agent | Leader, in their inbox | Admin |
+| --- | --- | --- | --- |
+| **Reply, note, snooze, resolve, priority, tags, spam, spammer** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Claim, escalate** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Assign to others, change the Access List** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Move to another inbox** | One they own | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Claim an escalation, mark it handled** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Follow updates** (`/follow`) | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Block the customer** | <Icon icon="x" color="#c2413b" /> | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> |
+
+**Delete customer data** is for the project owner only. An escalation shows as a band under the header, with **Claim** and then **Mark handled** for those who can.
+
+<Columns cols={2}>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, Access List, snooze, resolve and spam.</Card>
+  <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
+</Columns>
+
+### Conversation details
+
+**Conversation details** opens beside the conversation.
+
+| Card | What it holds |
+| --- | --- |
+| **Conversation** | Access List, inbox, priority and tags, and **Escalate to a leader**. |
+| **Customer** | Identity (**Verified**, **Email** or **Guest**), what your website signed about them such as plan, company and local time, and when they were last seen. Admins also see how many conversations they had and how they rated them. |
+| **Integrations** | A card per [integration](/tools/integrations) that covers this inbox, with only the details your role may see. Each loads with the conversation or when you select **Load**. Your [actions](/tools/actions) and [calendars](/tools/calendars) show here too. |
+| **From your website** | What your website sent with the chat. **Verified** values came from your server. See [Verified customers](/customers/verified). |
+| **Earlier conversations** | Admins only. Up to 6 of the customer's other conversations, with how each ended and its rating. |
+| **Moderation** | Spam, spammer, block and delete, by role as above. |
+
+<Tip>
+  Admins see all of a customer's conversations from [**Customers**](https://app.deskhoot.com/app/customers) in the Admin view.
+</Tip>
+
+## Search and filters
+
+- Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the tab you are on, so switch to **Resolved** or **Archived** to find finished ones.
+- **Owner**: **You**, **Unassigned** or **AutoPilot**. Leaders and admins also get their teammates' names. **Unassigned** leaves out conversations AutoPilot is answering.
+- The inbox filter shows when you can see two or more inboxes, and the tag filter once the project has tags.
+- Changing the tab or a filter closes the open conversation. Searching keeps it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Inbox" icon="inbox" href="/dashboard/inbox">Everything you have to handle.</Card>
+  <Card title="How a conversation moves" icon="timeline" href="/conversations/lifecycle">From the first message to the archive.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Guardrails" icon="shield" href="/autopilot/guardrails">Message limits and spam detection.</Card>
+</CardGroup>

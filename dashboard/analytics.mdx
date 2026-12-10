@@ -1,0 +1,144 @@
+---
+title: "Analytics"
+description: "How each number is counted"
+icon: "layout-dashboard"
+---
+
+[**Analytics**](https://app.deskhoot.com/app/analytics?tab=summary) shows how support is going over a period. Only admins can open it, in the Admin view. What each number means is in the [Analytics guide](/analytics); this page explains how they are counted.
+
+## How every page counts
+
+| | How it works |
+| --- | --- |
+| **Period** | The last 7, 30 or 90 days, counted back from the moment the page loads, not from midnight. It stays as you move between these pages, and goes back to 30 days when you leave Analytics or reload. |
+| **Clock** | Only on Summary and Response times. **Business hours** counts only the hours you were open, by the [business hours](/team/hours) saved when each session opened. |
+| **Days on the charts** | UTC days, whatever your project's time zone. |
+| **Left out everywhere** | Conversations [marked as spam](/conversations/manage#spam-and-block), and conversations merged into another. |
+| **AutoPilot** | Its answers never count as your team's replies. Only the [AutoPilot](#autopilot) page counts them. |
+| **Updating** | Numbers are counted when the page opens and do not change while it stays open, also under **Live**. Open the page again to see them now. |
+
+A number falls in the period by a different moment, depending on what it counts:
+
+| A number about | Counts in the period when |
+| --- | --- |
+| **Customers** | The message was sent. |
+| **Sessions and first replies** | The session opened. |
+| **Resolving and ratings** | The session was resolved, not when the customer rated. |
+| **Reply wait** | The reply was sent. |
+| **AutoPilot's conversations** | The conversation started. |
+
+<Note>
+  A **support session** is one issue inside a conversation. A conversation that is reopened starts a new one, so one conversation can count several times.
+</Note>
+
+## Summary
+
+[**Analytics › Summary**](https://app.deskhoot.com/app/analytics?tab=summary) puts the period's main numbers next to what is waiting now.
+
+- **Right now** ignores the period. It is the state of the project when the page loaded.
+  - **Needs reply**: conversations where a customer waits for your team. One AutoPilot is answering only counts once it [hands off](/autopilot/handoff).
+  - **Unassigned**: conversations nobody owns that AutoPilot is not answering.
+  - **Open conversations**: every conversation not yet resolved.
+- Selecting a **Right now** row opens [Conversations](https://app.deskhoot.com/app/conversations) with that filter, in the Support view.
+- **Your team** draws each teammate's replies, sessions helped and sessions resolved as one bar, measured against the busiest teammate. **Available** or **Away** is their status now, not in the period.
+
+<Card title="Summary in the Analytics guide" icon="chart-bar" href="/analytics#summary" horizontal>
+  What each number on the page means.
+</Card>
+
+## Conversations
+
+[**Analytics › Conversations**](https://app.deskhoot.com/app/analytics?tab=conversations) counts who reached out and how many got help.
+
+- **Customers reached out** and **Customers helped** count people, not conversations. A customer who writes in three conversations counts once.
+- **Customers helped** means a reply from a teammate that the customer could see. Private notes and AutoPilot's answers do not count.
+- **Waiting on a first reply** counts sessions opened in the period that never got a teammate's reply, also ones AutoPilot or the customer resolved.
+- **Busiest day** is a UTC day.
+
+<Note>
+  **Customers helped** on [Billing](/dashboard/billing#this-month) counts the same thing over your billing month, so the two rarely match.
+</Note>
+
+<Card title="Conversations in the Analytics guide" icon="chart-bar" href="/analytics#conversations" horizontal>
+  What each number on the page means.
+</Card>
+
+## Response times
+
+[**Analytics › Response times**](https://app.deskhoot.com/app/analytics?tab=response) shows how long customers waited. Each time is the median, with the **Average**, how many **Samples** it is made of, and how many were **Excluded**.
+
+| Time | Starts | Ends |
+| --- | --- | --- |
+| **First human response** | The customer's first message in the session. Time AutoPilot spent answering is included. | Your team's first reply the customer can see. |
+| **Reply wait** | The customer's first message your team has not answered. While AutoPilot is answering, no wait starts until it hands off. | The teammate's reply. A message that came after what the teammate had read starts a new wait. |
+| **Resolution time** | The session opening. | The session being resolved, by anyone, AutoPilot too. |
+
+**Reply wait** counts every wait, the first one included.
+
+With **Business hours**:
+
+- Each session keeps the hours that were set when it opened. Changing your business hours later does not recount older sessions.
+- Sessions that opened before any hours were saved, and waits longer than a year, are counted as **Excluded**.
+
+<Card title="Response times in the Analytics guide" icon="chart-bar" href="/analytics#response-times" horizontal>
+  What each number on the page means.
+</Card>
+
+## Satisfaction
+
+[**Analytics › Satisfaction**](https://app.deskhoot.com/app/analytics?tab=satisfaction) shows how customers rated the help.
+
+- A rating counts in the period its session was resolved, also when AutoPilot resolved it.
+- **Good** and **Amazing** are positive. **Okay**, **Bad** and **Terrible** are **Not happy**.
+- Ratings come only from the chat. **Customers who rated** divides them by every resolved session, emails included, so the share is lower when much of your support is by email.
+
+<Card title="Satisfaction in the Analytics guide" icon="chart-bar" href="/analytics#satisfaction" horizontal>
+  When customers are asked to rate.
+</Card>
+
+## Team
+
+[**Analytics › Team**](https://app.deskhoot.com/app/analytics?tab=team) shows who handled the work. **Manage team** opens [People](https://app.deskhoot.com/app/people?tab=members).
+
+- Only people in the project now are listed. Someone you removed is gone from this page, but their replies still count on the others.
+- **Helped** counts sessions they wrote anything in, a private note included.
+- **Active now** is what they own right now, whatever the period.
+- **Assigned time** only counts while the session was open, and only the part inside the period. Conversations held at the same time add up, so it is not hours worked.
+- **Transfers** are conversations they moved to another inbox.
+
+<Card title="Team in the Analytics guide" icon="chart-bar" href="/analytics#team" horizontal>
+  What each column means.
+</Card>
+
+## AutoPilot
+
+[**Analytics › AutoPilot**](https://app.deskhoot.com/app/analytics?tab=autopilot) shows what [AutoPilot](/autopilot/start) handled by itself. It has no clock, only the period.
+
+It counts the conversations AutoPilot answered that started in the period. Each one is in exactly one part of the bar:
+
+| Part | The conversation |
+| --- | --- |
+| **Resolved** | Was resolved or closed while AutoPilot was still answering: by the customer, after a quiet day, or by a teammate who resolved it without writing. |
+| **Handed to your team** | AutoPilot handed off, or a teammate replied or took over. |
+| **Still open** | AutoPilot is still answering it. |
+
+- **Answers written** counts answers sent in the period, also in conversations that started earlier.
+- **Test answers used this month** counts answers on [Try it](/autopilot/try) and to AI agents you let in, over your billing month, not the period. It shows only when your project has a monthly allowance for them.
+- **Questions it could not answer** lists the newest 50 asked in the period, where AutoPilot handed off because it found no answer. **Add answer** saves a Q&A to your [data sources](/autopilot/sources). AutoPilot uses it once it is ready.
+
+<Tip>
+  AutoPilot gives the same reason when your instructions, a procedure or a tool made it hand off. Open the conversation before adding an answer.
+</Tip>
+
+<Card title="AutoPilot in the Analytics guide" icon="chart-bar" href="/analytics#autopilot" horizontal>
+  What each number means, and why it hands off.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Analytics" icon="chart-bar" href="/analytics">What each number means.</Card>
+  <Card title="Business hours" icon="clock" href="/team/hours">Set the hours the Business hours clock counts.</Card>
+  <Card title="Handoff" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, spam, resolve and ratings.</Card>
+</CardGroup>

@@ -127,6 +127,7 @@
               "team/roles",
               "team/inboxes",
               "team/assignment",
+              "team/auto-routing",
               "team/hours",
               "team/reminders"
             ]
@@ -180,6 +181,49 @@
               "account/you",
               "account/data",
               "account/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Dashboard",
+        "groups": [
+          {
+            "group": "Admin view",
+            "pages": [
+              "dashboard/home",
+              "dashboard/analytics",
+              "dashboard/people",
+              "dashboard/inboxes",
+              {
+                "group": "Channels",
+                "icon": "broadcast",
+                "pages": [
+                  "dashboard/widgets",
+                  "dashboard/emails"
+                ]
+              },
+              "dashboard/autopilot",
+              "dashboard/tools",
+              "dashboard/customers",
+              "dashboard/billing",
+              "dashboard/settings"
+            ]
+          },
+          {
+            "group": "Support view",
+            "pages": [
+              "dashboard/support-home",
+              "dashboard/inbox",
+              "dashboard/conversations",
+              "dashboard/quick-replies",
+              "dashboard/your-inboxes"
+            ]
+          },
+          {
+            "group": "You",
+            "pages": [
+              "dashboard/account"
             ]
           }
         ]

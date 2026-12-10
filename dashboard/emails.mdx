@@ -1,0 +1,102 @@
+---
+title: "Emails"
+description: "Your support addresses, and each one's three pages"
+icon: "mail"
+---
+
+[**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) lists the addresses customers write to, how each one routes and when it last got an email. Every email sent to one of them becomes a conversation. Select an email to open its three pages.
+
+<Info>
+  Channels is in the Admin view, so only admins open these pages. Each page keeps your changes in the **Unsaved changes** bar until you save. Changing an address, deleting an email and **Send test email** act at once.
+</Info>
+
+| In the list | What it means |
+| --- | --- |
+| **Waiting for DNS** | An address on your own domain, which receives nothing until [the domain is connected](/email/domain). |
+| **No emails yet** | Nothing has arrived at the address so far. |
+| **Direct** | Routing is **One inbox**. |
+
+**New email** makes a free address that works right away, such as `acme-support-k3nc7@reply.deskhootmail.com`, or one on your [connected domain](/email/domain). It starts sending to your default inbox, with AutoPilot off and the **Plain** design. A project always keeps at least one email, because reply emails are sent from it.
+
+**Recent emails** lists the last 100 emails in and out of your project, chat reply emails included, with what happened to each one: added, left out and why, sent, failed or bounced. Emails that came in stay listed for 30 days.
+
+<Columns cols={2}>
+  <Card title="Add an email address" icon="mail-plus" href="/email/add">
+    Free or custom, changing an address, and deleting one.
+  </Card>
+  <Card title="Email conversations" icon="mail-opened" href="/email/conversations">
+    How emails come in, what is left out, and how replies go out.
+  </Card>
+</Columns>
+
+## Customize
+
+An email opens on **Customize**: its address at the top, then how your answers sent from it look. Open it from [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) by selecting the email.
+
+- **The address.** **Edit** renames the email or changes its address. A free address shows **Use custom domain** instead: until a domain is connected, neither its name nor its address can be changed.
+- **The design is this address's own.** It is used for every answer sent from the address. A new address starts on **Plain**.
+- **Save applies to the next answer** that goes out from the address.
+- **Chat emails are not designed here.** What a widget's customers get by email is set on that widget's [Notification](/dashboard/widgets#notification) page.
+- **Send test email** sends the preview, with unsaved changes, to your own address. It counts toward your project's daily email limit, and cannot be sent from an address whose domain is not connected.
+
+<Warning>
+  Once you save a new address, the old one stops receiving. Tell customers who still write to it.
+</Warning>
+
+<Card title="Customize" icon="palette" href="/email/customize" horizontal>
+  The five designs, what an answer holds, and the preview.
+</Card>
+
+## Routing
+
+Which inbox gets each new email to this address. Select the email on [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails), then **Routing**.
+
+<Columns cols={2}>
+  <Card title="One inbox" icon="inbox">
+    Every email goes to the same inbox. A new email starts here, on your default inbox.
+  </Card>
+  <Card title="Smart routing" icon="/images/icons/smart-routing.svg" href="/team/auto-routing">
+    AI reads the subject and first email, and picks the inbox. It never writes to the customer.
+  </Card>
+</Columns>
+
+- **New emails only.** A saved change applies to conversations that start afterwards. A reply to an earlier email joins its conversation, in the inbox it is in.
+- **No menu.** An email has nothing to pick from, so Menu is a widget's alone.
+- **Routing goes first, then AutoPilot.** With Smart routing, AutoPilot picks the inbox again when it decides to hand off.
+
+**Delete email** is on this page.
+
+| After deleting | What happens |
+| --- | --- |
+| **Emails sent to the address** | No longer become conversations. |
+| **Conversations it started** | Stay where they are. Your replies in them go out from your main address. |
+| **A widget that sent from it** | Sends from your main address. |
+| **Your last email** | Cannot be deleted. Add another first. |
+
+<Warning>
+  An inbox this email can send conversations to cannot be archived or deleted until you change the routing.
+</Warning>
+
+<Card title="Routing" icon="arrows-split-2" href="/email/routing" horizontal>
+  Both ways in full, and how an email differs from a widget.
+</Card>
+
+## AutoPilot
+
+Whether AI answers new emails to this address before your team. Select the email on [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails), then **AutoPilot**. [**AutoPilot › Channels**](https://app.deskhoot.com/app/ai?tab=channels) lists the same switch for every widget and email.
+
+| When | What happens |
+| --- | --- |
+| **No data source is ready** | The switch is locked, with **Add data sources first**. A switch that is already on can still be turned off. |
+| **You switch it on** | It answers conversations that start after you save. Ones already open stay with your team. |
+| **You switch it off** | Conversations AutoPilot is answering go to your team on the customer's next email. |
+| **A conversation reaches 8 AI answers** | The customer's next email goes to your team. |
+| **The sender could not be verified** | AutoPilot never answers it: the email goes to your team. So does an email from another DeskHoot project. |
+
+AutoPilot writes as a plain-text email, and offers no replies to tap, forms or meetings by email.
+
+**Special instruction** is one note for this address only, up to 1,000 characters. It is added to your [Instructions](https://app.deskhoot.com/app/ai?tab=instructions) for emails to this address, and does not replace them.
+
+<Card title="AutoPilot on your channels" icon="broadcast" href="/autopilot/channels" horizontal>
+  The switch, the Special instruction, and how an email differs from a widget.
+</Card>

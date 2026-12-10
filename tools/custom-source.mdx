@@ -16,9 +16,9 @@ Show details from your own system beside a conversation, such as a customer's or
 
 </Visibility>
 
-To add one, open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) and select **Add** under **Your own APIs**.
+To add one, open [**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) and select **New API** under **Your own APIs**. Its page opens as a draft that your team cannot see, until you select **Add source**.
 
-Until it is added, it is a draft that your team cannot see. Adding needs a name, an address and a card. Two integrations cannot share a name.
+Adding needs a name, an address and a card. Two integrations cannot share a name.
 
 ## The address
 
@@ -58,7 +58,7 @@ The command follows the name, such as `/orders`. See [Integrations](/tools/integ
 
 ## The signing secret
 
-DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once, on the page that opens when you select **Add**. Copy it for your developer, who can follow [Check the signature](/api-reference/signatures). If you leave before copying it, replace it.
+DeskHoot signs every request, so your server can check that it really came from DeskHoot. The secret is shown once, on the page that opens when you select **New API**. Copy it for your developer, who can follow [Check the signature](/api-reference/signatures). If you leave before copying it, replace it.
 
 <Warning>
   **Replace secret** makes the old one stop working straight away. Until your server uses the new one, its requests are refused and the card shows an error.

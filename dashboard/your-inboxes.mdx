@@ -1,0 +1,53 @@
+---
+title: "Your inboxes"
+description: "Who is in each inbox, and who is available now"
+icon: "users-group"
+---
+
+[**Your inboxes**](https://app.deskhoot.com/app/team) shows the people in each of your inboxes and who can take conversations right now. Everyone can open it from the Support view. Nothing on it can be changed.
+
+## Your inboxes and other inboxes
+
+<Columns cols={2}>
+  <Card title="Inboxes you are in" icon="users-group">
+    Marked **You’re in**. Faces of up to 6 members, how many are available, and who leads it. Select the card to see everyone.
+  </Card>
+  <Card title="Other inboxes" icon="inbox">
+    Every other inbox in the project, by name only: how many are available and who leads it. No faces, no list.
+  </Card>
+</Columns>
+
+- Admins are in every inbox, so for them every inbox is under **You’re in**.
+- Archived inboxes are not shown.
+- An agent in no inbox sees "You're not in an inbox yet". An admin adds them on the inbox's [Members page](/team/inboxes#members).
+
+## Who counts as available
+
+| Status | Counts as available | Means |
+| --- | --- | --- |
+| <Badge color="green">Available</Badge> | Yes | Set to Available, with DeskHoot open. |
+| <Badge color="orange">Away</Badge> | No | Set to Away. The reason and return time show when they set one. |
+| <Badge color="gray">Offline</Badge> | No | Set to Available, but DeskHoot is closed or has not been used for a while. |
+
+"N of M available" counts the people who were added to the inbox. Admins are not in that count, even though they can answer every inbox.
+
+## See everyone in an inbox
+
+Selecting one of your inboxes lists everyone who can answer it: admins, then leaders, then agents.
+
+- The owner is listed first, and admins are always included.
+- **N open** beside a person is every conversation they own that is not resolved, in any inbox.
+- People who are not available are dimmed. Hover over one to see their full status, such as when they are back.
+
+<Card title="Away and Available" icon="moon" href="/conversations/availability" horizontal>
+  How each status is set, and what it changes for assignment.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Inboxes" icon="inbox" href="/team/inboxes">Members, leaders and assignment for each inbox.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+  <Card title="Home" icon="home" href="/dashboard/support-home">Your own day in the Support view.</Card>
+</CardGroup>

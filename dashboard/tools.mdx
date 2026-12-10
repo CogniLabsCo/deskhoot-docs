@@ -1,0 +1,141 @@
+---
+title: "Tools"
+description: "Customer details from other systems, and what your team and AutoPilot can do"
+icon: "plug"
+---
+
+**Integrations** bring a customer's details in beside the conversation. **Actions** are what your team and AutoPilot can do about them.
+
+<Info>
+  Tools is in the Admin view, so only admins open these pages. Leaders and agents meet tools inside a conversation: cards in **Conversation details**, slash commands, and the **Actions** card.
+</Info>
+
+## Integrations
+
+[**Tools › Integrations**](https://app.deskhoot.com/app/integrations?tab=integrations) has two groups: **Apps** (Stripe, Cal.com and Calendly) and **Your own APIs**. Each card is drawn as your team sees it beside a conversation, with grey bars until there are real values.
+
+| The card says | What it means |
+| --- | --- |
+| <Badge color="green">Working</Badge>, <Badge color="green">Connected</Badge>, <Badge color="green">Live</Badge> or <Badge color="green">Test mode</Badge> | In use. Stripe shows which kind of account it is. |
+| <Badge color="gray">Needs an address</Badge> and other "Needs" lines | One of your own APIs is still a draft. Your team cannot see it until you select **Add source**. |
+| <Badge color="red">Not responding since</Badge> a time | Its last request failed. Your team's card shows an error. |
+| <Badge color="red">Disconnected</Badge> | DeskHoot was removed on the app's side. **Connect again** on its page. |
+
+- **Up to 10.** Stripe, each calendar and each of your own APIs count toward 10, drafts included. Actions and forms do not count. A project connects one account each of Stripe, Cal.com and Calendly.
+- **Signed-in customers only.** Stripe and your own API fill their card only for customers your website signed in. A guest, or a customer who only emailed, gets no details.
+- **AutoPilot sees nothing at first.** Your team starts seeing every detail. AutoPilot can look a customer up only in the details you turn on for it.
+- **Answers are kept for 5 minutes,** for the whole team. **Refresh** on the card asks again.
+
+### One integration
+
+Selecting a card opens its page. Changes there wait for the Unsaved changes bar.
+
+| Setting | What it changes |
+| --- | --- |
+| **What they see** | Which details **Agents**, **Leaders** and **AutoPilot** see. Admins see everything. A teammate who may see none of the details gets no card. For a calendar, it is which kinds of meeting **Agents** and **AutoPilot** can offer. |
+| **Inboxes** | The card, its command and AutoPilot's lookups only work in these inboxes. Empty means all. |
+| **When it loads** | **Loads with the conversation**, or **Loads when asked**, which shows a **Load** button on the card. Not for calendars. |
+| **Command** | `/stripe`, `/book`, or your API's own, which follows its name until you change it. |
+
+<Columns cols={3}>
+  <Card title="Stripe" icon="brand-stripe" href="/tools/stripe">
+    Approve DeskHoot in Stripe within 15 minutes. It finds the customer only by the Stripe customer ID your website signs, never by email. Who can run Stripe's actions is set under [Actions](#stripe-actions).
+  </Card>
+  <Card title="Cal.com and Calendly" icon="calendar" href="/tools/calendars">
+    Each kind of meeting is switched on for **Agents** and **AutoPilot** separately. AutoPilot starts off. Select **Refresh** after changing your meetings in the calendar.
+  </Card>
+  <Card title="Your own API" icon="api" href="/tools/custom-source">
+    **New API** makes a draft and shows its signing secret once. **Send a test request** calls your address for real. **Paste an example answer** sends nothing.
+  </Card>
+</Columns>
+
+<Warning>
+  Disconnecting Stripe resets who can do what, the limits and the customer messages, and requests still waiting for approval can no longer be answered. Disconnecting a calendar forgets the meetings DeskHoot booked, so they can no longer be cancelled from a conversation.
+</Warning>
+
+## Actions
+
+[**Tools › Actions**](https://app.deskhoot.com/app/integrations?tab=actions) lists everything your team and AutoPilot can do, in three groups.
+
+| Group | What it holds |
+| --- | --- |
+| **Apps** | Stripe's actions, once Stripe is connected. |
+| **Your own** | Requests DeskHoot sends to your own system, such as "Cancel order". **New action** starts one. |
+| **Collect data** | Forms a customer fills in inside the chat. **New form** starts one. |
+
+- **Card switches save at once,** with no Unsaved changes bar. An action without an address shows **Not set up yet** and cannot be switched on.
+- **The card's line** says who can run an action, such as **Agents and Leaders** or **Admins only**, and how often it ran this week. A form's says how many answers it collected this month.
+- **Admins can always run** every action, whatever its rules.
+
+### Stripe actions
+
+Stripe's card opens a grid of every Stripe action, with a choice for **Agents**, **Leaders** and **AutoPilot**: **Off**, **Needs approval**, **Up to** an amount, or **Free to use**. **What agents see** shows the buttons agents get as you change it. Save with the Unsaved changes bar.
+
+- **AutoPilot starts with every action off,** and only runs one as a step of a [procedure](/autopilot/procedures).
+- **Every amount is in one currency,** picked under **Limits in**. Changing it keeps the numbers as typed. A payment in another currency is converted with the day's rate, and asks for approval when there is none.
+- **Emptying an Up to box does not switch the action off.** For your team it becomes **Needs approval**. For AutoPilot it becomes **Inside a procedure**, with any amount.
+
+<Card title="Stripe" icon="brand-stripe" href="/tools/stripe#change-who-can-do-what" horizontal>
+  Each action, its starting rules, and the message for the customer.
+</Card>
+
+### Your own actions
+
+An action's page holds when to use it, what it needs, the request, and who can use it. It is made straight away, switched off.
+
+| For | Choices | Starts on |
+| --- | --- | --- |
+| **Agents** and **Leaders** | **Can run it**, **Needs approval** or **Off** | Can run it |
+| **AutoPilot** | **Off**, **Only inside a procedure** or **Can run it** | Off |
+
+- **Switching it on saves the page too.** It is refused while something under **What it needs** is not used in the request.
+- **Send test is real.** It sends the request to your system for a made-up customer, without saving the page.
+- **The signing secret is shown once.** **Replace secret** stops the old one straight away.
+- **Deleting it** stops procedures that use it until you fix them. Notes from past runs stay in their conversations.
+
+<Card title="Actions" icon="click" href="/tools/actions" horizontal>
+  The parts of an action, running one, and limits.
+</Card>
+
+### Collect data
+
+**New form** asks you to start from **Collect leads** (name, email and phone) or **Collect data** (anything else). The form is made straight away, switched off.
+
+- **AutoPilot sends it by default.** Unlike actions, a form that is on can be sent by AutoPilot whenever **When to use it** fits, unless you set **AutoPilot** to **Off**.
+- **Agents Off stops everyone** on your team from sending it, leaders and admins too.
+- **Chats only.** A form cannot be sent in an email conversation. **Widgets** limits it to chats from some widgets.
+- **Save before you switch.** While the page has unsaved changes, its switch shakes the Unsaved changes bar instead.
+- **The answers** are under **View leads** or **View data**, in [Customers › Leads](https://app.deskhoot.com/app/customers?tab=leads) or [Collected data](https://app.deskhoot.com/app/customers?tab=data).
+
+<Warning>
+  Deleting a form also deletes the leads or answers it collected from those lists. This cannot be undone. The answers stay in their conversations.
+</Warning>
+
+<Card title="Forms" icon="forms" href="/tools/forms" horizontal>
+  Fields, limits, what the customer sees, and exports.
+</Card>
+
+## Approvals
+
+Approvals have no page of their own. A request comes from a teammate whose rule for an action is **Needs approval**, or who goes past their **Up to** amount on Stripe.
+
+| Where | What shows |
+| --- | --- |
+| **[Tools › Actions](https://app.deskhoot.com/app/integrations?tab=actions)** | A lock on the buttons that need approval, and "needs approval" on Stripe's card. |
+| **The conversation** | A private note marked **Needs approval**, with **Approve** and **Decline** for whoever can answer it. |
+| **The bell** | "An action needs your approval", for the inbox's leaders and for admins. |
+
+Nothing runs until it is approved. A request does not expire, the teammate who asked is not notified of the answer, and AutoPilot never asks: it hands off instead.
+
+<Card title="Approvals" icon="circle-check" href="/tools/approvals" horizontal>
+  Who can approve what, and when a request cannot be approved.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Tools AutoPilot can use" icon="tool" href="/autopilot/tools">Lookups, actions, forms and meetings.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: tell DeskHoot who the customer is.</Card>
+  <Card title="Webhooks" icon="webhook" href="/tools/webhooks">Tell your systems when something happens.</Card>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+</CardGroup>

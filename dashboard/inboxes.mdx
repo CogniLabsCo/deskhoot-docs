@@ -1,0 +1,86 @@
+---
+title: "Inboxes"
+description: "Where conversations land, and who answers them"
+icon: "stack-2"
+---
+
+[**Inboxes**](https://app.deskhoot.com/app/inboxes) lists every inbox, with who answers it, which widgets and emails send to it, and how many conversations are open. Only admins can open it, in the Admin view. In the Support view, [**Your inboxes**](https://app.deskhoot.com/app/team) shows who is available in each of yours.
+
+| In the list | Counts |
+| --- | --- |
+| **People** | The people put in the inbox. Admins are in every inbox and are not counted. **Available** counts those who are Available and have DeskHoot open. |
+| **Used by** | Every widget and email that can send conversations here: as its one inbox, as a smart routing choice, or as a menu option. An inbox no channel uses only gets conversations someone moves there. |
+| **Open** | Open and waiting conversations. Snoozed, resolved and spam are left out. |
+
+A project can have up to 20 inboxes, archived ones included. A new inbox starts on **Manual** assignment, with every admin in it, and opens on its Members page so you can add the people who answer it.
+
+<Info>
+  One inbox is the **default**. New widgets and emails start out sending to it, and it is ticked for new agents in the invite panel.
+</Info>
+
+Open an inbox to get its three pages under **Inboxes** in the sidebar.
+
+## General
+
+The inbox's name, icon and description, and the channels that send to it. Open an inbox from [**Inboxes**](https://app.deskhoot.com/app/inboxes); it opens on General.
+
+- **Name**, **Icon** and **Description** wait for **Save** in the Unsaved changes bar.
+- Write a clear description. [Smart routing](/widgets/routing#smart-routing) and AutoPilot read it to pick the right inbox for a conversation.
+- **Channels** lists the widgets and emails that send here. Each one opens that channel's Routing page.
+
+**Make default**, **Archive**, **Restore** and **Delete inbox** act at once, without Save.
+
+| Action | Allowed when | What happens |
+| --- | --- | --- |
+| **Make default** | The inbox is not archived. | The old default stops being one. |
+| **Archive** | It is not the default and no channel sends to it. | It keeps its conversations and members, but cannot be picked for routing, invitations or moving a conversation. **Restore** undoes it. |
+| **Delete inbox** | The same, and it has never had a conversation or a chat on your website. | It is gone for good, and is taken out of invitations still waiting. |
+
+<Warning>
+  An inbox a widget or email sends to cannot be archived or deleted, even when it is only one option of a menu. Change that channel's routing first: the **Channels** chips take you there.
+</Warning>
+
+<Card title="Inboxes" icon="stack-2" href="/team/inboxes" horizontal>The default inbox, archiving and deleting in full.</Card>
+
+## Members
+
+Who answers this inbox, grouped as **Admins**, **Leaders** and **Agents**. Open an inbox from [**Inboxes**](https://app.deskhoot.com/app/inboxes), then **Members**.
+
+- Add anyone already on your project by name or email. To add someone new, [invite them](/dashboard/people#invitations) first.
+- **Leader** or **Agent** is set here, for this inbox only. A leader gets the inbox's escalations and sees its agents' conversations.
+- Admins are in every inbox and cannot be taken out here. Change their role on [**People › Members**](https://app.deskhoot.com/app/people?tab=members).
+- Every change waits for **Save** in the Unsaved changes bar.
+
+| When you save | What happens |
+| --- | --- |
+| **Someone joins** | With Auto-assign on, conversations waiting in the inbox are handed out straight away. |
+| **Someone is removed** | Their open conversations here go back to Unassigned. With Auto-assign on, they are handed to someone else straight away. |
+
+<Columns cols={2}>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes#members">Members and leaders of an inbox.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What a leader can see and do.</Card>
+</Columns>
+
+## Assignment
+
+How the inbox hands out new conversations. Open an inbox from [**Inboxes**](https://app.deskhoot.com/app/inboxes), then **Assignment**. The choice waits for **Save**.
+
+<Columns cols={2}>
+  <Card title="Manual" icon="hand-click">
+    Conversations wait in Unassigned until someone claims them. A new inbox starts here.
+  </Card>
+  <Card title="Auto-assign" icon="arrows-shuffle">
+    The least busy member who is Available, has DeskHoot open and is under their limit gets each new conversation.
+  </Card>
+</Columns>
+
+- Saving **Auto-assign** hands out the conversations already waiting, oldest first.
+- The list under the choice shows who is in the inbox. Dimmed people are skipped, with the reason: Away, Offline, or **Full** at their limit.
+- Admins are in every inbox but come last: an admin gets a conversation only when nobody else in the inbox is ready.
+- A conversation is not assigned while [smart routing](/widgets/routing#smart-routing) is choosing its inbox, or while AutoPilot is answering it. It is assigned when AutoPilot [hands off](/autopilot/handoff).
+
+<Warning>
+  Everyone starts as **Away**. With nobody Available, Auto-assign gives no one anything and conversations wait in Unassigned.
+</Warning>
+
+<Card title="Assignment" icon="arrows-shuffle" href="/team/assignment" horizontal>How Auto-assign picks, and when waiting conversations are handed out.</Card>

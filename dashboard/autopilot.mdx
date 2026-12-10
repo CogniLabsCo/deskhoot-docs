@@ -1,0 +1,144 @@
+---
+title: "AutoPilot"
+description: "What the AI knows, how it answers, and where"
+icon: "location"
+---
+
+AutoPilot is the AI that answers new conversations first. Its pages set what it knows, how it answers and where it answers.
+
+<Info>
+  AutoPilot is in the Admin view, so only admins open these pages. Leaders and agents meet AutoPilot inside conversations: they find the ones it is answering with the **AutoPilot** filter in [Conversations](https://app.deskhoot.com/app/conversations), and a reply from them ends its part.
+</Info>
+
+## When a change takes effect
+
+| A change on | Takes effect |
+| --- | --- |
+| **Instructions** | From AutoPilot's next answer, on every channel, once saved. |
+| **Procedures** | When a procedure is switched on. A conversation already following one keeps the steps it started with. |
+| **Data sources** | Once the source shows **Ready**. A deleted source stops being used straight away. |
+| **Guardrails** | Once saved, for every chat. |
+| **Channels** | Switching on: new conversations only. Switching off: conversations AutoPilot is answering go to your team on the customer's next message. |
+
+## Try it
+
+Ask AutoPilot a question on [**AutoPilot › Try it**](https://app.deskhoot.com/app/ai?tab=try), as a customer would, before customers do.
+
+- **Nothing is kept.** No conversation is made and nothing is sent. The preview remembers your last 10 questions until you select **Start over**.
+- **Test answers.** Each answer uses one of the month's test answers, a count of its own shown under the preview. An [AI agent you let in](/api-reference/overview#ai-agents) uses the same count. Once they are used up, the preview says when they start again.
+- **Same instructions.** The panel beside the preview holds the same instructions as [Instructions](#instructions). Saving them there saves them for every channel. The preview only answers with saved instructions, so save before you test a change.
+- **Not everything runs.** A channel's Special instruction, procedures, tools, the email format, guardrails and handoff routing are left out. Test those in a real chat.
+
+<Card title="Try it" icon="player-play" href="/autopilot/try" horizontal>
+  What the preview shows, and how it differs from a real conversation.
+</Card>
+
+## Instructions
+
+Tell AutoPilot about your business and how to reply on [**AutoPilot › Instructions**](https://app.deskhoot.com/app/ai?tab=instructions).
+
+- **Presets.** Seven presets fill the boxes for you. A new project runs on **Support agent**. Editing a preset's text moves it to **Custom**. If Custom already holds your own text, DeskHoot asks before it overwrites it.
+- **Name.** What customers see the AI called, in the chat and on emails. Empty means "AI assistant".
+- **Every channel.** These instructions apply to every widget and email. A channel adds its own line with a [Special instruction](#channels).
+- **Some rules always hold.** AutoPilot answers only from your data sources and allowed tools, and hands off when it does not know.
+
+<Note>
+  There are two things called **Guardrails**.
+
+  | | What it holds |
+  | --- | --- |
+  | **The Guardrails box on Instructions** | What the AI must never say or do, in your own words. The AI reads it with every answer. |
+  | **The [Guardrails](#guardrails) page** | Message limits and spam checks, which DeskHoot enforces whatever the AI writes. |
+</Note>
+
+<Card title="Instructions" icon="notes" href="/autopilot/instructions" horizontal>
+  Presets, the AI's name, and what your instructions cannot change.
+</Card>
+
+## Procedures
+
+A procedure is the steps AutoPilot follows for one kind of request, such as a refund. Find them on [**AutoPilot › Procedures**](https://app.deskhoot.com/app/ai?tab=procedures).
+
+- **The list.** **My Procedures** shows each one with <Badge color="green">On</Badge>, <Badge color="gray">Off</Badge> or <Badge color="orange">Needs attention</Badge>, and how many conversations started it this month. **Templates** holds four to start from. With no procedures yet, the page opens on Templates.
+- **New ones start off.** **New procedure** and **Use this template** make one straight away, switched off. A project holds up to 30.
+- **The switch saves at once.** On the list, and on a procedure's page, where it also saves your edits. A procedure that is not complete cannot be switched on, and the switch says what is missing.
+- **No new permissions.** A step can only use a tool already allowed for AutoPilot on that tool's own page.
+- **Skipped when broken.** If a tool a procedure uses breaks later, it shows **Needs attention** and AutoPilot skips it until it is fixed.
+
+### One procedure
+
+A procedure's page is a map of the conversation: **When to use**, then the steps. AutoPilot reads **When to use** to decide when to start it. In a step, `@` adds a tool and `{{` adds a detail about the customer. A **Decision** splits into **If** paths and **Otherwise**.
+
+Problems show above the map, up to three at a time, each with a button that opens what needs fixing. While a procedure is on, a change that leaves it incomplete is not saved.
+
+<Warning>
+  Deleting a procedure cannot be undone. A conversation in the middle of it carries on with the steps it has.
+</Warning>
+
+<Card title="Procedures" icon="list-check" href="/autopilot/procedures" horizontal>
+  Steps, decisions, limits, and how AutoPilot follows them.
+</Card>
+
+## Data sources
+
+AutoPilot answers only from what you add on [**AutoPilot › Data sources**](https://app.deskhoot.com/app/ai?tab=sources): websites, files, text, and questions and answers.
+
+- **Nothing to answer from, no AutoPilot.** A channel's AutoPilot switch stays locked until one source is **Ready**. If you delete every source, new conversations go straight to your team, though the switches still show on.
+- **Websites are read once.** DeskHoot never reads a site again by itself. **Read again** re-reads the pages you picked, and AutoPilot keeps the old version until the new one is ready.
+- **Files cannot be edited.** Only their text is kept. Text and Q&A can be changed.
+- **One shared space.** The **Library** panel shows how much of it your sources use. When it is full, new sources are refused. A project holds up to 2,000 sources, and the page lists the newest 500.
+
+| Status | What it means |
+| --- | --- |
+| <Badge color="blue">Queued</Badge>, <Badge color="blue">Reading</Badge>, <Badge color="blue">Preparing</Badge> | Not in use yet. The page updates by itself. |
+| <Badge color="green">Ready</Badge> | AutoPilot uses it. "Stopped at your limit" means the Library filled up part way. |
+| <Badge color="red">Failed</Badge> | It never worked. The line under its name says why. |
+| <Badge color="orange">Couldn't refresh</Badge>, <Badge color="orange">Couldn't update</Badge> | A new version failed. AutoPilot still has the last one. |
+
+<Warning>
+  Deleting a source cannot be undone, and AutoPilot stops using it straight away.
+</Warning>
+
+<Card title="Data sources" icon="database" href="/autopilot/sources" horizontal>
+  What each kind reads, limits, and the Library.
+</Card>
+
+## Guardrails
+
+[**AutoPilot › Guardrails**](https://app.deskhoot.com/app/ai?tab=guardrails) limits how many messages a customer can send, and checks for spam. What the AI must never say is not set here: write that in the Guardrails box on [Instructions](#instructions).
+
+| | Rate limit | Spam detection |
+| --- | --- | --- |
+| **Starts as** | 20 messages every 240 seconds | Off |
+| **You can set** | 1 to 100 messages, every 10 to 3,600 seconds, and the message the customer sees | Your own rule for what counts as spam |
+| **Applies to** | Every chat, also on widgets where AutoPilot is off. Not emails. | Conversations AutoPilot is answering, after the customer's 2nd, 4th, 8th and 16th message |
+| **When it bites** | The customer's next messages are not sent until the time is up | AutoPilot hands off, and marks the customer as a spammer without telling them |
+
+Emptying the message or the rule goes back to DeskHoot's own. Two checks are always on, also with Spam detection off: a customer sending the same message over and over, and one clearly wasting AutoPilot's answers, both go to your team.
+
+<Card title="Guardrails" icon="shield" href="/autopilot/guardrails" horizontal>
+  Spammers, repeats, and the hidden bot check.
+</Card>
+
+## Channels
+
+[**AutoPilot › Channels**](https://app.deskhoot.com/app/ai?tab=channels) lists every widget and email, whether AutoPilot answers there, and its Special instruction. The list only shows them. **Edit** opens that channel's own AutoPilot page under [Channels](https://app.deskhoot.com/app/channels?tab=widgets), where the switch is.
+
+- **Off to begin with.** A new widget or email starts with AutoPilot off.
+- **Locked without sources.** The switch shows **Add data sources first** until a [data source](#data-sources) is ready. One already on can still be switched off.
+- **Special instruction.** Up to 1,000 characters for this channel only, added to your [instructions](#instructions), not replacing them.
+- **Routing goes first.** The conversation sits in its inbox with nobody assigned, and your team is not notified until AutoPilot hands off.
+- **Limits per conversation.** Up to 25 AI answers in a chat and 8 in an email conversation. Then the next message goes to your team.
+
+<Card title="Channels" icon="broadcast" href="/autopilot/channels" horizontal>
+  Widget or email, routing, and the Special instruction.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Turn it on" icon="toggle-right" href="/autopilot/start">Let AI answer your customers first.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+  <Card title="Tools AutoPilot can use" icon="tool" href="/autopilot/tools">Lookups, actions, forms and meetings.</Card>
+  <Card title="Troubleshooting" icon="lifebuoy" href="/autopilot/troubleshooting">When AutoPilot does not do what you expect.</Card>
+</CardGroup>

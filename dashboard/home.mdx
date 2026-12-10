@@ -1,0 +1,120 @@
+---
+title: "Home"
+description: "What needs you now, setup, and moving between projects and views"
+icon: "home"
+---
+
+[**Home**](https://app.deskhoot.com/app/home) in the Admin view shows what needs attention in the whole project right now. Only admins can open it, and it is where they land when they open DeskHoot.
+
+The line under the greeting says whether you are open now, by your [business hours](/team/hours) in their own timezone. With no hours saved it says **Open 24/7**.
+
+| Number | What it counts |
+| --- | --- |
+| **Needs reply** | Conversations where a customer is waiting for your team. A conversation AutoPilot is answering only counts once it hands off. |
+| **Unassigned** | Conversations not yet resolved that nobody owns and AutoPilot is not answering. |
+| **Open** | Every conversation not yet resolved. Spam is left out. |
+| **Online** | Teammates set to **Available**, out of everyone in the project. |
+
+Select **Needs reply**, **Unassigned** or **Open** to open [**Conversations**](https://app.deskhoot.com/app/conversations) with that filter on. This takes you to the Support view.
+
+<Note>
+  The numbers are counted when the page opens and do not update while it stays open. Open Home again to see them now.
+</Note>
+
+## To do
+
+Each row is something to act on. When there is nothing, it says **All clear**.
+
+| Row | Shows when |
+| --- | --- |
+| **Customers waiting** | **Needs reply** is above 0. It says how long the oldest has waited. |
+| **Conversations unassigned** | **Unassigned** is above 0. |
+| **Nobody is available** | Nobody in the project is set to **Available**, so [Auto-assign](/team/assignment) has nobody to give new conversations to. **Go available** makes you Available. |
+| **Widget not connected** | None of your widgets has loaded on a website yet. It goes away the first time one does. See [Install](/install/website). |
+| **Unpublished widget changes** | Your default widget has saved changes that customers do not see yet. Other widgets are not checked here. See [Customize](/widgets/customize). |
+
+<Warning>
+  **Online** and **Nobody is available** go by the status people picked. Someone set to Available with DeskHoot closed counts as online here, but [Auto-assign](/conversations/availability#offline) skips them.
+</Warning>
+
+## Quick settings
+
+| Setting | How it saves |
+| --- | --- |
+| **My availability** | At once, for you, in this project only. Off is **Away** until you turn it back on. |
+| **Reply reminders** | When you select **Save** on the **Unsaved changes** bar. It is the same switch as on [**Settings › Reminders**](https://app.deskhoot.com/app/settings?tab=notifications), and keeps the wait set there. |
+| **Business hours** | **Edit** opens [**Settings › Business hours**](https://app.deskhoot.com/app/settings?tab=hours). |
+
+<Note>
+  Going Away with this switch does not ask about your open conversations. They stay yours. To hand them back, go Away from your status at the top of the page instead. See [Your open conversations](/conversations/availability#your-open-conversations).
+</Note>
+
+## Complete setup
+
+The setup guide walks a new project through four things you can see working. It opens by itself after you set up a new project yourself. Until every step is done, **Complete setup** in the sidebar shows your progress and opens it. You can also go to [**/app/setup**](https://app.deskhoot.com/app/setup).
+
+DeskHoot checks what the project has really done. Nobody can tick a step by hand, except by skipping it.
+
+| Step | Done when |
+| --- | --- |
+| **Widget** | One of your widgets loads on a website for the first time. |
+| **AutoPilot** | AutoPilot answers a customer, or you select **Skip**. |
+| **Email** | An email arrives at one of your addresses, or you select **Skip**. |
+| **Tools** | You connect Stripe, Cal.com, Calendly or your own API, or you select **Finish**. |
+
+- A step stays done, even if you undo what finished it later.
+- Progress is for the project, so every admin sees the same steps done.
+- A button in a step opens the page in the app. **Back to setup** at the top of that page brings you back to the same step.
+- The guide is checked again a moment after each change you save, when you come back to the DeskHoot tab, and every minute. While it is open on a step that waits for your website or an email, every few seconds.
+- **Ask your AI agent** in the sidebar card hands the whole setup to an AI agent. See [Set up with an AI agent](/agents).
+
+<Info>
+  Setup is for admins. It is hidden in the Support view, and the sidebar card goes away once every step is done.
+</Info>
+
+## Switch project
+
+Select your project's name at the top of the sidebar to see all your projects. Each has one line, the most urgent first:
+
+| Line | Means |
+| --- | --- |
+| <Badge color="red">Payment required</Badge> | The project has to be activated before anyone can use it. |
+| <Badge color="blue">N unread</Badge> | Conversations you can see with customer messages you have not read. |
+| <Badge color="orange">Unpublished changes</Badge> | A widget has changes customers cannot see yet. Admins only. |
+| <Badge color="gray">Setup N of 4</Badge> | Setup is not finished. Admins only. |
+| <Badge color="green">All caught up</Badge> | Nothing unread. |
+
+When you pick another project, its name fills the screen while it loads. You land on its start page, not the page you were on: **Home** for admins, **Inbox** for agents and leaders. An open conversation or setup step is left behind.
+
+<Note>
+  A page with unsaved changes stops you from switching. Save or discard first. Your Away or Available status is separate in each project. See [Multiple projects](/account/projects).
+</Note>
+
+## Admin and Support views
+
+Admins switch between two views at the top of the page. Agents and leaders have only the Support view and see no switch.
+
+<Columns cols={2}>
+  <Card title="Admin" icon="settings">
+    Home, Analytics, People, Inboxes, Channels, AutoPilot, Tools, Customers, Billing and Settings. Where you set the project up.
+  </Card>
+  <Card title="Support" icon="inbox">
+    [Home](/dashboard/support-home), Inbox, Conversations, Quick replies and [Your inboxes](/dashboard/your-inboxes). Where you answer customers.
+  </Card>
+</Columns>
+
+- Switching opens the other view's Home.
+- Opening a page of the other view switches it for you. Selecting a number on this Home opens Conversations in the Support view.
+- The Inbox count in the sidebar, and its sound, are only in the Support view. The bell works in both.
+- An agent or leader who opens an Admin link lands on their own Support Home.
+
+See [Roles and access](/team/roles) for what each role can do.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Away and Available" icon="moon" href="/conversations/availability">Choose when new conversations come to you.</Card>
+  <Card title="Multiple projects" icon="folders" href="/account/projects">One project for each business.</Card>
+  <Card title="Reminders" icon="alarm" href="/team/reminders">Nudges when a customer has waited too long.</Card>
+  <Card title="Set up with an AI agent" icon="robot" href="/agents">Paste one prompt and your agent sets DeskHoot up.</Card>
+</CardGroup>

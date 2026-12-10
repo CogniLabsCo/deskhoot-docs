@@ -46,7 +46,7 @@ Days on the charts are counted in UTC.
 | **Resolution time** | The median time from a session opening to it being resolved. |
 | **Customer satisfaction** | The share of ratings that were positive. |
 
-**Right now** shows what is waiting at this moment: **Needs reply**, **Unassigned** and **Open conversations**. **Needs reply** and **Unassigned** open that [queue](/conversations/inbox#conversations). **Unassigned** here also counts conversations AutoPilot is answering.
+**Right now** shows what is waiting at this moment: **Needs reply**, **Unassigned** and **Open conversations**. **Needs reply** opens [**Conversations › Open**](https://app.deskhoot.com/app/conversations?tab=open) with **Reply owed** on, and **Unassigned** opens it with the owner set to **Unassigned**. See [Filters](/conversations/inbox#filters). **Unassigned** leaves out conversations AutoPilot is answering.
 
 ## Conversations
 
@@ -97,8 +97,8 @@ What [AutoPilot](/autopilot/start) handled by itself. It counts the conversation
 
 | Number | How it is counted |
 | --- | --- |
-| Resolved | Conversations that ended without your team: the customer resolved the chat, or it closed after a quiet day. |
-| Handed to your team | Conversations AutoPilot passed on, or that a teammate took over. **Why it handed off** counts each one under its [reason](/autopilot/handoff#what-your-team-sees). |
+| Resolved | Conversations resolved or closed while AutoPilot was still answering: by the customer, after a quiet day, or by a teammate who resolved it without writing. |
+| Handed to your team | Conversations AutoPilot passed on, or where a teammate replied or took over. **Why it handed off** counts each one under its [reason](/autopilot/handoff#what-your-team-sees). |
 | Still open | Conversations AutoPilot is still answering. |
 | Answers written | Answers AutoPilot sent in the period. |
 | To answer | The median time AutoPilot took to write an answer. |
@@ -106,7 +106,7 @@ What [AutoPilot](/autopilot/start) handled by itself. It counts the conversation
 
 ### Questions it could not answer
 
-The newest 50 questions that made AutoPilot hand off because it could not find the answer.
+The newest 50 questions asked in the period that made AutoPilot hand off because it could not find the answer.
 
 Select **Add answer**, write the answer and select **Save answer**. It is added to your [data sources](/autopilot/sources) as a Q&A, and the question leaves the list.
 
@@ -120,5 +120,5 @@ Select **Add answer**, write the answer and select **Save answer**. It is added 
   <Card title="Business hours" icon="clock" href="/team/hours">Set when you are open and the days you are closed.</Card>
   <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and ratings.</Card>
   <Card title="Manage teammates" icon="users" href="/team/people">Roles, limits and status for each person.</Card>
-  <Card title="Inbox and queues" icon="inbox" href="/conversations/inbox">Find the conversations that need you.</Card>
+  <Card title="Inbox and conversation lists" icon="inbox" href="/conversations/inbox">Find the conversations that need you.</Card>
 </CardGroup>

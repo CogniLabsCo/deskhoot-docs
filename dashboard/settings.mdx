@@ -1,0 +1,153 @@
+---
+title: "Settings"
+description: "Project details, hours, keys, domains and data"
+icon: "settings"
+---
+
+The project's own settings, and the keys and connections that reach into it. Only admins can open Settings, in the Admin view. A few parts are for the project owner only, as each section says.
+
+## General
+
+[**Settings › General**](https://app.deskhoot.com/app/settings?tab=general) holds the project's logo, name, timezone and reopen window.
+
+The logo saves as soon as you upload, sync or remove it. Everything else waits for **Save** in the Unsaved changes bar.
+
+| Setting | What it changes |
+| --- | --- |
+| **Logo** | The mark beside your project's name in the sidebar, the logo on emails customers get from you, and the logo of every widget that has none of its own. PNG, JPEG or WebP, up to 2 MB. Each new logo is checked for viruses before it shows. |
+| **Project name** | Customers see it too: automatic messages in the chat are from this name, and so are the emails DeskHoot sends them. Up to 80 characters. |
+| **Timezone** | The project's own day, such as **Today** on Home. [Business hours](#business-hours) start from it, then keep their own timezone once you save them. |
+| **Reopen window** | How long a resolved conversation can be reopened, by the customer or your team. 1 to 90 days, 15 to begin with. |
+
+**Sync from website** shows only when your project has a website. It takes the logo your website publishes and checks it again every day. Uploading a logo stops the daily check. After **Remove**, the sidebar and emails fall back to your default widget's logo, if it has one.
+
+<Note>
+  A new reopen window applies to conversations already resolved, counted from when each was resolved. Once it ends, the conversation is archived and cannot be reopened. A new message from that customer starts a new conversation. See [Resolve](/conversations/manage#resolve).
+</Note>
+
+<Info>
+  The **Project ID** here is the one to quote when you contact support. The ID in your install code is a different one, the **Public project ID** on [User identity](#user-identity).
+</Info>
+
+**Your role** says whether you are the owner or an admin, and **Setup guide** shows how many setup steps are done and opens the guide.
+
+<Card title="Multiple projects" icon="folders" href="/account/projects" horizontal>Make, switch, leave and hand over projects.</Card>
+
+## Business hours
+
+[**Settings › Business hours**](https://app.deskhoot.com/app/settings?tab=hours) sets when your team is open, and the days you are closed.
+
+- They are for the whole project, not one inbox. Until you save some, the project counts as always open.
+- They have their own timezone, which starts from the project's.
+- They change two things: which hours count toward [reminders](#reminders), and the **Business hours** clock in [Analytics](/analytics).
+
+<Warning>
+  Business hours do not close your chat, pause [Auto-assign](/dashboard/inboxes#assignment) or stop AutoPilot. Customers can write at any time.
+</Warning>
+
+<Card title="Business hours" icon="clock" href="/team/hours" horizontal>Openings, holidays and timezone in full.</Card>
+
+## Reminders
+
+[**Settings › Reminders**](https://app.deskhoot.com/app/settings?tab=notifications) nudges your team when a customer has waited too long for an answer.
+
+- Off to begin with. Pick a wait of 15 min, 30 min, 1 hr or 4 hr, then save.
+- Only [business hours](#business-hours) count toward the wait.
+- A reminder goes to the conversation's owner and every admin, or to every admin when nobody owns it. Leaders are not reminded unless they own it.
+- No reminders while AutoPilot is answering. The wait starts when it hands off.
+
+<Card title="Reminders" icon="alarm" href="/team/reminders" horizontal>When reminders are sent, who gets them and how.</Card>
+
+## Webhooks
+
+[**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) tells your own system when something happens in DeskHoot, such as a new conversation or a new lead.
+
+- Up to 10 webhooks. The address must start with `https://`.
+- The signing secret is shown once, when the webhook is made. **Replace** stops the old one at once.
+- A message counts as delivered when your server answers with success within 10 seconds. Failed ones are tried again for about five minutes.
+- While a webhook is switched off, events are not kept to send later.
+- Conversations marked as spam send no conversation or message events.
+
+<Card title="Webhooks" icon="webhook" href="/tools/webhooks" horizontal>Every event, delivery and the signing secret.</Card>
+
+## Domains
+
+[**Settings › Domains**](https://app.deskhoot.com/app/settings?tab=domains) connects your own domain, so your emails can use addresses like `support@help.yourcompany.com`.
+
+- Use a subdomain such as `help`. Left blank, DeskHoot receives all email for your main domain, and your current mailboxes there stop getting it.
+- DeskHoot keeps checking the DNS records by itself for 30 days. After that, select **Check now**.
+- A domain belongs to one DeskHoot project. How many your project can have shows beside **Add domain** once you have one.
+- A domain cannot be removed while an email uses an address on it.
+
+<Warning>
+  If a connected domain stops passing its check, emails to its addresses are not received until it is fixed.
+</Warning>
+
+<Card title="Connect your domain" icon="world-www" href="/email/domain" horizontal>Records, statuses and troubleshooting.</Card>
+
+## User identity
+
+[**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity) holds the signing keys your website uses to vouch for signed-in customers, and your **Public project ID**.
+
+- A signing key's secret is shown once. **Copy Key ID** gives the key's ID at any time.
+- Several keys can be active at once, so you can switch your server to a new one before you revoke the old one.
+- Revoking a key signs out every customer who was signed in with it.
+- The **Public project ID** starts with `prj_`. It is safe in your website's code; on its own it cannot sign anyone in.
+
+<Warning>
+  Keep the signing secret on your server. Anyone who has it can sign in to your chat as any of your customers.
+</Warning>
+
+<Columns cols={2}>
+  <Card title="Verified customers" icon="id" href="/customers/verified">What verified customers get, and replacing a key.</Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">For developers: sign each customer on your server.</Card>
+</Columns>
+
+## Connected apps
+
+[**Settings › Connected apps**](https://app.deskhoot.com/app/settings?tab=connected) lists every AI agent and app you let into the project, and takes them out again.
+
+**Connect an agent** gives you what to hand over:
+
+<Columns cols={2}>
+  <Card title="A coding agent" icon="terminal-2">
+    Claude Code, Codex, Cursor and the like. Copy the prompt and give it to the agent. It shows you a link to allow it.
+  </Card>
+  <Card title="An AI app" icon="plug-connected">
+    Claude, ChatGPT and other apps that take a connector. Add `https://app.deskhoot.com/mcp`, sign in and allow it.
+  </Card>
+</Columns>
+
+| | How it works |
+| --- | --- |
+| **Who can let one in** | Only an admin of the project. On the page that asks you to allow it, you pick the areas it may change. |
+| **What it can change** | Only those areas: Settings, Team, Inboxes, Widgets, User identity, Email, AutoPilot and Tools. Opened, each row shows them under **Can change**. |
+| **What it never gets** | Your customers, their conversations, Analytics or the activity log. |
+| **How long it lasts** | A coding agent's access lasts 30 days, and its row counts the days left. An app that signed in stays until you remove it. |
+| **When it ends early** | When the admin who let it in leaves the project or stops being an admin. An app that signed in is also cut off if its sign-in turns up in two places at once; connect it again. |
+| **What it did** | Its row shows its last three changes. Every change it makes is in the [activity log](#data-and-activity) under its name. |
+
+**Remove** stops it at once. To let it in again, connect it again.
+
+<Note>
+  API keys you make yourself are not listed here. They are under [Data and activity](#data-and-activity).
+</Note>
+
+<Card title="Set up with an AI agent" icon="robot" href="/agents" horizontal>The prompt and the connector address.</Card>
+
+## Data and activity
+
+[**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data) has the activity log, data exports, API keys and deleted customers.
+
+| Part | Who | How it works |
+| --- | --- | --- |
+| **Activity log** | Admins | Every change to the project, newest first, 100 at a time. Search and the area filter only look through what is loaded, so **Load older activity** first. A change made by a key or a connected app shows its name; one DeskHoot made by itself shows **System**. |
+| **Data exports** | Owner only | A zip of your customers and conversations, for a developer or another tool. Only the owner who asked can download it, and only for a while. |
+| **API keys** | Admins | Let your server create and update customers and their details. A key cannot read anything. It is shown once. |
+| **Deleted customers** | Owner only | Customers whose data was deleted, from a conversation or with an API key. **Restore** works until their data is erased for good. |
+
+<Danger>
+  Once a deleted customer's data is erased, it cannot be brought back.
+</Danger>
+
+<Card title="Data, exports and API keys" icon="key" href="/account/data" horizontal>Exports, deleting customer data and keys in full.</Card>

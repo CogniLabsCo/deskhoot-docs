@@ -1,0 +1,113 @@
+---
+title: "Smart routing"
+description: "AI reads each new conversation and sends it to the right inbox"
+icon: "/images/icons/smart-routing.svg"
+---
+
+**Smart routing** reads a customer's first message and sends the conversation to the [inbox](/team/inboxes) that should answer it, such as Billing or Technical. It works on widgets and on emails, and each one has its own setting. During project setup it is called **Auto routing**.
+
+<Info>
+  Smart routing does not need AutoPilot or any data source, and it is not counted as an AutoPilot answer. It never answers the customer.
+</Info>
+
+## How it decides
+
+<Steps>
+  <Step title="The conversation starts in the Not sure? inbox" icon="inbox">
+    The inbox under **Not sure? Send to**, with nobody assigned. Auto-assign waits until routing is done.
+  </Step>
+  <Step title="AI reads it" icon="/images/icons/smart-routing.svg">
+    The customer's messages so far (up to 5, about 2,000 characters), the subject of an email, and the name and **Description** of each inbox it may pick.
+  </Step>
+  <Step title="It moves, or stays" icon="arrows-exchange">
+    If AI is at least half sure of another inbox, the conversation moves there. Otherwise it stays.
+  </Step>
+  <Step title="Assignment" icon="user-check">
+    The inbox's [assignment](/team/assignment) decides who gets it.
+  </Step>
+</Steps>
+
+<Tip>
+  AI goes by each inbox's **Description**, up to 200 characters, set on the inbox's General page under [**Inboxes**](https://app.deskhoot.com/app/inboxes). Say what lands there, such as "Refunds, invoices and failed payments". An inbox with no description is judged by its name alone. The **Not sure? Send to** inbox is also AI's pick when no other inbox clearly fits.
+</Tip>
+
+## When it does not move the conversation
+
+| If | The conversation |
+| --- | --- |
+| **AI is less than half sure** | Stays in the **Not sure? Send to** inbox. |
+| **There is only one inbox to pick** | Stays there too. Smart routing needs two different inboxes between **Pick from these inboxes** and **Not sure? Send to**. |
+| **A teammate got there first** | Stays where it is: once someone replied, took or was assigned it, or it was resolved or marked as spam. |
+| **AI cannot be reached** | It is retried once at most, then the conversation stays. |
+
+A reply to an earlier email or an open chat joins its conversation, and Smart routing does not run again. A conversation that starts from a reply to an archived one begins in the old one's inbox, and Smart routing may then move it.
+
+## Asking first
+
+On a widget, **Ask first when unsure** is on to begin with. A chat that only says hello, or asks for help without saying with what, gets your question once, as a message from your business. Their answer is read together with their first message.
+
+| | What happens |
+| --- | --- |
+| **The question** | Starts as "Thanks for reaching out! So we can connect you with the right person, could you share a few details about what you need help with?" You can write your own, up to 400 characters. |
+| **No answer in 15 minutes** | The chat stays in the **Not sure? Send to** inbox and is assigned there. |
+| **AutoPilot is on** | No 15-minute limit: the question waits under **AutoPilot**. If the customer never answers, the chat closes after a quiet day. |
+| **Not asked** | In an email, after AutoPilot has already answered, or when a [suggested question's preset answer](/widgets/customize#suggested-questions) started the chat. |
+
+## What customers see
+
+| Where | They see |
+| --- | --- |
+| **In the chat** | "Finding the right person" with typing dots while AI decides, then "An agent will connect with you soon." or the teammate who joined. While AutoPilot answers, they see it typing instead. |
+| **The question** | Only in the chat. It is never emailed. |
+| **By email** | Nothing. |
+
+Customers are never told which inbox was picked, or that the conversation moved.
+
+## What your team sees
+
+- While AI decides, the conversation waits in the **Not sure? Send to** inbox with no owner.
+- After a move, a line in the conversation reads, for example, "Smart Routing sent this to Billing · 82% sure". Only your team sees it.
+
+## With AutoPilot
+
+Routing goes first. AutoPilot answers once the conversation is in its inbox, and waits about 10 seconds for routing at most. While AutoPilot answers, the conversation sits in that inbox under **AutoPilot**, with nobody assigned and nobody notified.
+
+| When AutoPilot hands off | The inbox |
+| --- | --- |
+| **AutoPilot decides to**, such as when the customer asks for a person, your data sources do not have the answer, or a procedure step says so | AutoPilot picks it again, from the same inboxes, reading the whole conversation. The line reads "AI assistant moved this from Support to Billing". If it is not sure, the conversation stays where it is. |
+| **For any other reason**, such as a limit, a message with only files, spam, or AutoPilot being switched off | Stays where it is. |
+
+See [Handing off to a person](/autopilot/handoff).
+
+## Set it up
+
+Admins turn it on for each widget or email on its **Routing** page: choose **Smart routing**, keep or trim **Pick from these inboxes** (it starts with all your inboxes), pick the **Not sure? Send to** inbox, and save. It applies to conversations that start afterwards.
+
+<Columns cols={2}>
+  <Card title="On a widget" icon="route" href="/widgets/routing#smart-routing">
+    Smart routing, Menu or One inbox for each chat widget.
+  </Card>
+  <Card title="On an email" icon="arrows-split-2" href="/email/routing#smart-routing">
+    Smart routing or One inbox for each address.
+  </Card>
+</Columns>
+
+- **During setup.** Picking **Auto routing** under "Where should chats go?" turns it on for your first widget, with every inbox you made, and your default inbox (**Support**) as the **Not sure? Send to** inbox.
+- **With your AI agent.** An [agent you connect](/agents) can set routing for any widget or email.
+
+<Warning>
+  An inbox that Smart routing can pick cannot be archived or deleted. Take it out of the routing first.
+</Warning>
+
+## Your customers' data
+
+To pick an inbox, DeskHoot sends the customer's first messages, an email's subject, your project's name and your inboxes' names and descriptions to an AI model, through a provider that neither keeps nor trains on them. A widget or email that does not use Smart routing sends nothing for it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Inboxes" icon="stack-2" href="/team/inboxes">Members, leaders and the default inbox.</Card>
+  <Card title="Assignment" icon="user-check" href="/team/assignment">Who gets a conversation once it lands.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation to your team.</Card>
+  <Card title="AutoPilot on your channels" icon="broadcast" href="/autopilot/channels">Where AutoPilot answers.</Card>
+</CardGroup>

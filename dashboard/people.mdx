@@ -1,0 +1,61 @@
+---
+title: "People"
+description: "Who is on your project, and who is invited"
+icon: "users"
+---
+
+Everyone on your project, and the invitations still waiting. Only admins can open People, in the Admin view. Agents and leaders see their teammates on [**Your inboxes**](https://app.deskhoot.com/app/team) instead.
+
+## Members
+
+[**People › Members**](https://app.deskhoot.com/app/people?tab=members) sets each person's role, inboxes, conversation limit and status.
+
+| Change | When it applies | What else happens |
+| --- | --- | --- |
+| **Role** | As soon as you pick it. There is no Save. | **Admin to Agent**: they keep only the inboxes they were added to themselves (an admin who joined by invitation keeps the [default inbox](/team/inboxes#the-default-inbox)). Their conversations in other inboxes go back to Unassigned, and invitations they sent are revoked. |
+| **Inboxes** | When you select **Save** in the dialog. | Leaving an inbox sends their open conversations there back to Unassigned. Admins are in every inbox, so this changes nothing for them. |
+| **Active conversation limit** | When you save the teammate. | Only [Auto-assign](/team/assignment) keeps to it. People can still claim or be given more. **Workload** shows how many they hold against it. |
+| **Status** | At once. | **Off for the day** lasts until 9:00 tomorrow by your clock. **Hand back** is ticked when they hold conversations. They see who set their status. |
+| **Remove** | At once, after you confirm. | Their conversations go back to Unassigned, their own quick replies are deleted, invitations they sent are revoked, and their seat is freed. |
+
+<Note>
+  The owner's role is fixed, and so is your own. Neither can be selected for a change to several people. **Leader** is not a role here: it is set per inbox, on the inbox's [Members page](/dashboard/inboxes#members).
+</Note>
+
+**Change several people at once.** Tick them (Shift-click picks a range), then change their inboxes, role or chat limit, or remove them. While the list is filtered to one inbox, **Add to** puts everyone selected in that inbox in one step. In the inboxes dialog, a dash means some of them are in that inbox; only the inboxes you click are changed. If some changes fail, the message names who, and they stay selected so you can try again.
+
+<Warning>
+  A new teammate starts as **Away**, so Auto-assign gives them nothing until they switch to **Available**. You can switch them from the **Status** column.
+</Warning>
+
+To make another admin the owner, the owner selects the pencil beside that admin, then **Access controls** › **Make owner**. The owner then becomes an admin.
+
+<Columns cols={2}>
+  <Card title="Manage teammates" icon="users" href="/team/people">Roles, limits, removing and ownership in full.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
+</Columns>
+
+## Invitations
+
+[**People › Invitations**](https://app.deskhoot.com/app/people?tab=invitations) lists the latest 100 invitations: <Badge>Pending</Badge> with the days left, <Badge>Expired</Badge>, <Badge>Accepted</Badge> and <Badge>Revoked</Badge>.
+
+**Invite** opens the same panel from both pages.
+
+- Paste several addresses at once, separated by commas, spaces or new lines. `Name <address>` works too. Addresses that are already members, already invited or not valid are marked and left out.
+- An **Agent** needs at least one inbox. Your default inbox is ticked to begin with. An **Admin** joins every inbox, so the inbox list is locked.
+- Each invitation holds a seat until it is accepted, revoked or expires. **Send** turns off when you have more addresses than free seats.
+- Each address is sent on its own. If some fail, the rest still go out, and the message names the ones that did not.
+
+| Action | Works on | What it does |
+| --- | --- | --- |
+| **Resend** | Pending or expired | Sends a new invitation with 7 new days, and revokes the old link. It needs a free seat, and an address can only be sent one invitation an hour. |
+| **Revoke** | Pending | The link stops working and the seat is free again. |
+
+<Note>
+  An invitation also turns **Revoked** when the admin who sent it becomes an agent or leaves the project.
+</Note>
+
+<Columns cols={2}>
+  <Card title="Invite people" icon="user-plus" href="/team/invite">What the invited person does, limits, and fixes.</Card>
+  <Card title="Away and Available" icon="moon" href="/conversations/availability">Choose when new conversations come to you.</Card>
+</Columns>

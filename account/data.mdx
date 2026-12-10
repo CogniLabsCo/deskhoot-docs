@@ -6,10 +6,6 @@ icon: "key"
 
 Open [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data). Admins can open it. Exports and deleted customers are for the project owner only.
 
-<Info>
-  Several steps here ask for your password. If you sign in only with Google, set a password first under [Sign-in methods](/account/you#sign-in-methods).
-</Info>
-
 ## Activity log
 
 The log records changes to your project: settings, widgets, inboxes, teammates, customers, tools, keys and more.
@@ -20,16 +16,15 @@ A change made with an API key, or by an AI agent you let in, shows the key's or 
 
 ## Data exports
 
-Only the project owner can export. DeskHoot asks for your password first.
+Only the project owner can export.
 
 - While it shows **Preparing…**, reload the page to see **Ready** or **Failed**.
-- Download it within 15 minutes of confirming your password. Later than that, sign out and back in first.
 - The file stays for 24 hours.
 
 | | An export |
 | --- | --- |
 | **Holds** | Customers, conversations, messages, events, ratings and details from your website. Private notes are included. |
-| **Leaves out** | Attached files, and form answers. For those, use **Export CSV** under [Leads](/customers/list#leads-and-collected-data). |
+| **Leaves out** | Attached files, and form answers. For those, use **Export** under [Leads](/customers/list#leads-and-collected-data). |
 | **Is** | A zip of data files, one for each kind of record, for a developer or another tool. They do not open as a spreadsheet. |
 | **Limits** | Up to 3 an hour, and up to 100 MB. Only the owner who asked can download it. Not while a customer's data is being erased. |
 
@@ -41,14 +36,14 @@ Only the project owner can export. DeskHoot asks for your password first.
 
 In the dashboard, only the project owner can do this, from a conversation. A server with an [API key](#api-keys) that can delete customers can do it too.
 
-Open a conversation with the customer, then [**Conversation details**](/conversations/reply#the-customer-beside-the-conversation), and select **Delete customer data**. DeskHoot asks for your password.
+Open a conversation with the customer, then [**Conversation details**](/conversations/reply#the-customer-beside-the-conversation), and select **Delete customer data**. Type `DELETE CUSTOMER` to confirm.
 
 | When | What happens |
 | --- | --- |
 | **Straight away** | The customer and their conversations leave your lists, and open conversations are resolved. They lose access to their chat. If they write again as a guest or by email, they start as a new customer. |
 | **After 30 days** | Every message in their conversations is emptied, your team's replies and private notes included. Their files, form answers, details and rating comments are erased for good. They show as "Deleted customer". |
 
-To bring a customer back within the 30 days, select **Restore** beside them under **Deleted customers** and confirm your password. They return to your lists, and their conversations stay resolved. A guest does not get their old chat back in their browser.
+To bring a customer back within the 30 days, select **Restore** beside them under **Deleted customers**. They return to your lists, and their conversations stay resolved. A guest does not get their old chat back in their browser.
 
 <Danger>
   After 30 days the data cannot be brought back.
@@ -60,7 +55,7 @@ AI agents and apps you let in are not listed here. See and remove them under [**
 
 An API key lets your own server send customer details to DeskHoot. A key cannot read conversations.
 
-Creating a key asks for your password. Tick **Can also delete customers** only if your server needs it. The key is shown only once, so copy it then.
+Tick **Can also delete customers** only if your server needs it. The key is shown only once, so copy it then.
 
 | | An API key |
 | --- | --- |

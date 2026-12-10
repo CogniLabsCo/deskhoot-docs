@@ -1,0 +1,146 @@
+---
+title: "Widgets"
+description: "Your chat widgets, and each one's five pages"
+icon: "message-circle"
+---
+
+[**Channels › Widgets**](https://app.deskhoot.com/app/channels?tab=widgets) lists your chat widgets: the website each one is on, how it routes, the inboxes its chats land in and whether AutoPilot answers first. Select a widget to open its five pages.
+
+<Info>
+  Channels is in the Admin view, so only admins open these pages. Each page keeps your changes in the **Unsaved changes** bar until you save. Renaming a widget, making it the default and deleting it apply at once.
+</Info>
+
+| In the list | What it means |
+| --- | --- |
+| **Not installed · No website yet** | The widget has no [allowed website](/widgets/websites), so it loads nowhere. |
+| **Not installed · Waiting for the first visit** | It has websites, but nobody has opened the chat on one yet. A page with the code that nobody opens the chat on does not count. |
+| **Live since** | The day the chat was first opened on an allowed website. It stays, also after you remove the code. |
+| **Direct** | Routing is **One inbox**. |
+| **Unpublished changes** | Look changes saved by an older version of the Customize page. Open **Customize** to save or discard them. |
+
+**New widget** asks only for a name. The widget starts with your default widget's look (with the nudge off), sends to your default inbox, is allowed on the website you set your project up with, and has AutoPilot off and **Full email conversations**. It gets its own install code.
+
+<Card title="Manage widgets" icon="square-plus" href="/widgets/manage" horizontal>
+  What a new widget starts with, the Install ID, the default widget and deleting.
+</Card>
+
+## Customize
+
+How the chat looks and what it says, on [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize): the chat button, the welcome, the first message, suggested questions and the nudge. You type the words straight onto the previews.
+
+- **Save puts it live.** There is nothing to publish. Websites show the change within a minute; a page already open keeps the old look until it is reloaded.
+- **Each widget has its own look.** A new widget copies your default widget's, with the nudge off.
+- **Menu routing changes this page.** A widget on [Menu](/widgets/routing#menu) always starts with a button, and shows no suggested questions, also not on the nudge.
+- **The widget itself is managed here.** The pencil beside its name renames it or makes it the default. Customers never see the widget's name; they see the **Support title**.
+
+<Warning>
+  Making another widget the default switches every website whose code names no widget to it straight away, with its look, routing and allowed websites. A widget cannot be deleted while it is the default, or once customers have chatted through it.
+</Warning>
+
+<Card title="Customize" icon="palette" href="/widgets/customize" horizontal>
+  Every setting on the page, suggested questions and the nudge.
+</Card>
+
+## Routing
+
+Which inbox gets each new chat from this widget, on [**Routing**](https://app.deskhoot.com/app/channels?tab=widgets&page=routing).
+
+<Columns cols={3}>
+  <Card title="One inbox" icon="inbox">
+    Every chat goes to the same inbox. A new widget starts here, on your default inbox.
+  </Card>
+  <Card title="Smart routing" icon="/images/icons/smart-routing.svg" href="/team/auto-routing">
+    AI reads the first message and picks the inbox.
+  </Card>
+  <Card title="Menu" icon="list">
+    The customer picks one of up to 8 options before writing.
+  </Card>
+</Columns>
+
+- **New chats only.** A saved change applies to chats that start afterwards. Open chats stay in their inbox.
+- **Routing goes first, then AutoPilot.** With Smart routing, AutoPilot picks the inbox again when it decides to hand off. With a Menu, it knows the option picked, and the option's auto-reply is not sent.
+- **After routing,** the inbox's [assignment](/team/assignment) decides who gets the chat.
+
+<Warning>
+  An inbox this widget can send chats to cannot be archived or deleted until you change the routing.
+</Warning>
+
+<Card title="Routing" icon="route" href="/widgets/routing" horizontal>
+  The three ways in full, and what the customer sees with each.
+</Card>
+
+## AutoPilot
+
+Whether AI answers this widget's new chats before your team, on [**AutoPilot**](https://app.deskhoot.com/app/channels?tab=widgets&page=autopilot). [**AutoPilot › Channels**](https://app.deskhoot.com/app/ai?tab=channels) lists the same switch for every widget and email.
+
+| When | What happens |
+| --- | --- |
+| **No data source is ready** | The switch is locked, with **Add data sources first**. A switch that is already on can still be turned off. |
+| **You switch it on** | It answers chats that start after you save. Chats already open stay with your team. |
+| **You switch it off** | Chats AutoPilot is answering go to your team on the customer's next message. |
+| **A chat reaches 25 AI answers** | The customer's next message goes to your team. |
+
+**Special instruction** is one note for this widget only, up to 1,000 characters. It is added to your [Instructions](https://app.deskhoot.com/app/ai?tab=instructions) for chats on this widget, and does not replace them.
+
+<Card title="AutoPilot on your channels" icon="broadcast" href="/autopilot/channels" horizontal>
+  The switch, the Special instruction, and how a widget differs from an email.
+</Card>
+
+## Notification
+
+What this widget's customers get by email when a reply stays unseen in the chat, on [**Notification**](https://app.deskhoot.com/app/channels?tab=widgets&page=notification).
+
+<Columns cols={3}>
+  <Card title="Full email conversations" icon="mail">
+    The reply itself. They can answer by email. A new widget starts here.
+  </Card>
+  <Card title="Notifications only" icon="bell">
+    A short note with an **Open chat** button.
+  </Card>
+  <Card title="Don't email" icon="mail-off">
+    Nothing. **Send from** is hidden, and your choice of address is kept.
+  </Card>
+</Columns>
+
+- **Only verified customers get it.** A guest never does: only a customer your website signed in with a verified email address.
+- **After 5 minutes.** If the customer has not seen the reply or written back by then, one email goes out with every reply they missed.
+- **Send from** is one of your [Emails](https://app.deskhoot.com/app/channels?tab=emails). Left as it is, it is your main address.
+- **Email conversations are not affected.** A conversation that started by email is always answered by email.
+
+**Recent emails** lists the last 100 emails in and out of your project, and whether each one went out.
+
+<Card title="Notification" icon="bell" href="/widgets/notification" horizontal>
+  Who the email comes from, its limits, replies by email and unsubscribing.
+</Card>
+
+## Install
+
+Where this widget may load, its code, two options and whether it is live, on [**Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).
+
+| | How it works |
+| --- | --- |
+| **Allow your websites** | The chat loads only on these, up to 20. Each subdomain is its own website. Adding and removing take effect when you save. |
+| **Removing a website** | Chats open on it end within seconds of saving. Their conversations stay in your inbox. |
+| **The code** | The same on every page. Your default widget's code needs no `data-inbox`; any other widget's carries its Install ID, which never changes, also when you rename the widget. The **AI agent** tab gives you a prompt for [your coding agent](/agents) instead. |
+| **Read receipts** | This widget only. It also decides whether a reply the customer already saw is still emailed. |
+| **User identity** | Signing keys shared by every widget, set up on [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). |
+| **Check it's live** | **Installed** shows the first time someone opens the chat on an allowed website. While you wait, the page checks every few seconds. |
+
+<Warning>
+  On a website that is not allowed, the button shows plain blue and the chat says "Chat is unavailable."
+</Warning>
+
+<Columns cols={2}>
+  <Card title="Installation" icon="code" href="/install/website">
+    Add the code to your website, with guides for website builders.
+  </Card>
+  <Card title="Allowed websites" icon="shield-check" href="/widgets/websites">
+    What counts as a website, and what removing one does.
+  </Card>
+  <Card title="Read receipts" icon="checks" href="/widgets/read-receipts">
+    What customers and your team see with it on or off.
+  </Card>
+  <Card title="Verify users" icon="fingerprint" href="/sdk/identify">
+    For developers: show signed-in customers as verified.
+  </Card>
+</Columns>

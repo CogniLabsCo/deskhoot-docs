@@ -1,0 +1,44 @@
+---
+title: "Quick replies"
+description: "Saved answers you insert with a slash"
+icon: "message-bolt"
+---
+
+[**Quick replies**](https://app.deskhoot.com/app/replies) holds the answers you save to insert into a reply with `/` and their shortcut. It is in the Support view, for agents, leaders and admins.
+
+<Columns cols={2}>
+  <Card title="Only me" icon="lock">
+    Yours alone. Anyone can make one. Admins cannot see it. It is deleted when you leave or are removed from the project.
+  </Card>
+  <Card title="The project" icon="users">
+    Everyone on the project sees and uses it. Only admins make, change or delete one. It stays when its author leaves.
+  </Card>
+</Columns>
+
+## How it works
+
+- A new reply is **Only me**. Only admins get **Available to**, to share it with the project.
+- Agents and leaders see the project's replies on this page, but cannot save changes to them.
+- `{{customer.name}}` and `{{agent.name}}` are filled in when the reply is inserted, so you see the real names before you send. The preview uses sample names.
+- A reply can [ask the customer](/conversations/reply#ask-the-customer) something, with options or a slider. Its text is then the question.
+- In the reply box, `/` shows up to 5 matches, the ones you use most first. Each person's order is their own.
+- Changes to project replies are listed in [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data).
+
+<Warning>
+  **Delete reply** deletes it straight away, without asking. It cannot be undone.
+</Warning>
+
+<Info>
+  Only the first 200 replies by title can be used: your own and the project's, counted together. A reply past that is not listed here or in the reply box.
+</Info>
+
+<Card title="Quick replies guide" icon="message-bolt" href="/conversations/quick-replies" horizontal>
+  Shortcuts, names in a reply, and inserting one.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Replies, private notes, files and commands.</Card>
+  <Card title="Conversations" icon="messages" href="/dashboard/conversations">Every conversation you can open, by state.</Card>
+</CardGroup>

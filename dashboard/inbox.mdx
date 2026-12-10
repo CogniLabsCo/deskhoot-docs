@@ -1,0 +1,84 @@
+---
+title: "Inbox"
+description: "Everything you have to handle, by whose turn it is"
+icon: "inbox"
+---
+
+[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation that is yours to handle, split by whose turn it is. It is in the Support view, for agents, leaders and admins.
+
+<Columns cols={2}>
+  <Card title="To do" icon="list-check" href="#to-do">
+    Your move: a customer is waiting, or a teammate mentioned you.
+  </Card>
+  <Card title="Waiting" icon="hourglass" href="#waiting">
+    Their move: you answered, or it is snoozed.
+  </Card>
+</Columns>
+
+<Tip>
+  The (i) next to the list's title shows how conversations move between the tabs.
+</Tip>
+
+## To do
+
+[**Inbox › To do**](https://app.deskhoot.com/app/inbox?tab=todo) is what needs you now. A conversation is here when one of these is true:
+
+| When | The row says |
+| --- | --- |
+| **A customer wrote and no teammate has answered yet** | <Badge color="orange">Reply owed</Badge>, and how long they have waited |
+| **It came back from a snooze, or a teammate reopened it** | <Badge color="blue">Open</Badge> |
+| **A note mentions you and you have not read it yet** | <Badge color="purple">Mentioned you</Badge>, with the note as the preview |
+
+It moves to **Waiting** when you or a teammate reply, or snooze it. It leaves the Inbox when it is resolved, marked as spam, or given to someone else.
+
+- The sidebar counts To do and Waiting. With **Inbox** folded, the To do count sits next to it. A chime plays when To do goes up, if sound is on.
+- A mention puts the conversation here even when it is resolved, owned by someone else, or in an inbox you are not in. It leaves once you have read past the note, unless it is yours for another reason.
+- Replying in a conversation nobody owns makes it yours, as if you had claimed it, unless it is escalated. A private note does not. See [Assign](/conversations/manage#assign).
+
+<Note>
+  If the customer wrote again while you were typing, your reply only answers what you had seen. The rest is still owed, so the conversation stays in To do.
+</Note>
+
+## Waiting
+
+[**Inbox › Waiting**](https://app.deskhoot.com/app/inbox?tab=waiting) is still yours, but nothing is owed right now.
+
+| Why it is here | The row says | It goes back to To do |
+| --- | --- | --- |
+| **Your team replied** | <Badge color="gray">Waiting on customer</Badge> | When the customer writes. |
+| **It is snoozed** | <Badge color="gray">Snoozed · back</Badge> and the day | At the snooze time, or sooner if the customer writes. The owner and admins get "A customer is waiting". |
+
+<Info>
+  Nothing leaves the Inbox because time passes. A conversation where the customer never writes back stays in Waiting until someone resolves it.
+</Info>
+
+See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#resolve).
+
+## Whose conversations are here
+
+The Inbox only holds conversations that are yours or nobody's, plus mentions. Within that, you only see what [your role can open](/team/roles#who-can-see-a-conversation).
+
+| Role | Your Inbox holds |
+| --- | --- |
+| **Agent** | Conversations you own, and ones nobody owns in your inboxes, except escalated ones. |
+| **Leader** | Conversations you own, and ones nobody owns in your inboxes. Unclaimed escalations in the inboxes you lead are labelled <Badge color="red">Escalated</Badge>. Your agents' conversations are not here: find them in [Conversations › Open](/dashboard/conversations#open) with the owner filter. |
+| **Admin** | Conversations you own, and ones nobody owns in every inbox, escalations included. |
+
+A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone claims it, replies in it, or [auto-assign](/team/assignment) gives it to someone.
+
+<Warning>
+  Conversations AutoPilot is answering are in nobody's Inbox. They arrive when AutoPilot hands off or a teammate takes over. To watch them, use [Conversations › Open](/dashboard/conversations#open) with the owner set to **AutoPilot**.
+</Warning>
+
+- **Bold** rows are unread: you have never opened it, the customer wrote since you last read it, a note mentions you, or you marked it unread. Opening it makes it plain. It does not move it.
+- **Mark as unread** and **Mark as read** in the right-click menu are for you only.
+- Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the tab you are on.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Conversations" icon="messages" href="/dashboard/conversations">Every conversation you can open, by state.</Card>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
+  <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
+  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+</CardGroup>

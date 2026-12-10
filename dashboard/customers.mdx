@@ -1,0 +1,87 @@
+---
+title: "Customers"
+description: "Everyone you support, what they filled in, and who is blocked"
+icon: "address-book"
+---
+
+[**Customers**](https://app.deskhoot.com/app/customers?tab=all) lists the people behind your conversations and what they typed into your forms. Only admins can open it, in the Admin view. Leaders and agents see a customer beside each [conversation](/conversations/reply#the-customer-beside-the-conversation) instead.
+
+## All customers
+
+[**Customers › All customers**](https://app.deskhoot.com/app/customers?tab=all) lists everyone who opened your chat, was signed in by your website, or emailed you, also people who never wrote.
+
+| | How it works |
+| --- | --- |
+| **Identified** | Signed in by your website or added by your server. Everyone else is a **Guest**, people who only emailed you included. See [Verified customers](/customers/verified). |
+| **With active conversations** | Has a conversation that is not resolved. Spam does not count. |
+| **The counts on the tiles** | Follow your search and **Last active**, so each tile shows how many you would see by picking it. |
+| **Last activity** | Their last message, or for an identified customer the last time your website signed them in. Opening the chat without writing does not change it. |
+| **View conversations** | Opens all of their conversations in a side panel. Picking one opens it in [Conversations](https://app.deskhoot.com/app/conversations). |
+
+- A **Spammer** label means AutoPilot never answers them. **Not a spammer** in their side panel takes it off. See [Spammers](/autopilot/guardrails#spammers).
+- You cannot merge two customers by hand. DeskHoot joins a guest who later signs in on your website to their account.
+- A [deleted customer](/account/data#delete-customer-data) leaves the list at once. The owner can restore them for 30 days in [**Settings › Data & activity**](https://app.deskhoot.com/app/settings?tab=data).
+
+<Card title="Customers, leads and blocked" icon="address-book" href="/customers/list" horizontal>
+  Identified and guest customers, and how DeskHoot joins them.
+</Card>
+
+## Leads
+
+[**Customers › Leads**](https://app.deskhoot.com/app/customers?tab=leads) lists what customers filled in on your **Collect leads** [forms](/tools/forms). Leads from every form show together until you pick one.
+
+- A form is only filled in inside a chat, sent by your team with its `/` command or by AutoPilot. Email conversations never add to this list.
+- **Customer** shows their name only when your website signed them in. Otherwise it says **Guest**, even when they typed a name into the form.
+- The page shows the newest 200. **Export** puts up to 5,000 in one file.
+- **Received** and the export's dates use your project's time zone, set in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general).
+- Each export is recorded in the [activity log](/account/data#activity-log).
+- Selecting a row opens the conversation the form was filled in.
+
+<Card title="Forms" icon="forms" href="/tools/forms#where-the-answers-go" horizontal>
+  Make a form, send it, and export the answers.
+</Card>
+
+## Collected data
+
+[**Customers › Collected data**](https://app.deskhoot.com/app/customers?tab=data) lists what customers filled in on your **Collect data** [forms](/tools/forms), one form at a time. It opens on the form with the newest answers.
+
+Everything under [Leads](#leads) applies here too: how forms are sent, the 200 shown and 5,000 exported, and the time zone.
+
+<Warning>
+  When a customer's data is deleted, their form answers are erased with it after 30 days, and leave every export made after that.
+</Warning>
+
+<Card title="Forms" icon="forms" href="/tools/forms#where-the-answers-go" horizontal>
+  Make a form, send it, and export the answers.
+</Card>
+
+## Blocked
+
+[**Customers › Blocked**](https://app.deskhoot.com/app/customers?tab=blocked) lists the customers you blocked, with the same tiles, search and sorting as All customers.
+
+- Admins block a customer from their conversation, with **Block customer**. It is not done from this page.
+- To unblock, select **View conversations**, then **Unblock** at the top of the panel. They can write again straight away.
+- Blocking and unblocking leave a line in their open conversations, or their latest one when all are resolved.
+
+| | Who it affects | What happens |
+| --- | --- | --- |
+| **Mark as spam** | One conversation | It moves to Spam, and is left out of [Analytics](/dashboard/analytics) and the customers counted on [Billing](/dashboard/billing#this-month). |
+| **Mark customer as spammer** | The person | They can still write, but AutoPilot never answers them. Not listed here. |
+| **Block customer** | The person | They cannot send messages in the chat. Their emails are turned away, and your replies are not emailed to them. |
+
+<Warning>
+  Blocking a guest only blocks that browser. In another browser they start as a new guest.
+</Warning>
+
+<Card title="Spam and block" icon="ban" href="/conversations/manage#spam-and-block" horizontal>
+  Who can mark spam, mark spammers and block.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Customers, leads and blocked" icon="address-book" href="/customers/list">The people behind your conversations.</Card>
+  <Card title="Verified customers" icon="id" href="/customers/verified">Know who you are talking to.</Card>
+  <Card title="Forms" icon="forms" href="/tools/forms">Ask for details in the chat.</Card>
+  <Card title="Data, exports and API keys" icon="key" href="/account/data">Exports, deleted customers and keys.</Card>
+</CardGroup>

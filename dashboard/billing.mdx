@@ -1,0 +1,90 @@
+---
+title: "Billing"
+description: "Your plan, this month's use and file storage"
+icon: "credit-card"
+---
+
+[**Billing**](https://app.deskhoot.com/app/billing) shows your project's plan, what it used this month, and its file storage. Billing is per project.
+
+| Role | Can |
+| --- | --- |
+| **Owner** | Everything on the page: change the plan, and **Manage payments**. |
+| **Other admins** | See the page. Its buttons are greyed out. |
+| **Leaders and agents** | Not open it. It is in the Admin view. |
+
+## Plan status
+
+The badge beside **Current plan** comes from Stripe.
+
+| Badge | What it means |
+| --- | --- |
+| <Badge color="green">Active</Badge> | Paid for. Its limits apply. |
+| <Badge color="orange">On hold</Badge> | A payment did not go through. The page still names your plan, but its limits stop applying until the payment is settled under **Manage payments**. Until then the plan cannot be changed. |
+| <Badge color="gray">Cancelled</Badge> | The plan has ended. Its limits no longer apply. |
+
+<Note>
+  A renewal can reach DeskHoot a little after the term ends. Your plan's limits keep applying for up to 3 days while it arrives, so nothing drops at renewal.
+</Note>
+
+## This month
+
+The usage side of the page counts this month against your project's limits, and warns you from 80%.
+
+- The month does not start on the 1st. It starts on the day of the month your billing started, and moves to the last day in shorter months. A yearly plan still counts by month.
+- **Customers helped** counts each customer once a month, the first time a teammate sends them a reply they can see. Spam and [AutoPilot's](/autopilot/start) answers do not count. A guest who later signs in on your website counts once.
+- Nothing is charged for going over. At a limit that thing stops until the reset date. For customers: your team cannot reply to a customer not yet helped this month, while their messages still arrive.
+
+<Warning>
+  Changing plans starts a new month on the day you switch. The reset date moves, and **Customers helped** starts again from 0.
+</Warning>
+
+<Note>
+  **Customers helped** on [Analytics](/dashboard/analytics#conversations) counts the same thing over the period you pick, so the two rarely match.
+</Note>
+
+<Card title="When you reach a limit" icon="gauge" href="/account/billing#when-you-reach-a-limit" horizontal>
+  What stops at each limit, and when it starts again.
+</Card>
+
+## Change plan
+
+The plan button opens the plan chooser. Only the owner can use it. It is missing when plans cannot be bought in the app; then talk to DeskHoot to change yours.
+
+| You | What happens |
+| --- | --- |
+| **Pick your first plan** | You pay on Stripe's checkout page, then come back to Billing. |
+| **Switch from a plan you pay for** | A review shows what is **Due today** before you confirm. The new plan starts today at its full price, less credit for the unused time on the old one, and your saved card is charged at once. Leftover credit goes toward later payments. |
+
+A switch is refused while:
+
+- the project has more members and pending invitations than the new plan's seats. Remove some in [People](https://app.deskhoot.com/app/people?tab=members) first.
+- it has more email domains than the new plan allows. Remove some in [**Settings › Domains**](https://app.deskhoot.com/app/settings?tab=domains) first.
+- a payment is **On hold**.
+
+## Payments and invoices
+
+**Manage payments** and **Open billing portal** open Stripe's billing portal, where the owner downloads invoices and changes the card or billing address. They appear after your first payment.
+
+- **Next charge** shows the amount and date of the next renewal. A plan set to end shows **None** and the day it ends.
+- DeskHoot never sees or keeps your card details. Stripe does.
+
+## File storage
+
+The storage panel splits what your files use by type and by who sent them, with how it grew over the last 30 days.
+
+- It counts files in conversations, from customers and from your team, and your widgets' logos.
+- New files are checked for safety. They count while that happens, and the panel says how much is still being checked.
+- Files cannot be deleted one by one. Space comes back when unsent uploads are cleared after about a day, and when a [deleted customer's](/account/data#delete-customer-data) files are erased.
+
+<Card title="File storage in the Billing guide" icon="file" href="/account/billing#file-storage" horizontal>
+  What happens when storage is full.
+</Card>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Billing" icon="credit-card" href="/account/billing">Limits, payments and invoices.</Card>
+  <Card title="Seats" icon="user-plus" href="/team/invite#seats">Who takes a seat.</Card>
+  <Card title="Multiple projects" icon="folders" href="/account/projects">Each project has its own billing.</Card>
+  <Card title="Analytics" icon="layout-dashboard" href="/dashboard/analytics">How support is going.</Card>
+</CardGroup>
