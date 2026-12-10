@@ -1,91 +1,31 @@
 ---
 title: "Set up with an AI agent"
-description: "Let your AI agent set DeskHoot up for you"
+description: "Paste one prompt and your agent sets DeskHoot up"
 icon: "robot"
 ---
 
-Your AI agent can do most of the setup: put the chat on your website, show your signed-in customers by name, make your inboxes and invite your team, and set AutoPilot up from your help pages. You approve it once and answer four short questions.
+<span id="from-a-coding-agent" />
+<span id="from-an-ai-app" />
 
-<Info>
-  An agent sets things up. It cannot read your customers or conversations, pay for anything, or delete your project.
-</Info>
+<Tabs>
+  <Tab title="Coding agent">
+    Paste this into Claude Code, Codex, Cursor or any agent that works in your code.
 
-## From a coding agent
-
-For an agent that works in your website's code.
-
-<Steps>
-  <Step title="Give it this prompt">
     ```text
     Set up DeskHoot customer support for my site. Start at https://deskhoot.com/agents.md
     ```
-  </Step>
-  <Step title="Open the link it shows you">
-    Check that the code on the page matches the one your agent shows. Pick your project, or make a new one, choose what the agent may change, and allow.
-  </Step>
-  <Step title="Answer its questions">
-    It asks who answers support, who owns which topic, when you reply, and what AutoPilot must never promise. Each has a default, so "ok" is an answer.
-  </Step>
-  <Step title="Let it work">
-    It works through DeskHoot's setup checklist, then tells you what it did, what it left out and what is waiting for you.
-  </Step>
-</Steps>
 
-Access given this way ends after 30 days.
-
-## From an AI app
-
-For an AI app that connects to other services.
-
-<Steps>
-  <Step title="Add DeskHoot as a connector">
-    In your AI app, add a custom connector, also called a remote MCP server, with this address:
+    It shows you a link to allow it, asks a few questions, and does the rest.
+  </Tab>
+  <Tab title="Other agents">
+    For Claude, ChatGPT or any agent that takes a connector (a remote MCP server), add this address:
 
     ```text
     https://app.deskhoot.com/mcp
     ```
-  </Step>
-  <Step title="Sign in and allow">
-    The app opens DeskHoot. Pick your project, choose what the app may change, and allow. You go back to the app by yourself.
-  </Step>
-  <Step title="Ask it">
-    For example: "Set up DeskHoot for my website."
-  </Step>
-</Steps>
 
-An app connected this way stays connected until you remove it.
+    Sign in, allow it, then ask: "Set up DeskHoot for my website."
+  </Tab>
+</Tabs>
 
-## What still needs you
-
-| | Why |
-| --- | --- |
-| **Deploying your website** | The chat counts as installed when it loads in a browser, and signed-in customers show by name once your server has its signing key. |
-| **The right answers** | An agent asks you what AutoPilot should say when it does not know. It does not guess. |
-| **Who joins your team** | An agent invites the people you name. The invitation carries your name. |
-| **Stripe, Cal.com and Calendly** | You sign in to each one yourself. An agent gives you the link, and can connect your own API. |
-| **Paying, and deleting the project** | These stay with you. |
-
-## See and remove agents
-
-[**Settings › Connected apps**](https://app.deskhoot.com/app/settings?tab=connected) lists every agent and app you let in. Open one to see what it may change and what it changed last.
-
-**Remove** takes its access away at once. **Connect an agent** on the same page gives you the prompt and the address from above.
-
-Every change an agent makes is also in the [activity log](/account/data#activity-log) under its name.
-
-## Related
-
-<CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Set DeskHoot up yourself.
-  </Card>
-  <Card title="Installation" icon="code" href="/install/website">
-    Where the chat's code goes.
-  </Card>
-  <Card title="Data sources" icon="books" href="/autopilot/sources">
-    What AutoPilot answers from.
-  </Card>
-  <Card title="Data, exports and API keys" icon="key" href="/account/data">
-    Keys, and the activity log.
-  </Card>
-</CardGroup>
+Remove an agent at any time in [Settings › Connected apps](https://app.deskhoot.com/app/settings?tab=connected).
