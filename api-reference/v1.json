@@ -1732,8 +1732,8 @@
     "tags": [
      "Email"
     ],
-    "summary": "Set how an address's emails look",
-    "description": "Change how the emails customers get from this address look: replies to their emails, chat\nreplies sent by email, new-reply notices and verification codes. Keys left out stay as they are.\n\nScope: `email:write`.",
+    "summary": "Set how an address's answers look",
+    "description": "Change how the team's answers to customers' emails look when they go out from this address.\nEmails about a chat (chat replies, notices, codes) keep their own look. Keys left out stay as they are.\n\nScope: `email:write`.",
     "operationId": "set_email_design",
     "parameters": [
      {
@@ -4907,7 +4907,7 @@
      },
      "design": {
       "$ref": "#/components/schemas/EmailDesign",
-      "description": "How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`."
+      "description": "How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`."
      },
      "last_received_at": {
       "anyOf": [
@@ -5087,7 +5087,7 @@
      "footer": {
       "type": "string",
       "title": "Footer",
-      "description": "Lines at the very bottom of every email, such as a postal address."
+      "description": "Lines at the very bottom of every answer, such as a postal address."
      }
     },
     "type": "object",
@@ -5209,7 +5209,7 @@
        }
       ],
       "title": "Footer",
-      "description": "Up to 4 lines at the bottom of every email. Empty: none."
+      "description": "Up to 4 lines at the bottom of every answer. Empty: none."
      }
     },
     "additionalProperties": false,

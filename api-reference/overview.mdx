@@ -127,7 +127,7 @@ Each area has a read scope and a write scope, such as `widgets:read` and `widget
 | `inboxes` | Inboxes, their members and assignment |
 | `widgets` | Widgets: look, websites, routing and customer emails |
 | `identity` | User identity: the keys a website signs its signed-in customers with |
-| `email` | Email addresses, domains, email routing and how the emails look |
+| `email` | Email addresses, domains, email routing and how answers look |
 | `autopilot` | AutoPilot: data sources, instructions, guardrails and procedures |
 | `tools` | Integrations, actions, forms and webhooks |
 | `conversations` | Conversations and messages |
@@ -3394,7 +3394,7 @@ It answers `200` with:
     - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
     - `inbox_id` (string)
     - `routing_inboxes` (list of strings)
-  - `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+  - `design` (object): How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`.
     - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
     - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
     - `font` (string, one of `sans`, `serif`)
@@ -3402,7 +3402,7 @@ It answers `200` with:
     - `show_name` (boolean): The business name in the header.
     - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
     - `sign_off` (string): A line above the signature, such as `Best regards,`.
-    - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+    - `footer` (string): Lines at the very bottom of every answer, such as a postal address.
   - `last_received_at` (time | null): When an email last arrived here. Null: none has.
   - `created_at` (time)
 - `next_cursor` (string | null): Always null.
@@ -3446,7 +3446,7 @@ It answers `201` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
-- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+- `design` (object): How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`.
   - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
   - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
   - `font` (string, one of `sans`, `serif`)
@@ -3454,7 +3454,7 @@ It answers `201` with:
   - `show_name` (boolean): The business name in the header.
   - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
   - `sign_off` (string): A line above the signature, such as `Best regards,`.
-  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+  - `footer` (string): Lines at the very bottom of every answer, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3507,7 +3507,7 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
-- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+- `design` (object): How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`.
   - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
   - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
   - `font` (string, one of `sans`, `serif`)
@@ -3515,7 +3515,7 @@ It answers `200` with:
   - `show_name` (boolean): The business name in the header.
   - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
   - `sign_off` (string): A line above the signature, such as `Best regards,`.
-  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+  - `footer` (string): Lines at the very bottom of every answer, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3581,7 +3581,7 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
-- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+- `design` (object): How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`.
   - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
   - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
   - `font` (string, one of `sans`, `serif`)
@@ -3589,7 +3589,7 @@ It answers `200` with:
   - `show_name` (boolean): The business name in the header.
   - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
   - `sign_off` (string): A line above the signature, such as `Best regards,`.
-  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+  - `footer` (string): Lines at the very bottom of every answer, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3667,7 +3667,7 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
-- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+- `design` (object): How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`.
   - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
   - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
   - `font` (string, one of `sans`, `serif`)
@@ -3675,7 +3675,7 @@ It answers `200` with:
   - `show_name` (boolean): The business name in the header.
   - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
   - `sign_off` (string): A line above the signature, such as `Best regards,`.
-  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+  - `footer` (string): Lines at the very bottom of every answer, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 
@@ -3705,13 +3705,13 @@ It answers `200` with:
 }
 ```
 
-### Set how an address's emails look
+### Set how an address's answers look
 
 `PUT /v1/emails/{email_id}/design`
 
 MCP tool: `set_email_design`, which takes the same fields.
 
-Change how the emails customers get from this address look: replies to their emails, chat replies sent by email, new-reply notices and verification codes. Keys left out stay as they are.
+Change how the team's answers to customers' emails look when they go out from this address. Emails about a chat (chat replies, notices, codes) keep their own look. Keys left out stay as they are.
 
 Scope: `email:write`.
 
@@ -3724,7 +3724,7 @@ Send a JSON body:
 - `show_name` (boolean | null)
 - `show_agent` (boolean | null): Show who wrote each reply, and send it as them.
 - `sign_off` (string | null, up to 120 characters): One line above the signature. Empty: none.
-- `footer` (string | null, up to 300 characters): Up to 4 lines at the bottom of every email. Empty: none.
+- `footer` (string | null, up to 300 characters): Up to 4 lines at the bottom of every answer. Empty: none.
 
 ```json
 {
@@ -3747,7 +3747,7 @@ It answers `200` with:
   - `mode` (string, one of `inbox`, `smart`): `inbox`: every email goes to `inbox_id`. `smart`: Smart Routing reads it and picks one of `routing_inboxes`, falling back to `inbox_id`.
   - `inbox_id` (string)
   - `routing_inboxes` (list of strings)
-- `design` (object): How the emails customers get from this address look. Change it with `PUT /v1/emails/{email_id}/design`.
+- `design` (object): How the team's answers to emails sent to this address look. Change it with `PUT /v1/emails/{email_id}/design`.
   - `template` (string, one of `plain`, `letterhead`, `card`, `banner`, `chat`): The layout. `plain` reads like an email from a person (no header); `letterhead`, `card`, `banner` and `chat` carry the logo and name.
   - `accent_color` (string | null): The colour, like `#164bdd`. Null follows the default widget's colour.
   - `font` (string, one of `sans`, `serif`)
@@ -3755,7 +3755,7 @@ It answers `200` with:
   - `show_name` (boolean): The business name in the header.
   - `show_agent` (boolean): The teammate's or AutoPilot's name on replies and in the sender's name ("Sam from Acme"). Off: replies are signed and sent as the business.
   - `sign_off` (string): A line above the signature, such as `Best regards,`.
-  - `footer` (string): Lines at the very bottom of every email, such as a postal address.
+  - `footer` (string): Lines at the very bottom of every answer, such as a postal address.
 - `last_received_at` (time | null): When an email last arrived here. Null: none has.
 - `created_at` (time)
 

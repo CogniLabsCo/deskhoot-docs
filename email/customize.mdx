@@ -1,30 +1,23 @@
 ---
 title: "Customize"
-description: "See and change how your emails look to customers"
+description: "See and change how your answers to emails look"
 icon: "palette"
 ---
 
-Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select an email: it opens on **Customize**. The page shows every email your customers get from that address, exactly as they get it, and lets you change how they look.
+Open [**Channels › Emails**](https://app.deskhoot.com/app/channels?tab=emails) and select an email: it opens on **Customize**. The page shows your team's answer to a customer's email exactly as the customer gets it, and lets you change how it looks.
 
-Each email address has its own design. A new address starts on **Plain**.
+Each email address has its own design, used for every answer sent from it. A new address starts on **Plain**.
 
-<img className="dh-shot block dark:hidden" src="/images/email/customize-light.png" alt="The Customize page: the designs and colour on one side, the email preview on the other, and what the email holds underneath" />
-<img className="dh-shot hidden dark:block" src="/images/email/customize-dark.png" alt="The Customize page: the designs and colour on one side, the email preview on the other, and what the email holds underneath" />
+<img className="dh-shot block dark:hidden" src="/images/email/customize-light.png" alt="The Customize page: the designs, colour and font on top, the email preview, and what the email holds beside it" />
+<img className="dh-shot hidden dark:block" src="/images/email/customize-dark.png" alt="The Customize page: the designs, colour and font on top, the email preview, and what the email holds beside it" />
 
 <Check>
-  Changes wait in the **Unsaved changes** bar. **Save** puts them live for the next email that goes out. Only admins can change a design.
+  Changes wait in the **Unsaved changes** bar. **Save** puts them live for the next answer that goes out. Only admins can change a design.
 </Check>
 
-## The emails
-
-| Email | When it goes |
-| --- | --- |
-| **Email answer** | Your team answers an email a customer wrote. |
-| **Chat reply** | A customer hasn't seen a reply in the chat, so it goes to them by email. |
-| **Reply notice** | Sent instead of the reply when a widget only notifies by email. It never holds the reply's words. |
-| **Verification code** | A customer confirms their email in the chat. |
-
-Which of these a customer gets by email is set on each widget's [Notification](/widgets/notification) page.
+<Note>
+  Emails about a chat (replies a customer hasn't seen, new-reply notices, verification codes) aren't changed here. What a chat's customers get by email is set on each widget's [Notification](/widgets/notification) page.
+</Note>
 
 ## Designs
 
@@ -32,59 +25,50 @@ Which of these a customer gets by email is set on each widget's [Notification](/
 
 | Design | What it looks like |
 | --- | --- |
-| **Plain** | Replies read like an email from a person: the words, a signature, and a line on how to answer. Notices and codes sit on a band in your colour. This is how every email looked before designs. |
+| **Plain** | Reads like an email from a person: the words and a signature. This is how every answer looked before designs. |
 | **Letterhead** | Your logo and name at the top of a white page, over a line in your colour. |
 | **Card** | Your logo and name above a white card on a soft background. |
-| **Banner** | A band in your colour, with the email rising out of it. |
-| **Chat** | Each reply as a chat bubble, with who wrote it, and a button back to the chat. |
+| **Banner** | A band in your colour, with the answer rising out of it. |
+| **Chat** | Each reply as a chat bubble, with who wrote it. |
 
-**Colour** follows your default widget's colour until you pick another. **Font** is **Sans** or **Serif**. Codes always use the sans font, so every digit reads clearly.
+**Colour** follows your default widget's colour until you pick another. **Font** is **Sans** or **Serif**.
 
 <Tip>
-  Pick a light colour and DeskHoot darkens it wherever it colours words, so links and codes stay readable.
+  Pick a light colour and DeskHoot darkens it wherever it colours words, so they stay readable.
 </Tip>
 
-## What is in each email
+## What is in an answer
 
-Under the preview, **In this email** lists everything the email holds, in order. Parts with a switch or a box can be changed; the others are always there.
+Beside the preview, **In this email** lists everything the answer holds, in order. Parts with a switch or a box can be changed; the others are always there.
 
 | Part | Can you change it |
 | --- | --- |
-| **Logo** | On or off. Your logo comes from [project settings](/account/projects#project-settings); without one, the first letter of your name is shown. Plain replies have no logo. |
-| **Business name** | On or off. Plain replies have none at the top; they are signed with it. |
-| **Teammate's name** | On or off. On: a reply is signed by the person who wrote it and comes from them, such as "Sam from Acme". Off: it is signed and sent as your business alone, and AutoPilot's name is left out too. |
+| **Logo** | On or off. Your logo comes from [project settings](/account/projects#project-settings); without one, the first letter of your name is shown. **Plain** has no logo. |
+| **Business name** | On or off. **Plain** has none at the top; it signs with it. |
+| **Teammate's name** | On or off. On: an answer is signed by the person who wrote it and comes from them, such as "Sam from Acme". Off: it is signed and sent as your business alone, and AutoPilot's name is left out too. |
 | **Sign-off** | One line above the signature, such as "Best regards,". Up to 120 characters. |
 | **Footer** | Up to 4 lines at the very bottom, such as a postal address. Up to 300 characters. |
-| **The reply** and **File names** | Always there. Files aren't attached: in a chat reply each name links to the chat. |
-| **AI notice** | Always there on a reply AutoPilot wrote. |
-| **Link back to the chat** and **Unsubscribe link** | Always there on chat replies and notices. |
+| **The reply** and **File names** | Always there. Files aren't attached; their names say one came. |
+| **AI notice** | Always there on an answer AutoPilot wrote. |
 
-Every email also goes out as plain text, with the same words, for mail apps that don't show designs.
+Every answer also goes out as plain text, with the same words, for mail apps that don't show designs.
 
 ## Preview
 
-The preview is the real email, made by the same code that sends it, about a sample customer asking where her refund is.
+The preview is the real answer, made by the same code that sends it, to a sample customer asking where her refund is.
 
-- Switch between the four emails.
 - See it at **Desktop** or **Phone** width, or as **Plain text**.
-- For answers and chat replies, see a reply from a **Teammate** (you) or from **AutoPilot**.
+- See an answer from a **Teammate** (you) or from **AutoPilot**.
 
-**Send test email** sends the email you are looking at, with your unsaved changes, to your own address, from this email address. The subject starts with "Test:". It counts toward your project's daily email limit, and an address that can't send yet (a custom address whose domain isn't connected) can't send a test.
+**Send test email** sends the answer you are looking at, with your unsaved changes, to your own address, from this email address. The subject starts with "Test:". It counts toward your project's daily email limit, and an address that can't send yet (a custom address whose domain isn't connected) can't send a test.
 
-## Which design an email uses
-
-An email uses the design of the address it is sent from.
-
-| Email | Sent from |
-| --- | --- |
-| **Email answer** | The address the customer wrote to. |
-| **Chat reply**, **Reply notice** and **Verification code** | The address the widget picked on its [Notification](/widgets/notification) page, else your first email address. |
+An answer goes out from the address the customer wrote to, so it uses that address's design.
 
 ## Related
 
 <CardGroup cols={2}>
   <Card title="Email conversations" icon="mail-opened" href="/email/conversations">How emails come in and how replies go out.</Card>
-  <Card title="Notification" icon="bell" href="/widgets/notification">What a chat's customers get by email.</Card>
   <Card title="Routing" icon="arrows-split-2" href="/email/routing">Which inbox gets each new email.</Card>
+  <Card title="Notification" icon="bell" href="/widgets/notification">What a chat's customers get by email.</Card>
   <Card title="Connect your domain" icon="world-www" href="/email/domain">Send from an address on your own domain.</Card>
 </CardGroup>
