@@ -1,6 +1,7 @@
 /* DeskHoot docs: small page behaviours. Mintlify loads this file on every page.
 
-   1. The welcome page's search box opens the docs search.
+   1. The welcome page's search box opens the docs search, and the Copy button under it copies the
+      prompt for an AI agent.
 
       Its row of icon tiles slides one tile to the left every 1.2 seconds, as on the website.
 
@@ -41,6 +42,21 @@
   document.addEventListener("click", (event) => {
     if (!event.target.closest?.("[data-dh-search]")) return;
     (document.querySelector("#search-bar-entry") || document.querySelector('button[aria-label="Open search"]'))?.click();
+  });
+
+  // A Copy button with data-dh-copy (the agent prompt under the search box) copies that text and
+  // shows a check in its own place for 1.6s (styles: .dh-copy in style.css).
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-dh-copy]");
+    if (!button || !navigator.clipboard) return;
+    navigator.clipboard.writeText(button.dataset.dhCopy).then(
+      () => {
+        button.dataset.copied = "";
+        clearTimeout(button.dhCopyTimer);
+        button.dhCopyTimer = setTimeout(() => delete button.dataset.copied, 1600);
+      },
+      () => {},
+    );
   });
 
   // The icon row above the welcome page's title (styles: .dh-tile in style.css). Each tile's place is

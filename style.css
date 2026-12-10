@@ -57,7 +57,7 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 #content-area:has(.dh-home) #header{display:none}
 #content .dh-home{color:var(--dh-ink)}
 #content .dh-home a{text-decoration:none!important;border:0!important;color:inherit;font-weight:inherit}
-.dh-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 44px}
+.dh-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 56px}
 /* Icon row above the title, as on the website's home page: four of the eight tiles show (small, big,
    big, small) and deskhoot.js slides the row one tile to the left every 1.2s. A tile's place is its
    data-s: 0 to 3, "out" (gone off the left), "jump" (back to the right, unseen) or "" (waiting on the
@@ -102,20 +102,31 @@ svg[style*="/outline/info.svg"]{-webkit-mask-image:url("https://d3gk2c5xim1je2.c
 .dh-card:hover .dh-card-text b::after,.dh-card:focus-visible .dh-card-text b::after{opacity:1;transform:none}
 @media (max-width:900px){.dh-cards{grid-template-columns:repeat(2,minmax(0,1fr))}#content .dh-title{font-size:40px}}
 @media (max-width:560px){.dh-cards{grid-template-columns:1fr}}
-/* Set up with an AI agent: one wide card under the three, the prompt as its picture and the agents' own marks beside the words. */
-#content .dh-card-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:16px}
-.dh-prompt-pic{display:grid;place-items:center;height:auto;min-height:132px;padding:18px 36px}
-.dh-prompt{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 14px;border-radius:12px;background:var(--dh-card);border:1px solid var(--dh-line);box-shadow:var(--dh-lift);color:var(--dh-ink);font-size:13px;line-height:1.5;text-align:left}
-.dh-prompt>span{flex:1;min-width:0;overflow-wrap:break-word}
-.dh-prompt i{display:inline-flex;flex:none;align-items:center;gap:5px;padding:5px 8px;border-radius:8px;border:1px solid var(--dh-line);font-size:11.5px;font-style:normal;font-weight:600}
-.dh-prompt svg{width:11px;height:11px}
-.dh-card-wide .dh-card-text{justify-content:center;gap:4px;padding:20px 26px;border-top:0;border-left:1px solid var(--dh-line)}
-.dh-card-wide .dh-card-text b{font-size:17px}
-.dh-card-text .dh-marks{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--dh-ink)}
-.dh-marks svg{width:16px;height:16px;flex:none}
-@media (max-width:700px){#content .dh-card-wide{grid-template-columns:1fr}.dh-card-wide .dh-card-text{border-left:0;border-top:1px solid var(--dh-line)}.dh-prompt-pic{padding:18px}}
+/* Set up with an AI agent: one strip in the hero, under the search box. The agents' marks, the title,
+   the prompt cut to one line, a link to the guide and a Copy button (deskhoot.js copies data-dh-copy). */
+.dh-agent{display:flex;align-items:center;gap:16px;width:100%;max-width:820px;margin-top:22px;padding:10px 10px 10px 18px;border:1.5px solid transparent;border-radius:16px;background:linear-gradient(var(--dh-card),var(--dh-card)) padding-box,linear-gradient(100deg,#4675F2,#8B6CF0 50%,#3BC9BC) border-box;box-shadow:0 14px 40px -16px #4675F299;text-align:left}
+.dh-agent-marks{display:flex;flex:none;align-items:center;gap:7px;color:var(--dh-ink)}
+.dh-agent-marks svg{width:15px;height:15px;flex:none}
+#content .dh-agent-title{flex:none;font-size:15px;font-weight:650;color:var(--dh-ink)}
+.dh-agent-prompt{flex:1;min-width:0;padding-left:16px;border-left:1px solid var(--dh-line);font:500 13px/26px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dh-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#content a.dh-agent-guide{flex:none;padding-right:6px;font-size:13.5px;font-weight:600;color:var(--dh-ink);text-decoration:underline;text-decoration-color:var(--dh-line-strong);text-underline-offset:3px;border-bottom:0}
+#content a.dh-agent-guide:hover{text-decoration-color:currentColor}
+/* Copy: the label slides out and a check draws in, at the same width; back after 1.6s. */
+.dh-copy{position:relative;display:inline-grid;flex:none;place-items:center;padding:8px 12px;border:0;border-radius:9px;background:#2F5FE0;color:#fff;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;overflow:hidden;transition:background-color .14s ease}
+html.dark .dh-copy{background:#3D6BF0}
+.dh-copy:hover{background:#2552CC}
+html.dark .dh-copy:hover{background:#3360E6}
+.dh-copy:focus-visible{outline:2px solid var(--dh-blue);outline-offset:2px}
+.dh-copy>span{grid-area:1/1;display:inline-flex;align-items:center;gap:6px;transition:transform .22s cubic-bezier(.2,.7,.2,1),opacity .18s ease}
+.dh-copy svg{width:12px;height:12px;flex:none}
+.dh-copy-done{opacity:0;transform:translateY(8px)}
+.dh-copy-done path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s ease .08s}
+.dh-copy[data-copied] .dh-copy-label{opacity:0;transform:translateY(-8px)}
+.dh-copy[data-copied] .dh-copy-done{opacity:1;transform:none}
+.dh-copy[data-copied] .dh-copy-done path{stroke-dashoffset:0}
+@media (max-width:760px){.dh-agent{flex-wrap:wrap;gap:10px 14px;padding:14px 14px 14px 16px}#content .dh-agent-title{flex:1 1 100%}.dh-agent-prompt{display:none}#content a.dh-agent-guide{margin-left:auto}}
 
-@media (prefers-reduced-motion:reduce){#content .dh-card,#content .dh-card-img img,.dh-card-text b::after,.dh-search{transition:none}#content .dh-card:hover{transform:none}#content .dh-card:hover .dh-card-img img{transform:none}}
+@media (prefers-reduced-motion:reduce){#content .dh-card,#content .dh-card-img img,.dh-card-text b::after,.dh-search,.dh-copy,.dh-copy>span,.dh-copy-done path{transition:none}#content .dh-card:hover{transform:none}#content .dh-card:hover .dh-card-img img{transform:none}}
 
 /* Every section in the top bar, in place of the theme's dropdown (deskhoot.js adds the links). */
 #navbar button:has(+ .dh-sections){display:none!important}
