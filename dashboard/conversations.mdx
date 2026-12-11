@@ -1,15 +1,12 @@
 ---
 title: "Conversations"
-description: "Every conversation you can open, by state"
+description: "Finished conversations, and spam"
 icon: "messages"
 ---
 
-[**Conversations**](https://app.deskhoot.com/app/conversations) lists every conversation you can open, whoever owns it. It is in the Support view, for agents, leaders and admins. Admins see every conversation; everyone else sees what [their role can open](/team/roles#who-can-see-a-conversation).
+[**Conversations**](https://app.deskhoot.com/app/conversations) lists the conversations that are finished or marked as spam, whoever owns them. It is in the Support view, for agents, leaders and admins. Admins see every conversation; everyone else sees what [their role can open](/team/roles#who-can-see-a-conversation).
 
-<Columns cols={2}>
-  <Card title="Open" icon="message-circle" href="#open">
-    Still going: open, waiting, snoozed, or with AutoPilot.
-  </Card>
+<Columns cols={3}>
   <Card title="Resolved" icon="circle-check" href="#resolved">
     Finished, and can still be reopened.
   </Card>
@@ -22,23 +19,8 @@ icon: "messages"
 </Columns>
 
 <Note>
-  Your own work is in the [Inbox](/dashboard/inbox). Conversations is where you look at everyone's: a leader checking an agent, anyone watching AutoPilot, or finding something finished.
+  Conversations that are still going are in the [Inbox](/dashboard/inbox): yours in **To do** and **Waiting**, everyone's in [**All**](/dashboard/inbox#all).
 </Note>
-
-## Open
-
-[**Conversations › Open**](https://app.deskhoot.com/app/conversations?tab=open) holds everything not resolved and not spam, newest message first.
-
-| The row says | Meaning |
-| --- | --- |
-| <Badge color="orange">Reply owed</Badge> | A customer is waiting for a person. |
-| <Badge color="blue">Open</Badge> | Back from a snooze, or reopened by a teammate. Nobody has answered since. |
-| <Badge color="gray">Waiting on customer</Badge> | Your team answered last. |
-| <Badge color="gray">Snoozed · back</Badge> | Comes back on the day shown. |
-| <Badge color="green">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
-| <Badge color="red">Escalated</Badge> | Waiting for a leader to claim it. |
-
-**Reply owed** above the list keeps only conversations where a customer waits for a person. It is only on this tab. A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
 
 ## Resolved
 
@@ -46,8 +28,8 @@ icon: "messages"
 
 | What happens | Where it goes |
 | --- | --- |
-| **The customer writes in it, or selects Reopen in the chat** | Back to **Open**, a reply owed. It goes to its owner if they are still in its inbox, otherwise it is offered again like a new one. |
-| **A teammate selects Reopen** | Back to **Open**, with the same owner. Nobody is owed a reply. |
+| **The customer writes in it, or selects Reopen in the chat** | Back to [**Inbox › All**](/dashboard/inbox#all) as **Open**, a reply owed. It goes to its owner if they are still in its inbox, otherwise it is offered again like a new one. |
+| **A teammate selects Reopen** | Back to [**Inbox › All**](/dashboard/inbox#all) as **Open**, with the same owner. Nobody is owed a reply. |
 | **AutoPilot had closed it** | Back to AutoPilot, which answers again. |
 | **The reopen window ends** | **Archived**. |
 
@@ -73,7 +55,7 @@ Archived conversations are kept. Time never deletes them. They go only with [**D
 
 | While it is spam | |
 | --- | --- |
-| **Lists** | It leaves every Inbox and the other three tabs. |
+| **Lists** | It leaves every Inbox tab, **All** included, and the other two tabs here. |
 | **AutoPilot** | Does not answer. |
 | **The customer** | Is not told. They can keep writing, and their messages land here with no alert to anyone. |
 | **Your replies** | Show in the chat, but are not emailed. |
@@ -82,7 +64,7 @@ Archived conversations are kept. Time never deletes them. They go only with [**D
 **Restore from spam** undoes it straight away, from the right-click menu, the conversation's **Moderation** card, or `/spam`. It goes back to the tab its state says. If AutoPilot was answering, it answers the customer's last message, and AutoPilot never checks that conversation for spam again.
 
 <Info>
-  AutoPilot never puts a conversation here. Its [spam detection](/autopilot/guardrails#spam-detection) marks the customer as a spammer and hands the conversation to your team, so it shows in **Open**. A **spammer** is a mark on the customer; **spam** is a mark on one conversation. See [Spam and block](/conversations/manage#spam-and-block).
+  AutoPilot never puts a conversation here. Its [spam detection](/autopilot/guardrails#spam-detection) marks the customer as a spammer and hands the conversation to your team, so it shows in [**Inbox › All**](/dashboard/inbox#all). A **spammer** is a mark on the customer; **spam** is a mark on one conversation. See [Spam and block](/conversations/manage#spam-and-block).
 </Info>
 
 ## One conversation
@@ -143,7 +125,7 @@ Select a row to open it beside the list. **Copy link** gives a link that opens i
 
 ## Search and filters
 
-- Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the tab you are on, so switch to **Resolved** or **Archived** to find finished ones.
+- Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the tab you are on.
 - **Owner**: **You**, **Unassigned** or **AutoPilot**. Leaders and admins also get their teammates' names. **Unassigned** leaves out conversations AutoPilot is answering.
 - The inbox filter shows when you can see two or more inboxes, and the tag filter once the project has tags.
 - Changing the tab or a filter closes the open conversation. Searching keeps it.
@@ -151,7 +133,7 @@ Select a row to open it beside the list. **Copy link** gives a link that opens i
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Inbox" icon="inbox" href="/dashboard/inbox">Everything you have to handle.</Card>
+  <Card title="Inbox" icon="inbox" href="/dashboard/inbox">Every conversation still going.</Card>
   <Card title="How a conversation moves" icon="timeline" href="/conversations/lifecycle">From the first message to the archive.</Card>
   <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
   <Card title="Guardrails" icon="shield" href="/autopilot/guardrails">Message limits and spam detection.</Card>

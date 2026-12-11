@@ -8,10 +8,10 @@ Your work is in the Support view. Admins switch to it with **Support** at the to
 
 <Columns cols={2}>
   <Card title="Inbox" icon="inbox" href="#inbox">
-    What is yours to handle, as **To do** and **Waiting**.
+    Everything still going: everyone's in **All**, yours as **To do** and **Waiting**.
   </Card>
   <Card title="Conversations" icon="messages" href="#conversations">
-    Everything you can open, whoever owns it, by state.
+    What is finished, and spam, whoever owns it.
   </Card>
 </Columns>
 
@@ -28,18 +28,18 @@ The (i) next to a list's title shows this map, with the tab you are on marked.
 | **The reopen window ends** | **Conversations › Archived**, for good. The window is 15 days unless an admin changes **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general). |
 | **Someone marks it as spam** | **Conversations › Spam**, and out of every other list. |
 
-**Conversations › Open** holds every conversation that is still going, whoever owns it, so the ones in your Inbox are there too. For the statuses themselves, see [How a conversation moves](/conversations/lifecycle).
+**Inbox › All** holds every conversation that is still going, whoever owns it, so the ones in your To do and Waiting are there too. For the statuses themselves, see [How a conversation moves](/conversations/lifecycle).
 
 ## Inbox
 
-[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation you have to handle. A conversation is in it when all of these are true:
+[**Inbox**](https://app.deskhoot.com/app/inbox) has three tabs. [**All**](/dashboard/inbox#all) is every conversation still going that you can open. **To do** and **Waiting** hold the ones you have to handle. A conversation is in those two when all of these are true:
 
 - It is not resolved and not spam.
 - AutoPilot is not answering it.
 - It is yours, or nobody owns it and it is in one of [your inboxes](/team/inboxes). Admins count as members of every inbox.
 - Your role lets you open it. An agent does not get escalated conversations. See [Whose conversations are here](/dashboard/inbox#whose-conversations-are-here).
 
-A note that [mentions you](/conversations/escalations#mention-a-teammate) also puts a conversation in your Inbox until you read past it, even when it is resolved or someone else owns it.
+A note that [mentions you](/conversations/escalations#mention-a-teammate) also puts a conversation in your **To do** until you read past it, even when it is resolved or someone else owns it.
 
 ### To do and Waiting
 
@@ -51,13 +51,13 @@ A note that [mentions you](/conversations/escalations#mention-a-teammate) also p
 - Nothing leaves the Inbox because time passes, or because you read it. A conversation where the customer never writes back stays in **Waiting** until someone resolves it.
 - It leaves when it is resolved, marked as spam, or given to someone else, or when nobody owns it and it moves to an inbox you are not in.
 - A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone [claims it](/conversations/manage#assign), replies to the customer in it, or [auto-assign](/team/assignment) gives it to someone. A reply does not take an escalated conversation: a leader claims that one.
-- Conversations AutoPilot is answering are in nobody's Inbox. They arrive when AutoPilot [hands off](/autopilot/handoff) or a teammate takes over.
+- Conversations AutoPilot is answering are in nobody's **To do** or **Waiting**, only in **All**. They arrive when AutoPilot [hands off](/autopilot/handoff) or a teammate takes over.
 - The sidebar counts **To do** and **Waiting**. A chime plays when **To do** goes up. See [Sounds](/conversations/notifications#sounds).
-- The Inbox is sorted by the last message, **Newest first** or **Oldest first**.
+- **To do** and **Waiting** are sorted by the last message, **Newest first** or **Oldest first**.
 
 ### Bold rows
 
-A bold row is unread. It means the same in the Inbox and in Conversations:
+A bold row is unread. It means the same in every tab of the Inbox and of Conversations:
 
 | A row is bold when | It turns plain when |
 | --- | --- |
@@ -72,21 +72,22 @@ A bold row is unread. It means the same in the Inbox and in Conversations:
 
 ## Conversations
 
-[**Conversations**](https://app.deskhoot.com/app/conversations) lists every conversation you can open, whoever owns it, newest message first.
+[**Conversations**](https://app.deskhoot.com/app/conversations) lists what is finished, and spam, whoever owns it, newest message first.
 
 | Tab | What is in it |
 | --- | --- |
-| [**Open**](https://app.deskhoot.com/app/conversations?tab=open) | Everything not resolved and not spam: open, waiting on the customer, snoozed, escalated, or with AutoPilot. |
 | [**Resolved**](https://app.deskhoot.com/app/conversations?tab=resolved) | Resolved, and can still be reopened. |
 | [**Archived**](https://app.deskhoot.com/app/conversations?tab=archived) | Past the reopen window. It can be read, never reopened. |
 | [**Spam**](https://app.deskhoot.com/app/conversations?tab=spam) | Marked as spam by a teammate. |
 
-What each row's label means is on the [Conversations](/dashboard/conversations) page.
+What each row's label means is on the [Inbox](/dashboard/inbox#all) and [Conversations](/dashboard/conversations) pages.
 
 ### Filters
 
+**All** and every Conversations tab have the same filters. **To do** and **Waiting** only sort.
+
 - **Owner**: **You**, **Unassigned** or **AutoPilot**. Leaders and admins can also pick a teammate. **Unassigned** leaves out conversations AutoPilot is answering.
-- **Reply owed** keeps only conversations where a customer waits for a person. It is only on **Open**. A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
+- **Reply owed** keeps only conversations where a customer waits for a person. It is only on **All**. A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
 - The inbox filter shows when you can see two or more inboxes, and the tag filter once the project has tags.
 - Changing the tab or a filter closes the open conversation.
 
@@ -94,16 +95,16 @@ What each row's label means is on the [Conversations](/dashboard/conversations) 
 
 | Looking for | Where |
 | --- | --- |
-| **Customers waiting for your team** | **Open** with **Reply owed** on. |
-| **Conversations nobody owns** | **Open** with the owner set to **Unassigned**. They are also in the Inbox of everyone in their inbox. |
-| **Conversations AutoPilot is answering** | **Open** with the owner set to **AutoPilot**. |
-| **Escalations** | Labelled **Escalated** in **Open**. An unclaimed one is in the Inbox of its inbox's leaders and of admins. Once claimed, it is in its new owner's. See [Handle an escalation](/conversations/escalations#handle-an-escalation). |
-| **A teammate's conversations** | **Open** with the owner set to their name. For leaders and admins. |
+| **Customers waiting for your team** | **Inbox › All** with **Reply owed** on. |
+| **Conversations nobody owns** | **Inbox › All** with the owner set to **Unassigned**. They are also in the Inbox of everyone in their inbox. |
+| **Conversations AutoPilot is answering** | **Inbox › All** with the owner set to **AutoPilot**. |
+| **Escalations** | Labelled **Escalated** in **Inbox › All**. An unclaimed one is in the Inbox of its inbox's leaders and of admins. Once claimed, it is in its new owner's. See [Handle an escalation](/conversations/escalations#handle-an-escalation). |
+| **A teammate's conversations** | **Inbox › All** with the owner set to their name. For leaders and admins. |
 | **Conversations you follow** | They have no list. You are told when the customer writes. See [Follow a conversation](/conversations/escalations#follow-a-conversation). |
-| **Finished conversations** | **Resolved**, then **Archived** once the reopen window ends. |
+| **Finished conversations** | **Conversations › Resolved**, then **Archived** once the reopen window ends. |
 
 <Note>
-  Older links to **Needs reply**, **Mine**, **Unassigned** or **AutoPilot** open **Open** with the matching filter on.
+  Older links to **Needs reply**, **Mine**, **Unassigned**, **AutoPilot** or **Conversations › Open** open **Inbox › All** with the matching filter on.
 </Note>
 
 ## Search
@@ -111,7 +112,7 @@ What each row's label means is on the [Conversations](/dashboard/conversations) 
 **Search conversations** finds a customer's name or email, or whole words in any message, private notes included.
 
 <Note>
-  Search looks in the tab you are on. To find a finished conversation, switch to **Resolved** or **Archived** first.
+  Search looks in the tab you are on. To find a finished conversation, open **Conversations › Resolved** or **Archived** first.
 </Note>
 
 ## Right-click a conversation

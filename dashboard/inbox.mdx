@@ -1,12 +1,15 @@
 ---
 title: "Inbox"
-description: "Everything you have to handle, by whose turn it is"
+description: "Every conversation still going, and yours by whose turn it is"
 icon: "inbox"
 ---
 
-[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation that is yours to handle, split by whose turn it is. It is in the Support view, for agents, leaders and admins.
+[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation that is still going: everyone's in **All**, and yours split by whose turn it is. It is in the Support view, for agents, leaders and admins.
 
-<Columns cols={2}>
+<Columns cols={3}>
+  <Card title="All" icon="messages" href="#all">
+    Everyone's ongoing conversations, with AutoPilot's.
+  </Card>
   <Card title="To do" icon="list-check" href="#to-do">
     Your move: a customer is waiting, or a teammate mentioned you.
   </Card>
@@ -18,6 +21,21 @@ icon: "inbox"
 <Tip>
   The (i) next to the list's title shows how conversations move between the tabs.
 </Tip>
+
+## All
+
+[**Inbox › All**](https://app.deskhoot.com/app/inbox?tab=all) holds every conversation you can open that is not resolved and not spam, whoever owns it, newest message first. Your own To do and Waiting are in it too.
+
+| The row says | Meaning |
+| --- | --- |
+| <Badge color="orange">Reply owed</Badge> | A customer is waiting for a person. |
+| <Badge color="blue">Open</Badge> | Back from a snooze, or reopened by a teammate. Nobody has answered since. |
+| <Badge color="gray">Waiting on customer</Badge> | Your team answered last. |
+| <Badge color="gray">Snoozed · back</Badge> | Comes back on the day shown. |
+| <Badge color="green">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
+| <Badge color="red">Escalated</Badge> | Waiting for a leader to claim it. |
+
+**Reply owed** above the list keeps only conversations where a customer waits for a person. It is only on this tab. **Owner**, tag and inbox filters work as in [Conversations](/dashboard/conversations#search-and-filters). A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
 
 ## To do
 
@@ -56,18 +74,18 @@ See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#r
 
 ## Whose conversations are here
 
-The Inbox only holds conversations that are yours or nobody's, plus mentions. Within that, you only see what [your role can open](/team/roles#who-can-see-a-conversation).
+**To do** and **Waiting** only hold conversations that are yours or nobody's, plus mentions. Within that, you only see what [your role can open](/team/roles#who-can-see-a-conversation).
 
-| Role | Your Inbox holds |
+| Role | To do and Waiting hold |
 | --- | --- |
 | **Agent** | Conversations you own, and ones nobody owns in your inboxes, except escalated ones. |
-| **Leader** | Conversations you own, and ones nobody owns in your inboxes. Unclaimed escalations in the inboxes you lead are labelled <Badge color="red">Escalated</Badge>. Your agents' conversations are not here: find them in [Conversations › Open](/dashboard/conversations#open) with the owner filter. |
+| **Leader** | Conversations you own, and ones nobody owns in your inboxes. Unclaimed escalations in the inboxes you lead are labelled <Badge color="red">Escalated</Badge>. Your agents' conversations are not here: find them in [Inbox › All](/dashboard/inbox#all) with the owner filter. |
 | **Admin** | Conversations you own, and ones nobody owns in every inbox, escalations included. |
 
 A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone claims it, replies in it, or [auto-assign](/team/assignment) gives it to someone.
 
 <Warning>
-  Conversations AutoPilot is answering are in nobody's Inbox. They arrive when AutoPilot hands off or a teammate takes over. To watch them, use [Conversations › Open](/dashboard/conversations#open) with the owner set to **AutoPilot**.
+  Conversations AutoPilot is answering are in nobody's To do or Waiting. They arrive when AutoPilot hands off or a teammate takes over. To watch them, use [Inbox › All](/dashboard/inbox#all) with the owner set to **AutoPilot**.
 </Warning>
 
 - **Bold** rows are unread: you have never opened it, the customer wrote since you last read it, a note mentions you, or you marked it unread. Opening it makes it plain. It does not move it.
@@ -77,7 +95,7 @@ A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves a
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Conversations" icon="messages" href="/dashboard/conversations">Every conversation you can open, by state.</Card>
+  <Card title="Conversations" icon="messages" href="/dashboard/conversations">Resolved, archived and spam.</Card>
   <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
   <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
   <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
