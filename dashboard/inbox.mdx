@@ -4,9 +4,9 @@ description: "Every conversation still going, and yours by whose turn it is"
 icon: "inbox"
 ---
 
-[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation that is still going: everyone's in **All**, and yours split by whose turn it is. It is in the Support view, for agents, leaders and admins.
+[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation that is still going: everyone's in **All**, yours split by whose turn it is, and the ones AutoPilot answers in **AutoPilot**. It is in the Support view, for agents, leaders and admins.
 
-<Columns cols={3}>
+<Columns cols={2}>
   <Card title="All" icon="messages" href="#all">
     Everyone's ongoing conversations, with AutoPilot's.
   </Card>
@@ -15,6 +15,9 @@ icon: "inbox"
   </Card>
   <Card title="Waiting" icon="hourglass" href="#waiting">
     Their move: you answered, or it is snoozed.
+  </Card>
+  <Card title="AutoPilot" icon="robot" href="#autopilot">
+    What AutoPilot is answering, or has closed, in your inboxes.
   </Card>
 </Columns>
 
@@ -65,12 +68,24 @@ It moves to **Waiting** when you or a teammate reply, or snooze it. It leaves th
 | --- | --- | --- |
 | **Your team replied** | <Badge color="gray">Waiting on customer</Badge> | When the customer writes. |
 | **It is snoozed** | <Badge color="gray">Snoozed · back</Badge> and the day | At the snooze time, or sooner if the customer writes. The owner and admins get "A customer is waiting". |
+| **A [suggested question's preset answer](/widgets/customize#suggested-questions) answered it** | <Badge color="gray">Waiting on customer</Badge>, with no owner | When the customer writes. Only then is it assigned, and its inbox told if nobody takes it. |
 
 <Info>
-  Nothing leaves the Inbox because time passes. A conversation where the customer never writes back stays in Waiting until someone resolves it.
+  Nothing leaves the Inbox because time passes, with one exception: a chat a preset answer answered closes after a quiet day if the customer does not write back. Any other conversation where the customer never writes back stays in Waiting until someone resolves it.
 </Info>
 
 See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#resolve).
+
+## AutoPilot
+
+[**Inbox › AutoPilot**](https://app.deskhoot.com/app/inbox?tab=autopilot) holds the conversations AutoPilot answers, so you can read its answers and step in.
+
+- **Ongoing** (the default) is what it is answering now. "Answering…" means a reply is on its way. Open one and send a reply to take over.
+- **Resolved** is what it closed without a person: the customer selected **Resolve**, or the chat closed after a quiet day.
+- You see the ones in your inboxes. Admins see every inbox, and the inbox filter narrows it to one.
+- The inbox and tag filters and search work as in **All**.
+
+Once AutoPilot hands off or a teammate takes over, the conversation leaves this tab and goes to its owner's To do, like any other.
 
 ## Whose conversations are here
 
@@ -85,7 +100,7 @@ See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#r
 A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone claims it, replies in it, or [auto-assign](/team/assignment) gives it to someone.
 
 <Warning>
-  Conversations AutoPilot is answering are in nobody's To do or Waiting. They arrive when AutoPilot hands off or a teammate takes over. To watch them, use [Inbox › All](/dashboard/inbox#all) with the owner set to **AutoPilot**.
+  Conversations AutoPilot is answering are in nobody's To do or Waiting. They arrive when AutoPilot hands off or a teammate takes over. To watch them, use [Inbox › AutoPilot](/dashboard/inbox#autopilot).
 </Warning>
 
 - **Bold** rows are unread: you have never opened it, the customer wrote since you last read it, a note mentions you, or you marked it unread. Opening it makes it plain. It does not move it.
