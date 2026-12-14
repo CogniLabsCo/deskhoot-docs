@@ -4,9 +4,12 @@ description: "Finished conversations, and spam"
 icon: "messages"
 ---
 
-[**Conversations**](https://app.deskhoot.com/app/conversations) lists the conversations that are finished or marked as spam, whoever owns them. It is in the Support view, for agents, leaders and admins. Admins see every conversation; everyone else sees what [their role can open](/team/roles#who-can-see-a-conversation).
+[**Conversations**](https://app.deskhoot.com/app/conversations) lists the conversations AutoPilot answers, and the ones that are finished or marked as spam, whoever owns them. It is in the Support view, for agents, leaders and admins. Admins see every conversation; everyone else sees what [their role can open](/team/roles#who-can-see-a-conversation).
 
-<Columns cols={3}>
+<Columns cols={2}>
+  <Card title="AutoPilot" icon="robot" href="#autopilot">
+    What AutoPilot is answering, or has closed, in your inboxes.
+  </Card>
   <Card title="Resolved" icon="circle-check" href="#resolved">
     Finished, and can still be reopened.
   </Card>
@@ -19,8 +22,19 @@ icon: "messages"
 </Columns>
 
 <Note>
-  Conversations that are still going are in the [Inbox](/dashboard/inbox): yours in **To do** and **Waiting**, everyone's in [**All**](/dashboard/inbox#all).
+  Conversations that are still going are in the [Inbox](/dashboard/inbox): yours in **To do** and **Waiting**, everyone's in [**All**](/dashboard/inbox#all). The ones AutoPilot is answering are also under [**AutoPilot**](#autopilot) here.
 </Note>
+
+## AutoPilot
+
+[**Conversations › AutoPilot**](https://app.deskhoot.com/app/conversations?tab=autopilot) holds the conversations AutoPilot answers, so you can read its answers and step in.
+
+- **Ongoing** (the default) is what it is answering now. "Answering…" means a reply is on its way. Open one and send a reply to take over.
+- **Resolved** is what it closed without a person: the customer selected **Resolve**, or the chat closed after a quiet day.
+- You see the ones in your inboxes. Admins see every inbox, and the inbox filter narrows it to one.
+- The inbox and tag filters and search work as in [**Inbox › All**](/dashboard/inbox#all).
+
+Once AutoPilot hands off or a teammate takes over, the conversation leaves this tab and goes to its owner's To do, like any other.
 
 ## Resolved
 
