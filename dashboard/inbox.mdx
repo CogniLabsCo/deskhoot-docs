@@ -28,11 +28,12 @@ icon: "inbox"
 
 | The row says | Meaning |
 | --- | --- |
-| <Badge color="orange">Reply owed</Badge> | A customer is waiting for a person. |
+| <Badge color="blue">Needs reply</Badge> | A customer is waiting for a person. |
 | <Badge color="blue">Open</Badge> | Back from a snooze, or reopened by a teammate. Nobody has answered since. |
 | <Badge color="gray">Waiting on customer</Badge> | Your team answered last. |
 | <Badge color="gray">Snoozed · back</Badge> | Comes back on the day shown. |
-| <Badge color="green">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
+| <Badge color="purple">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
+| <Badge color="purple">Preset answer</Badge> | A [preset answer](/widgets/customize#suggested-questions) answered the customer. It becomes the team's if they write again. |
 | <Badge color="red">Escalated</Badge> | Waiting for a leader to claim it. |
 
 **Owner**, tag and inbox filters work as in [Conversations](/dashboard/conversations#search-and-filters). A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
@@ -43,7 +44,7 @@ icon: "inbox"
 
 | When | The row says |
 | --- | --- |
-| **A customer wrote and no teammate has answered yet** | <Badge color="orange">Reply owed</Badge>, and how long they have waited |
+| **A customer wrote and no teammate has answered yet** | <Badge color="blue">Needs reply</Badge>, and how long they have waited |
 | **It came back from a snooze, or a teammate reopened it** | <Badge color="blue">Open</Badge> |
 | **A note mentions you and you have not read it yet** | <Badge color="purple">Mentioned you</Badge>, with the note as the preview |
 
@@ -65,10 +66,9 @@ It moves to **Waiting** when you or a teammate reply, or snooze it. It leaves th
 | --- | --- | --- |
 | **Your team replied** | <Badge color="gray">Waiting on customer</Badge> | When the customer writes. |
 | **It is snoozed** | <Badge color="gray">Snoozed · back</Badge> and the day | At the snooze time, or sooner if the customer writes. The owner and admins get "A customer is waiting". |
-| **A [suggested question's preset answer](/widgets/customize#suggested-questions) answered it** | <Badge color="gray">Waiting on customer</Badge>, with no owner | When the customer writes. Only then is it assigned, and its inbox told if nobody takes it. |
 
 <Info>
-  Nothing leaves the Inbox because time passes, with one exception: a chat a preset answer answered closes after a quiet day if the customer does not write back. Any other conversation where the customer never writes back stays in Waiting until someone resolves it.
+  Nothing leaves the Inbox because time passes. A conversation where the customer never writes back stays in Waiting until someone resolves it.
 </Info>
 
 See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#resolve).
@@ -86,7 +86,7 @@ See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#r
 A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone claims it, replies in it, or [auto-assign](/team/assignment) gives it to someone.
 
 <Warning>
-  Conversations AutoPilot is answering are in nobody's To do or Waiting. They arrive when AutoPilot hands off or a teammate takes over. To watch them, use [Conversations › AutoPilot](/dashboard/conversations#autopilot).
+  Conversations AutoPilot is answering, and ones a [preset answer](/widgets/customize#suggested-questions) covered, are in nobody's To do or Waiting. They arrive when AutoPilot hands off, the customer writes again after a preset answer, or a teammate takes over. To watch them, use [Conversations › AutoPilot](/dashboard/conversations#autopilot).
 </Warning>
 
 - **Bold** rows are unread: you have never opened it, the customer wrote since you last read it, a note mentions you, or you marked it unread. Opening it makes it plain. It does not move it.

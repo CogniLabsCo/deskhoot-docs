@@ -27,14 +27,19 @@ icon: "messages"
 
 ## AutoPilot
 
-[**Conversations › AutoPilot**](https://app.deskhoot.com/app/conversations?tab=autopilot) holds the conversations AutoPilot answers, so you can read its answers and step in.
+[**Conversations › AutoPilot**](https://app.deskhoot.com/app/conversations?tab=autopilot) holds what is answered without a person, so you can read the answers and step in:
 
-- **Ongoing** (the default) is what it is answering now. "Answering…" means a reply is on its way. Open one and send a reply to take over.
-- **Resolved** is what it closed without a person: the customer selected **Resolve**, or the chat closed after a quiet day.
+| The row says | Meaning |
+| --- | --- |
+| <Badge color="purple">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
+| <Badge color="purple">Preset answer</Badge> | A [suggested question's preset answer](/widgets/customize#suggested-questions) answered the customer, on a widget where AutoPilot is off. Nobody owns it. |
+
+- **Ongoing** (the default) is what is still going. Open one and send a reply to take over.
+- **Resolved** is what closed without a person: the customer selected **Resolve**, or the chat closed after a quiet day.
 - You see the ones in your inboxes. Admins see every inbox, and the inbox filter narrows it to one.
 - The inbox and tag filters and search work as in [**Inbox › All**](/dashboard/inbox#all).
 
-Once AutoPilot hands off or a teammate takes over, the conversation leaves this tab and goes to its owner's To do, like any other.
+It leaves this tab and goes to To do, like any other conversation, when AutoPilot hands off, a teammate takes over, or the customer writes again after a preset answer.
 
 ## Resolved
 
@@ -140,7 +145,7 @@ Select a row to open it beside the list. **Copy link** gives a link that opens i
 ## Search and filters
 
 - Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the tab you are on.
-- **Owner**: **You**, **Unassigned** or **AutoPilot**. Leaders and admins also get their teammates' names. **Unassigned** leaves out conversations AutoPilot is answering.
+- **Owner**: **You**, **Unassigned** or **AutoPilot**. Leaders and admins also get their teammates' names. **Unassigned** leaves out conversations AutoPilot is answering and ones a preset answer covered.
 - The inbox filter shows when you can see two or more inboxes, and the tag filter once the project has tags.
 - Changing the tab or a filter closes the open conversation. Searching keeps it.
 
