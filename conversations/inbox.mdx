@@ -7,57 +7,55 @@ icon: "inbox"
 Your work is in the Support view. Admins switch to it with **Support** at the top of the page. See [Admin and Support views](/team/roles#admin-and-support-views).
 
 <Columns cols={2}>
-  <Card title="Inbox" icon="inbox" href="#inbox">
-    Everything still going: everyone's in **All**, yours as **To do** and **Waiting**.
+  <Card title="Your lists" icon="inbox" href="#to-do-and-waiting">
+    **To do** and **Waiting**: what you have to handle.
   </Card>
-  <Card title="Conversations" icon="messages" href="#conversations">
-    What is finished, and spam, whoever owns it.
+  <Card title="AutoPilot and All" icon="messages" href="#autopilot-and-all">
+    What AutoPilot handles, and every conversation, whoever owns it.
   </Card>
 </Columns>
 
 ## How conversations move
 
-The (i) next to a list's title shows this map, with the tab you are on marked.
+The (i) next to a list's title shows this map, with the list you are on marked.
 
 | What happens | Where the conversation goes |
 | --- | --- |
 | **A customer writes, in a conversation that is yours or nobody's** | **Inbox › To do**. |
 | **You or a teammate reply, or snooze it** | **Inbox › Waiting**. |
 | **The customer writes again, or the snooze ends** | Back to **To do**. |
-| **Someone resolves it** | Out of the Inbox, into **Conversations › Resolved**. |
-| **The reopen window ends** | **Conversations › Archived**, for good. The window is 15 days unless an admin changes **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general). |
-| **Someone marks it as spam** | **Conversations › Spam**, and out of every other list. |
+| **Someone resolves it** | Out of To do and Waiting, into **All** with **Status: Resolved**. |
+| **The reopen window ends** | Still under **Resolved**, labelled **Archived**, for good. The window is 15 days unless an admin changes **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general). |
+| **Someone marks it as spam** | **All** with **Status: Spam**, and out of every other list. |
 
-**Inbox › All** holds every conversation that is still going, whoever owns it, so the ones in your To do and Waiting are there too. For the statuses themselves, see [How a conversation moves](/conversations/lifecycle).
+For the statuses themselves, see [How a conversation moves](/conversations/lifecycle).
 
-## Inbox
+## To do and Waiting
 
-[**Inbox**](https://app.deskhoot.com/app/inbox) has three tabs. [**All**](/dashboard/inbox#all) is every conversation still going that you can open. **To do** and **Waiting** hold the ones you have to handle. A conversation is in those two when all of these are true:
+[**Inbox**](https://app.deskhoot.com/app/inbox) has four lists: **To do**, **Waiting**, **AutoPilot** and **All**. **To do** and **Waiting** hold the ones you have to handle. A conversation is in those two when all of these are true:
 
 - It is not resolved and not spam.
-- AutoPilot is not answering it.
+- AutoPilot is not answering it, and a [preset answer](/widgets/customize#suggested-questions) did not cover it.
 - It is yours, or nobody owns it and it is in one of [your inboxes](/team/inboxes). Admins count as members of every inbox.
 - Your role lets you open it. An agent does not get escalated conversations. See [Whose conversations are here](/dashboard/inbox#whose-conversations-are-here).
 
 A note that [mentions you](/conversations/escalations#mention-a-teammate) also puts a conversation in your **To do** until you read past it, even when it is resolved or someone else owns it.
 
-### To do and Waiting
-
-| Tab | A conversation is here when |
+| List | A conversation is here when |
 | --- | --- |
 | [**To do**](https://app.deskhoot.com/app/inbox?tab=todo) | A customer waits for a reply and it is not snoozed, or it is **Open** again (back from a snooze, or reopened by a teammate), or a note mentions you and you have not read it. |
-| [**Waiting**](https://app.deskhoot.com/app/inbox?tab=waiting) | Everything else in your Inbox: your team answered and the customer is next, or it is snoozed. |
+| [**Waiting**](https://app.deskhoot.com/app/inbox?tab=waiting) | Everything else of yours: your team answered and the customer is next, or it is snoozed. |
 
-- Nothing leaves the Inbox because time passes, or because you read it. A conversation where the customer never writes back stays in **Waiting** until someone resolves it.
+- Nothing leaves To do or Waiting because time passes, or because you read it. A conversation where the customer never writes back stays in **Waiting** until someone resolves it.
 - It leaves when it is resolved, marked as spam, or given to someone else, or when nobody owns it and it moves to an inbox you are not in.
-- A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone [claims it](/conversations/manage#assign), replies to the customer in it, or [auto-assign](/team/assignment) gives it to someone. A reply does not take an escalated conversation: a leader claims that one.
-- Conversations AutoPilot is answering are in nobody's **To do** or **Waiting**, only in **All**. They arrive when AutoPilot [hands off](/autopilot/handoff) or a teammate takes over.
+- A conversation nobody owns is in the To do or Waiting of everyone in its inbox. It leaves all of them once someone [claims it](/conversations/manage#assign), replies to the customer in it, or [auto-assign](/team/assignment) gives it to someone. A reply does not take an escalated conversation: a leader claims that one.
+- Conversations AutoPilot or a preset answer has are in nobody's **To do** or **Waiting**, only in **AutoPilot** and **All**. They arrive when AutoPilot [hands off](/autopilot/handoff), the customer writes again after a preset answer, or a teammate takes over.
 - The sidebar counts **To do** and **Waiting**. A chime plays when **To do** goes up. See [Sounds](/conversations/notifications#sounds).
 - **To do** and **Waiting** are sorted by the last message, **Newest first** or **Oldest first**.
 
 ### Bold rows
 
-A bold row is unread. It means the same in every tab of the Inbox and of Conversations:
+A bold row is unread. It means the same in every list:
 
 | A row is bold when | It turns plain when |
 | --- | --- |
@@ -70,41 +68,35 @@ A bold row is unread. It means the same in every tab of the Inbox and of Convers
   A conversation is only read while DeskHoot is in front, not while its window is in the background. **Mark as read** in the [right-click menu](#right-click-a-conversation) does not tell the customer you have seen their messages.
 </Note>
 
-## Conversations
+## AutoPilot and All
 
-[**Conversations**](https://app.deskhoot.com/app/conversations) lists what is finished, and spam, whoever owns it, newest message first.
+| List | What is in it | Its filters |
+| --- | --- | --- |
+| [**AutoPilot**](https://app.deskhoot.com/app/inbox?tab=autopilot) | What AutoPilot and [preset answers](/widgets/customize#suggested-questions) handle in your inboxes. | **Status**: Ongoing or Resolved. **Answered by**: AutoPilot and presets, AutoPilot, or Preset answers. |
+| [**All**](https://app.deskhoot.com/app/inbox?tab=all) | Every conversation you can open, whoever owns it, newest message first. | **Status**: Ongoing, Resolved (archived included) or Spam. **Owner**: Anyone, People, You, Unassigned or AutoPilot; leaders and admins also get teammates' names. |
 
-| Tab | What is in it |
-| --- | --- |
-| [**Resolved**](https://app.deskhoot.com/app/conversations?tab=resolved) | Resolved, and can still be reopened. |
-| [**Archived**](https://app.deskhoot.com/app/conversations?tab=archived) | Past the reopen window. It can be read, never reopened. |
-| [**Spam**](https://app.deskhoot.com/app/conversations?tab=spam) | Marked as spam by a teammate. |
+What each row's label means is on the [Inbox](/dashboard/inbox#all) page.
 
-What each row's label means is on the [Inbox](/dashboard/inbox#all) and [Conversations](/dashboard/conversations) pages.
-
-### Filters
-
-**All** and every Conversations tab have the same filters. **To do** and **Waiting** only sort.
-
-- **Owner**: **You**, **Unassigned** or **AutoPilot**. Leaders and admins can also pick a teammate. **Unassigned** leaves out conversations AutoPilot is answering and ones a preset answer covered.
+- **People** is every human chat: anything AutoPilot or a preset answer does not have. **Unassigned** leaves out conversations AutoPilot is answering and ones a preset answer covered.
 - A row says **Needs reply** when a customer waits for a person. A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
 - The inbox filter shows when you can see two or more inboxes, and the tag filter once the project has tags.
-- Changing the tab or a filter closes the open conversation.
+- The filters you pick stay in the page's address. Changing the list or a filter closes the open conversation.
 
 ### Find a conversation
 
 | Looking for | Where |
 | --- | --- |
 | **Customers waiting for your team** | Rows labelled **Needs reply** in **Inbox › All**. Yours and nobody's are also in **To do**. |
-| **Conversations nobody owns** | **Inbox › All** with the owner set to **Unassigned**. They are also in the Inbox of everyone in their inbox. |
-| **Conversations AutoPilot is answering** | **Conversations › AutoPilot**. |
-| **Escalations** | Labelled **Escalated** in **Inbox › All**. An unclaimed one is in the Inbox of its inbox's leaders and of admins. Once claimed, it is in its new owner's. See [Handle an escalation](/conversations/escalations#handle-an-escalation). |
+| **Conversations nobody owns** | **Inbox › All** with the owner set to **Unassigned**. They are also in the To do or Waiting of everyone in their inbox. |
+| **Every human chat** | **Inbox › All** with the owner set to **People**. |
+| **Conversations AutoPilot or a preset answer has** | **Inbox › AutoPilot**. |
+| **Escalations** | Labelled **Escalated** in **Inbox › All**. An unclaimed one is in the To do of its inbox's leaders and of admins. Once claimed, it is in its new owner's. See [Handle an escalation](/conversations/escalations#handle-an-escalation). |
 | **A teammate's conversations** | **Inbox › All** with the owner set to their name. For leaders and admins. |
 | **Conversations you follow** | They have no list. You are told when the customer writes. See [Follow a conversation](/conversations/escalations#follow-a-conversation). |
-| **Finished conversations** | **Conversations › Resolved**, then **Archived** once the reopen window ends. |
+| **Finished conversations** | **Inbox › All** with **Status: Resolved**. Archived ones are there too, labelled **Archived**. |
 
 <Note>
-  Older links to **Needs reply**, **Mine**, **Unassigned**, **AutoPilot** or **Conversations › Open** open **Inbox › All**, with the matching owner filter on.
+  Older links still work. **Needs reply**, **Mine**, **Unassigned** and **Conversations › Open** open **Inbox › All** with the matching filter. **Conversations › Resolved**, **Archived** and **Spam** open **All** with that status, and **Conversations › AutoPilot** opens **Inbox › AutoPilot**.
 </Note>
 
 ## Search
@@ -112,7 +104,7 @@ What each row's label means is on the [Inbox](/dashboard/inbox#all) and [Convers
 **Search conversations** finds a customer's name or email, or whole words in any message, private notes included.
 
 <Note>
-  Search looks in the tab you are on. To find a finished conversation, open **Conversations › Resolved** or **Archived** first.
+  Search looks in the list you are on. To find a finished conversation, set **All**'s status to **Resolved** first.
 </Note>
 
 ## Right-click a conversation

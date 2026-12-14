@@ -1,42 +1,29 @@
 ---
 title: "Inbox"
-description: "Every conversation still going, and yours by whose turn it is"
+description: "Your turn, their turn, what AutoPilot handles, and every conversation"
 icon: "inbox"
 ---
 
-[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation that is still going: everyone's in **All**, and yours split by whose turn it is. It is in the Support view, for agents, leaders and admins.
+[**Inbox**](https://app.deskhoot.com/app/inbox) holds every conversation: yours by whose turn it is, what AutoPilot handles, and all of them. It is in the Support view, for agents, leaders and admins.
 
-<Columns cols={3}>
-  <Card title="All" icon="messages" href="#all">
-    Everyone's ongoing conversations, with AutoPilot's.
-  </Card>
+<Columns cols={2}>
   <Card title="To do" icon="list-check" href="#to-do">
     Your move: a customer is waiting, or a teammate mentioned you.
   </Card>
   <Card title="Waiting" icon="hourglass" href="#waiting">
     Their move: you answered, or it is snoozed.
   </Card>
+  <Card title="AutoPilot" icon="robot" href="#autopilot">
+    What AutoPilot and preset answers handle, ongoing or resolved.
+  </Card>
+  <Card title="All" icon="messages" href="#all">
+    Every conversation: ongoing, resolved or spam.
+  </Card>
 </Columns>
 
 <Tip>
-  The (i) next to the list's title shows how conversations move between the tabs.
+  The (i) next to the list's title shows how conversations move between the lists.
 </Tip>
-
-## All
-
-[**Inbox › All**](https://app.deskhoot.com/app/inbox?tab=all) holds every conversation you can open that is not resolved and not spam, whoever owns it, newest message first. Your own To do and Waiting are in it too.
-
-| The row says | Meaning |
-| --- | --- |
-| <Badge color="blue">Needs reply</Badge> | A customer is waiting for a person. |
-| <Badge color="blue">Open</Badge> | Back from a snooze, or reopened by a teammate. Nobody has answered since. |
-| <Badge color="gray">Waiting on customer</Badge> | Your team answered last. |
-| <Badge color="gray">Snoozed · back</Badge> | Comes back on the day shown. |
-| <Badge color="purple">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
-| <Badge color="purple">Preset answer</Badge> | A [preset answer](/widgets/customize#suggested-questions) answered the customer. It becomes the team's if they write again. |
-| <Badge color="red">Escalated</Badge> | Waiting for a leader to claim it. |
-
-**Owner**, tag and inbox filters work as in [Conversations](/dashboard/conversations#search-and-filters). A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
 
 ## To do
 
@@ -48,7 +35,7 @@ icon: "inbox"
 | **It came back from a snooze, or a teammate reopened it** | <Badge color="blue">Open</Badge> |
 | **A note mentions you and you have not read it yet** | <Badge color="purple">Mentioned you</Badge>, with the note as the preview |
 
-It moves to **Waiting** when you or a teammate reply, or snooze it. It leaves the Inbox when it is resolved, marked as spam, or given to someone else.
+It moves to **Waiting** when you or a teammate reply, or snooze it. It leaves To do and Waiting when it is resolved, marked as spam, or given to someone else.
 
 - The sidebar counts To do and Waiting. With **Inbox** folded, the To do count sits next to it. A chime plays when To do goes up, if sound is on.
 - A mention puts the conversation here even when it is resolved, owned by someone else, or in an inbox you are not in. It leaves once you have read past the note, unless it is yours for another reason.
@@ -73,6 +60,92 @@ It moves to **Waiting** when you or a teammate reply, or snooze it. It leaves th
 
 See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#resolve).
 
+## AutoPilot
+
+[**Inbox › AutoPilot**](https://app.deskhoot.com/app/inbox?tab=autopilot) holds what is answered without a person, so you can read the answers and step in:
+
+| The row says | Meaning |
+| --- | --- |
+| <Badge color="purple">AutoPilot</Badge> | AutoPilot is answering. "Answering…" means a reply is on its way. |
+| <Badge color="purple">Preset answer</Badge> | A [suggested question's preset answer](/widgets/customize#suggested-questions) answered the customer, and they have not written since. Nobody owns it. |
+
+| Filter | Choices |
+| --- | --- |
+| **Status** | **Ongoing** (the default) or **Resolved**: closed without a person, by the customer selecting **Resolve** or after a quiet day. |
+| **Answered by** | **AutoPilot and presets** (the default), **AutoPilot**, or **Preset answers**. |
+
+- You see the ones in your inboxes. Admins see every inbox, and the inbox filter narrows it to one.
+- Open one and send a reply to take over.
+- It leaves this list and goes to To do, like any other conversation, when AutoPilot hands off, a teammate takes over, or the customer writes again after a preset answer. Where AutoPilot is on, their next message after a preset answer goes to AutoPilot instead, and the chat shows <Badge color="purple">AutoPilot</Badge>.
+
+## All
+
+[**Inbox › All**](https://app.deskhoot.com/app/inbox?tab=all) holds every conversation you can open, whoever owns it, newest message first. Your own To do and Waiting are in it too.
+
+| Filter | Choices |
+| --- | --- |
+| **Status** | **Ongoing** (the default), **Resolved** (archived ones included) or **Spam**. |
+| **Owner** | **Anyone**, **People** (every human chat: anything AutoPilot or a preset answer does not have), **You**, **Unassigned** or **AutoPilot**. Leaders and admins also get their teammates' names. |
+
+The filters you pick stay in the page's address, so a filtered list can be bookmarked.
+
+| The row says | Meaning |
+| --- | --- |
+| <Badge color="blue">Needs reply</Badge> | A customer is waiting for a person. |
+| <Badge color="blue">Open</Badge> | Back from a snooze, or reopened by a teammate. Nobody has answered since. |
+| <Badge color="gray">Waiting on customer</Badge> | Your team answered last. |
+| <Badge color="gray">Snoozed · back</Badge> | Comes back on the day shown. |
+| <Badge color="purple">AutoPilot</Badge> or <Badge color="purple">Preset answer</Badge> | See [AutoPilot](#autopilot). |
+| <Badge color="red">Escalated</Badge> | Waiting for a leader to claim it. |
+| <Badge color="gray">Resolved</Badge>, <Badge color="gray">Archived</Badge> or <Badge color="red">Spam</Badge> | See below. |
+
+A conversation AutoPilot is answering never owes a reply: the wait starts at its handoff.
+
+### Resolved
+
+[**All** with **Status: Resolved**](https://app.deskhoot.com/app/inbox?tab=all&status=closed) holds resolved conversations, newest first. **Reopen** in a conversation shows until when it can be reopened.
+
+| What happens | Where it goes |
+| --- | --- |
+| **The customer writes in it, or selects Reopen in the chat** | Back to [**Inbox › All**](/dashboard/inbox#all) as **Open**, a reply owed. It goes to its owner if they are still in its inbox, otherwise it is offered again like a new one. |
+| **A teammate selects Reopen** | Back to [**Inbox › All**](/dashboard/inbox#all) as **Open**, with the same owner. Nobody is owed a reply. |
+| **AutoPilot had closed it** | Back to AutoPilot, which answers again. |
+| **The reopen window ends** | **Archived**. |
+
+The reopen window is 15 days to begin with. Admins choose 1 to 90 days under **Reopen window** in [**Settings › General**](https://app.deskhoot.com/app/settings?tab=general). The new window also counts for conversations already resolved.
+
+<Card title="Resolve" icon="circle-check" href="/conversations/manage#resolve" horizontal>
+  Reasons, ratings and what the customer sees.
+</Card>
+
+### Archived
+
+A resolved conversation past its reopen window is archived. It stays under **Resolved**, labelled <Badge color="gray">Archived</Badge>.
+
+<Warning>
+  An archived conversation can never be reopened. Nobody can reply or add a note. If the customer writes again, a new conversation starts, and goes through routing and [AutoPilot](/autopilot/channels) again.
+</Warning>
+
+Archived conversations are kept. Time never deletes them. They go only with [**Delete customer data**](/account/data), which only the project owner can do.
+
+### Spam
+
+[**All** with **Status: Spam**](https://app.deskhoot.com/app/inbox?tab=all&status=spam) holds conversations a teammate marked as spam, whatever their state. Anyone who can open a conversation can mark it.
+
+| While it is spam | |
+| --- | --- |
+| **Lists** | It leaves every other list: To do, Waiting, AutoPilot, and All's **Ongoing** and **Resolved**. |
+| **AutoPilot** | Does not answer. |
+| **The customer** | Is not told. They can keep writing, and their messages land here with no alert to anyone. |
+| **Your replies** | Show in the chat, but are not emailed. |
+| **Auto-assign** | It no longer counts toward its owner's limit. |
+
+**Restore from spam** undoes it straight away, from the right-click menu, the conversation's **Moderation** card, or `/spam`. It goes back to the list its state says. If AutoPilot was answering, it answers the customer's last message, and AutoPilot never checks that conversation for spam again.
+
+<Info>
+  AutoPilot never puts a conversation here. Its [spam detection](/autopilot/guardrails#spam-detection) marks the customer as a spammer and hands the conversation to your team, so it shows in [**Inbox › All**](/dashboard/inbox#all). A **spammer** is a mark on the customer; **spam** is a mark on one conversation. See [Spam and block](/conversations/manage#spam-and-block).
+</Info>
+
 ## Whose conversations are here
 
 **To do** and **Waiting** only hold conversations that are yours or nobody's, plus mentions. Within that, you only see what [your role can open](/team/roles#who-can-see-a-conversation).
@@ -80,24 +153,86 @@ See [Snooze](/conversations/manage#snooze) and [Resolve](/conversations/manage#r
 | Role | To do and Waiting hold |
 | --- | --- |
 | **Agent** | Conversations you own, and ones nobody owns in your inboxes, except escalated ones. |
-| **Leader** | Conversations you own, and ones nobody owns in your inboxes. Unclaimed escalations in the inboxes you lead are labelled <Badge color="red">Escalated</Badge>. Your agents' conversations are not here: find them in [Inbox › All](/dashboard/inbox#all) with the owner filter. |
+| **Leader** | Conversations you own, and ones nobody owns in your inboxes. Unclaimed escalations in the inboxes you lead are labelled <Badge color="red">Escalated</Badge>. Your agents' conversations are not here: find them in [All](#all) with the owner filter. |
 | **Admin** | Conversations you own, and ones nobody owns in every inbox, escalations included. |
 
 A conversation nobody owns is in the Inbox of everyone in its inbox. It leaves all of them once someone claims it, replies in it, or [auto-assign](/team/assignment) gives it to someone.
 
 <Warning>
-  Conversations AutoPilot is answering, and ones a [preset answer](/widgets/customize#suggested-questions) covered, are in nobody's To do or Waiting. They arrive when AutoPilot hands off, the customer writes again after a preset answer, or a teammate takes over. To watch them, use [Conversations › AutoPilot](/dashboard/conversations#autopilot).
+  Conversations AutoPilot is answering, and ones a [preset answer](/widgets/customize#suggested-questions) covered, are in nobody's To do or Waiting. They arrive when AutoPilot hands off, the customer writes again after a preset answer, or a teammate takes over. To watch them, use [AutoPilot](#autopilot).
 </Warning>
 
 - **Bold** rows are unread: you have never opened it, the customer wrote since you last read it, a note mentions you, or you marked it unread. Opening it makes it plain. It does not move it.
 - **Mark as unread** and **Mark as read** in the right-click menu are for you only.
-- Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the tab you are on.
+
+## One conversation
+
+Select a row to open it beside the list. **Copy link** gives a link that opens it for anyone on your team who can open it.
+
+<Note>
+  Opening a conversation reads it: the row stops being bold, an unread mention clears, and with [read receipts](/widgets/read-receipts) on the customer sees **Seen**. Nothing is read while the window is in the background.
+</Note>
+
+### Replies and private notes
+
+- A reply goes to the customer, in the chat or by email. A private note is for your team, and `@` mentions bring a teammate in.
+- Replying in a conversation nobody owns makes it yours, when you could have claimed it. An escalated one is taken with **Claim** instead.
+- While AutoPilot is answering, the status reads **AutoPilot** and **Take over** replaces **Resolve**. Sending a reply takes over too, for good. A private note does not.
+- AutoPilot's replies show the [data sources](/autopilot/sources) they used. Its handoff line says why it handed off.
+
+<Columns cols={2}>
+  <Card title="Reply to a customer" icon="message-reply" href="/conversations/reply">Notes, files, questions and slash commands.</Card>
+  <Card title="Handing off to a person" icon="arrows-exchange" href="/autopilot/handoff">When AutoPilot passes a conversation on.</Card>
+</Columns>
+
+### What each role can do
+
+| | Agent | Leader, in their inbox | Admin |
+| --- | --- | --- | --- |
+| **Reply, note, snooze, resolve, priority, tags, spam, spammer** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Claim, escalate** | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Assign to others, change the Access List** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Move to another inbox** | One they own | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Claim an escalation, mark it handled** | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Follow updates** (`/follow`) | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> | <Icon icon="check" color="#2c8065" /> |
+| **Block the customer** | <Icon icon="x" color="#c2413b" /> | <Icon icon="x" color="#c2413b" /> | <Icon icon="check" color="#2c8065" /> |
+
+**Delete customer data** is for the project owner only. An escalation shows as a band under the header, with **Claim** and then **Mark handled** for those who can.
+
+<Columns cols={2}>
+  <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, Access List, snooze, resolve and spam.</Card>
+  <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
+</Columns>
+
+### Conversation details
+
+**Conversation details** opens beside the conversation.
+
+| Card | What it holds |
+| --- | --- |
+| **Conversation** | Access List, inbox, priority and tags, and **Escalate to a leader**. |
+| **Customer** | Identity (**Verified**, **Email** or **Guest**), what your website signed about them such as plan, company and local time, and when they were last seen. Admins also see how many conversations they had and how they rated them. |
+| **Integrations** | A card per [integration](/tools/integrations) that covers this inbox, with only the details your role may see. Each loads with the conversation or when you select **Load**. Your [actions](/tools/actions) and [calendars](/tools/calendars) show here too. |
+| **From your website** | What your website sent with the chat. **Verified** values came from your server. See [Verified customers](/customers/verified). |
+| **Earlier conversations** | Admins only. Up to 6 of the customer's other conversations, with how each ended and its rating. |
+| **Moderation** | Spam, spammer, block and delete, by role as above. |
+
+<Tip>
+  Admins see all of a customer's conversations from [**Customers**](https://app.deskhoot.com/app/customers) in the Admin view.
+</Tip>
+
+## Search and filters
+
+- Search finds a customer's name or email, or whole words in any message, private notes included. It looks in the list you are on.
+- **Unassigned** leaves out conversations AutoPilot is answering and ones a preset answer covered.
+- The inbox filter shows when you can see two or more inboxes, and the tag filter once the project has tags.
+- Changing the list or a filter closes the open conversation. Searching keeps it.
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Conversations" icon="messages" href="/dashboard/conversations">Resolved, archived and spam.</Card>
+  <Card title="How a conversation moves" icon="timeline" href="/conversations/lifecycle">From the first message to the archive.</Card>
   <Card title="Assign, move and resolve" icon="arrows-exchange" href="/conversations/manage">Owners, snooze, resolve and spam.</Card>
   <Card title="Escalations, following and mentions" icon="flag" href="/conversations/escalations">Bring a leader or a teammate in.</Card>
-  <Card title="Assignment" icon="arrows-shuffle" href="/team/assignment">How an inbox hands out new conversations.</Card>
+  <Card title="Roles and access" icon="user-shield" href="/team/roles">What each role can see and do.</Card>
 </CardGroup>
