@@ -5458,7 +5458,7 @@ It answers `204` with no body.
 
 MCP tool: `resync_data_sources`, which takes the same fields.
 
-Read every website again and build every data source again (passages and their search index), the way DeskHoot reads now. Each source keeps answering from its current version until its new one is ready. On the Free plan a project has 5 resyncs a month; `429 resync_limit` says when they start again. `409 nothing_to_resync` when there is no source yet.
+Read every website again and build every data source again (passages and their search index), the way DeskHoot reads now. Each source keeps answering from its current version until its new one is ready. On the Free plan a project has 5 resyncs a month; `429 resync_limit` says when they start again. `409 nothing_to_resync` when there is no source yet, and `409 sources_building` while any source is still being read: wait until all are ready.
 
 Scope: `autopilot:write`.
 
@@ -5497,6 +5497,7 @@ A failed call answers with an HTTP status and one `error` object, as shown above
 | `409` | `draft_conflict` | Someone has an unpublished look in the dashboard that your change would break. Ask them to publish or discard it, then try again. |
 | `409` | `library_empty` | AutoPilot has no data source that is ready. Add one, wait, then ask again. |
 | `409` | `nothing_to_resync` | There is no data source to build again. Add one first. |
+| `409` | `sources_building` | A data source is still being read. Wait until every source is ready, then resync. |
 | `402` | `knowledge_limit` | The project's data sources are full. Remove one, or tell the person. |
 | `422` | `validation_error` | Fix the fields listed in `field_errors`. |
 | `422` | `invalid_cursor` | Start the list again from its first page. |

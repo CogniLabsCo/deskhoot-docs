@@ -3330,7 +3330,7 @@
      "AutoPilot"
     ],
     "summary": "Resync every data source",
-    "description": "Read every website again and build every data source again (passages and their search\nindex), the way DeskHoot reads now. Each source keeps answering from its current version\nuntil its new one is ready. On the Free plan a project has 5 resyncs a month; `429 resync_limit`\nsays when they start again. `409 nothing_to_resync` when there is no source yet.\n\nScope: `autopilot:write`.",
+    "description": "Read every website again and build every data source again (passages and their search\nindex), the way DeskHoot reads now. Each source keeps answering from its current version\nuntil its new one is ready. On the Free plan a project has 5 resyncs a month; `429 resync_limit`\nsays when they start again. `409 nothing_to_resync` when there is no source yet, and\n`409 sources_building` while any source is still being read: wait until all are ready.\n\nScope: `autopilot:write`.",
     "operationId": "resync_data_sources",
     "responses": {
      "202": {
