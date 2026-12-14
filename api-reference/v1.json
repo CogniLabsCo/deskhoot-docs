@@ -3323,6 +3323,33 @@
      }
     ]
    }
+  },
+  "/v1/autopilot/sources/resync": {
+   "post": {
+    "tags": [
+     "AutoPilot"
+    ],
+    "summary": "Resync every data source",
+    "description": "Read every website again and build every data source again (passages and their search\nindex), the way DeskHoot reads now. Each source keeps answering from its current version\nuntil its new one is ready. On the Free plan a project has 5 resyncs a month; `429 resync_limit`\nsays when they start again. `409 nothing_to_resync` when there is no source yet.\n\nScope: `autopilot:write`.",
+    "operationId": "resync_data_sources",
+    "responses": {
+     "202": {
+      "description": "The sources are being built again. AutoPilot keeps answering from the current versions meanwhile.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Resynced"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
   }
  },
  "components": {
@@ -9055,6 +9082,76 @@
      "stripe"
     ],
     "title": "ReadUser"
+   },
+   "Resynced": {
+    "properties": {
+     "sources": {
+      "type": "integer",
+      "title": "Sources",
+      "description": "How many sources are being built again."
+     },
+     "resyncs": {
+      "$ref": "#/components/schemas/Resyncs"
+     },
+     "next": {
+      "$ref": "#/components/schemas/Next",
+      "description": "What to do next: wait, then list the sources to see them ready."
+     }
+    },
+    "type": "object",
+    "required": [
+     "sources",
+     "resyncs",
+     "next"
+    ],
+    "title": "Resynced"
+   },
+   "Resyncs": {
+    "properties": {
+     "used": {
+      "type": "integer",
+      "title": "Used",
+      "description": "Resyncs this month, this one included. Reading one website again counts as one too."
+     },
+     "included": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Included",
+      "description": "How many the project may have in a month. Null: no limit."
+     },
+     "left": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left",
+      "description": "How many are left. Null: no limit."
+     },
+     "resets_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Resets At",
+      "description": "When the count starts over."
+     }
+    },
+    "type": "object",
+    "required": [
+     "used",
+     "included",
+     "left",
+     "resets_at"
+    ],
+    "title": "Resyncs"
    },
    "Routing": {
     "properties": {

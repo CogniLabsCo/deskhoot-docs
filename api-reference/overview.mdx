@@ -5452,6 +5452,31 @@ Scope: `autopilot:write`.
 
 It answers `204` with no body.
 
+### Resync every data source
+
+`POST /v1/autopilot/sources/resync`
+
+MCP tool: `resync_data_sources`, which takes the same fields.
+
+Read every website again and build every data source again (passages and their search index), the way DeskHoot reads now. Each source keeps answering from its current version until its new one is ready. On the Free plan a project has 5 resyncs a month; `429 resync_limit` says when they start again. `409 nothing_to_resync` when there is no source yet.
+
+Scope: `autopilot:write`.
+
+It answers `202` with:
+
+- `sources` (integer): How many sources are being built again.
+- `resyncs` (object)
+  - `used` (integer): Resyncs this month, this one included. Reading one website again counts as one too.
+  - `included` (integer | null): How many the project may have in a month. Null: no limit.
+  - `left` (integer | null): How many are left. Null: no limit.
+  - `resets_at` (time): When the count starts over.
+- `next` (object): What to do next: wait, then list the sources to see them ready.
+  - `action` (string, one of `call`, `wait`, `person`): call: make the call in `call`. wait: the work is running, ask again with `call` after `wait_seconds`. person: only a person can do this; give them `url` or the words in `note`, then carry on with anything else.
+  - `call` (string | null): The call to make, as METHOD /path.
+  - `url` (string | null): The link to give the person, when there is one.
+  - `wait_seconds` (integer | null): How long to wait before asking again.
+  - `note` (string): What this step is, in words.
+
 {/* agent-endpoints:end */}
 
 ## Errors for agents
@@ -5471,6 +5496,7 @@ A failed call answers with an HTTP status and one `error` object, as shown above
 | `404` | `widget_not_found`, `source_not_found` | No widget or data source has this ID in the key's project. List them, then use an ID from the list. |
 | `409` | `draft_conflict` | Someone has an unpublished look in the dashboard that your change would break. Ask them to publish or discard it, then try again. |
 | `409` | `library_empty` | AutoPilot has no data source that is ready. Add one, wait, then ask again. |
+| `409` | `nothing_to_resync` | There is no data source to build again. Add one first. |
 | `402` | `knowledge_limit` | The project's data sources are full. Remove one, or tell the person. |
 | `422` | `validation_error` | Fix the fields listed in `field_errors`. |
 | `422` | `invalid_cursor` | Start the list again from its first page. |
@@ -5480,6 +5506,7 @@ A failed call answers with an HTTP status and one `error` object, as shown above
 | `422` | `menu_in_dashboard` | A start menu is built in the dashboard. Use `composer` or `button`. |
 | `422` | `domain_limit` | A widget allows up to 20 websites. |
 | `429` | `test_limit` | The month's test answers are used up. `Retry-After` and the message say when they start again. |
+| `429` | `resync_limit` | The month's resyncs are used up. `Retry-After` and the message say when they start again. |
 | `429` | `rate_limited` | Wait the seconds in the `Retry-After` header. |
 | `503` | `ai_unavailable` | The AI cannot answer right now. Try again shortly. |
 | `504` | `ai_timeout` | The AI took too long. Try again. |
