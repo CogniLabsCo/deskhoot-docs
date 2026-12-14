@@ -12,6 +12,9 @@ html.dark{--dh-line:#26262c;--dh-ink:#ececef;--dh-muted:#94949c;--dh-blue:#8cadf
 #sidebar li a{font-size:14.5px}
 #sidebar li a svg{width:17px!important;height:17px!important;opacity:.8}
 #sidebar li a[aria-current=page] svg{opacity:1}
+/* The theme turns a hovered page's name blue but leaves its icon grey. Turn the icon blue with it. */
+#sidebar li :is(a,button),#sidebar li :is(a,button) svg[style*=mask-image]{transition:color .15s ease,background-color .15s ease,opacity .15s ease}
+#sidebar li :is(a,button):is(:hover,:focus-visible) svg[style*=mask-image]{background-color:var(--dh-blue)!important;opacity:1}
 
 /* The theme's "Copy page" asks for an icon named "info", which the Tabler set does not have, so it
    came out blank. Show Tabler's copy icon there. */
