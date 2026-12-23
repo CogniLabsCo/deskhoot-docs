@@ -172,7 +172,7 @@
      "Project"
     ],
     "summary": "Report what the site is",
-    "description": "Tell DeskHoot what you found on the site, before anything else: whether customers sign in,\nhow it takes payments, whether the business has an API of its own, where its help pages are.\nLook in the code if you have it, on the live pages if you do not.\n\nEach finding carries where you saw it. `unknown` is an honest answer: it becomes a question\nfor the person. The profile decides which steps of the checklist apply, so send it again\nwhen you learn more. It is the only way to leave a step out as not applicable.\n\nScope: `project:write`.",
+    "description": "Tell DeskHoot what you found on the site, before anything else: whether customers sign in,\nhow it takes payments, whether the business has an API of its own, where its help pages are.\nLook in the code if you have it, on the live pages if you do not.\n\nEach finding carries where you saw it. `unknown` is an honest answer: it becomes a question\nfor the person. The profile decides which steps of the checklist apply, so send it again\nwhen you learn more. The person's answers also shape the checklist.\n\nScope: `project:write`.",
     "operationId": "set_site_profile",
     "requestBody": {
      "content": {
@@ -209,7 +209,7 @@
      "Project"
     ],
     "summary": "Save what the person answered",
-    "description": "Save the person's answers to the four questions: who answers support, who owns which\ntopic, when they reply, and what AutoPilot must never promise. Ask them once, in one\nmessage, each with its default. Where they said \"you decide\" or only \"ok\", send the default\nand leave that name out of `from_person`.\n\nThe answers decide what the inbox, team, hours and instructions steps build, and they are\nkept, so a later session does not ask again. Send them again when the person changes one.\n\nScope: `project:write`.",
+    "description": "Talk through goals, common requests, included and excluded pages, team, hours and\nhandoffs. Read `GET /v1/widgets` and propose a widget per distinct use case. Agree on\npreset answers and where AutoPilot is worth using. Follow up on gaps before making changes.\n\nSave the agreed plan here. List the fields the person answered in `from_person`.\nResend the complete answers when they change. Saving does not install or publish anything.\n\nScope: `project:write`.",
     "operationId": "set_setup_answers",
     "requestBody": {
      "content": {
@@ -7255,7 +7255,7 @@
       "type": "array",
       "maxItems": 4,
       "title": "Suggested Questions",
-      "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
+      "description": "Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
      },
      "nudge_on": {
       "type": "boolean",
@@ -7544,7 +7544,7 @@
        }
       ],
       "title": "Suggested Questions",
-      "description": "Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
+      "description": "Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`."
      },
      "nudge_on": {
       "anyOf": [
@@ -8600,6 +8600,69 @@
     "type": "object",
     "title": "PathInput"
    },
+   "Placement": {
+    "properties": {
+     "install_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$",
+      "title": "Install Id",
+      "description": "Reuse the widget's install_id from GET /v1/widgets, or choose one for a new widget."
+     },
+     "purpose": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Purpose",
+      "description": "Which visitors this widget helps and what they need."
+     },
+     "pages": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Pages",
+      "description": "Approved sites and paths. The site must implement these rules."
+     },
+     "inbox": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox",
+      "description": "The agreed primary inbox name for this widget, also used as the fallback in smart and menu routing."
+     },
+     "autopilot": {
+      "type": "boolean",
+      "title": "Autopilot",
+      "description": "Whether the person wants AutoPilot for open questions here. Presets work either way."
+     },
+     "live_questions": {
+      "items": {
+       "type": "string",
+       "maxLength": 60,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 4,
+      "title": "Live Questions",
+      "description": "Exact wording of questions the person wants left without a preset because the answer varies. Default to none."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "install_id",
+     "purpose",
+     "pages",
+     "autopilot"
+    ],
+    "title": "Placement"
+   },
    "Problem": {
     "properties": {
      "code": {
@@ -9497,12 +9560,23 @@
     "example": {
      "agent_done": false,
      "answers": {
+      "excluded_pages": "/app/checkout",
       "from_person": [
        "team",
        "topics"
       ],
+      "goals": "Help signed-in customers troubleshoot.",
       "hours": "",
       "never": "Never promise a refund or change an account. Hand those to a person.",
+      "placements": [
+       {
+        "autopilot": true,
+        "install_id": "support",
+        "live_questions": [],
+        "pages": "/app/*",
+        "purpose": "Technical help"
+       }
+      ],
       "team": [
        {
         "email": "ada@acme.com",
@@ -9518,7 +9592,8 @@
          "ada@acme.com"
         ]
        }
-      ]
+      ],
+      "usage": "Presets for FAQs, AutoPilot for troubleshooting."
      },
      "autopilot": {
       "sources": 0,
@@ -9583,7 +9658,7 @@
       {
        "id": "ask",
        "status": "done",
-       "title": "Ask the person four questions"
+       "title": "Agree on goals, pages and support needs"
       },
       {
        "id": "websites",
@@ -9594,6 +9669,11 @@
        "id": "look",
        "status": "done",
        "title": "Match the chat to the brand"
+      },
+      {
+       "id": "questions",
+       "status": "done",
+       "title": "Write preset answers for common questions"
       },
       {
        "id": "install",
@@ -9640,12 +9720,7 @@
       {
        "id": "autopilot",
        "status": "todo",
-       "title": "Switch AutoPilot on"
-      },
-      {
-       "id": "questions",
-       "status": "todo",
-       "title": "Give customers questions to tap"
+       "title": "Set AutoPilot for each widget"
       },
       {
        "id": "stripe",
@@ -9688,6 +9763,43 @@
    },
    "SetupAnswers": {
     "properties": {
+     "goals": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Goals",
+      "description": "What the person wants to achieve and the common requests from each audience.",
+      "default": ""
+     },
+     "placements": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Placement"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Placements",
+      "description": "One entry per agreed widget. Group pages with the same needs. An explicit empty list means no chat on the site."
+     },
+     "excluded_pages": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Excluded Pages",
+      "description": "Where the person wants no widget, even within included paths.",
+      "default": ""
+     },
+     "usage": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Usage",
+      "description": "Preferences for AutoPilot usage, testing, limits and human handoff. This records a preference, not a billing cap.",
+      "default": ""
+     },
      "team": {
       "items": {
        "$ref": "#/components/schemas/NamedTeammate"
@@ -9724,6 +9836,10 @@
       "items": {
        "type": "string",
        "enum": [
+        "goals",
+        "placements",
+        "excluded_pages",
+        "usage",
         "team",
         "topics",
         "hours",
@@ -9739,13 +9855,29 @@
     "type": "object",
     "title": "SetupAnswers",
     "example": {
+     "excluded_pages": "/checkout and /login",
      "from_person": [
       "team",
       "topics",
       "never"
      ],
+     "goals": "Help buyers decide and support signed-in customers.",
      "hours": "Monday to Friday, 9:00 to 17:00, Europe/Berlin",
      "never": "Never promise a refund or change an account. Hand those to a person.",
+     "placements": [
+      {
+       "autopilot": false,
+       "install_id": "sales",
+       "pages": "/pricing",
+       "purpose": "Pre-sale questions"
+      },
+      {
+       "autopilot": true,
+       "install_id": "support",
+       "pages": "/app/*",
+       "purpose": "Technical help"
+      }
+     ],
      "team": [
       {
        "email": "ada@acme.com",
@@ -9761,7 +9893,8 @@
         "ada@acme.com"
        ]
       }
-     ]
+     ],
+     "usage": "Use presets first. Only the app needs AutoPilot."
     }
    },
    "SetupAutopilot": {
@@ -11043,7 +11176,7 @@
      "install_code": {
       "type": "string",
       "title": "Install Code",
-      "description": "The HTML to put before `</body>` on every page of the website."
+      "description": "The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat."
      },
      "autopilot": {
       "type": "boolean",
@@ -11132,8 +11265,8 @@
         "question": "How long does shipping take?"
        },
        {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
        }
       ],
       "theme": "system",
@@ -11145,7 +11278,7 @@
      "next": {
       "action": "call",
       "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-      "note": "Put install_code before </body> on every page of the website, then check a live page."
+      "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
      },
      "notification": {
       "mode": "full"

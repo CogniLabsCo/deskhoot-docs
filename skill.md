@@ -42,19 +42,19 @@ Skip getting a key: you signed in when you connected. The server is at `https://
 | # | Step | Call | Done when |
 | --- | --- | --- | --- |
 | 1 | `learn`: learn the site | `PUT /v1/setup/profile` | You reported what the site is |
-| 2 | `ask`: ask the person four questions | `PUT /v1/setup/answers` | You saved their answers |
-| 3 | `websites`: say where the chat may load | `PUT /v1/widgets/{widget_id}/websites` | The widget has a website |
+| 2 | `ask`: agree on goals and placement | `PUT /v1/setup/answers` | You saved their answers |
+| 3 | `websites`: say where the chat may load | `PUT /v1/widgets/{widget_id}/websites` | Each planned widget has a website |
 | 4 | `look`: match the chat to the brand | `PATCH /v1/widgets/{widget_id}` | Its look is published |
-| 5 | `install`: put the chat on the site | `install_code` before `</body>`, then `POST /v1/widgets/{widget_id}/install-check` | The chat loaded in a real browser |
-| 6 | `identity`: tell the chat who a signed-in customer is | `POST /v1/identity/keys`, then `POST /v1/identity/check` | A signed-in customer opened the chat |
-| 7 | `inboxes`: an inbox for each topic, and routing to it | `POST /v1/inboxes`, `PUT /v1/widgets/{widget_id}/routing` | The inboxes exist and something sends to them |
-| 8 | `team`: invite the team | `POST /v1/team/invitations` | Everyone named is a member or invited |
-| 9 | `hours`: business hours | `PUT /v1/hours` | Hours are saved |
-| 10 | `sources`: give AutoPilot the help content | `POST /v1/autopilot/sources/website` | A data source is ready |
-| 11 | `instructions`: tell AutoPilot how to reply | `PATCH /v1/autopilot/instructions` | Instructions or guardrails are saved |
-| 12 | `test`: check AutoPilot's answers | `POST /v1/autopilot/ask` | Three test questions were asked |
-| 13 | `autopilot`: switch AutoPilot on | `PUT /v1/autopilot/channels/widget/{widget_id}` | It is on for a widget |
-| 14 | `questions`: questions customers can tap | `PATCH /v1/widgets/{widget_id}` with `{"look": {"suggested_questions": [{"question": "..."}]}}` | The widget has some |
+| 5 | `questions`: write preset answers | `PATCH /v1/widgets/{widget_id}` | Each visible question has a preset or an agreed exception |
+| 6 | `install`: put the chat on the site | `install_code` before `</body>`, then `POST /v1/widgets/{widget_id}/install-check` | Each planned widget loaded in a browser |
+| 7 | `identity`: tell the chat who a signed-in customer is | `POST /v1/identity/keys`, then `POST /v1/identity/check` | A signed-in customer opened the chat |
+| 8 | `inboxes`: an inbox for each topic, and routing to it | `POST /v1/inboxes`, `PUT /v1/widgets/{widget_id}/routing` | The inboxes exist and something sends to them |
+| 9 | `team`: invite the team | `POST /v1/team/invitations` | Everyone named is a member or invited |
+| 10 | `hours`: business hours | `PUT /v1/hours` | Hours are saved |
+| 11 | `sources`: give AutoPilot the help content | `POST /v1/autopilot/sources/website` | A data source is ready |
+| 12 | `instructions`: tell AutoPilot how to reply | `PATCH /v1/autopilot/instructions` | Instructions or guardrails are saved |
+| 13 | `test`: check AutoPilot's answers | `POST /v1/autopilot/ask` | Three model answers were tested if using AutoPilot |
+| 14 | `autopilot`: set AutoPilot per widget | `PUT /v1/autopilot/channels/widget/{widget_id}` | Each widget matches the agreed setting |
 | 15 | `stripe`: connect Stripe | The link in the step's `next`, for the person | Stripe is connected |
 | 16 | `own_api`: facts from the business's own API | `POST /v1/tools/integrations`, then `PATCH` it | An integration is on |
 | 17 | `actions`: let the team act in the business's own system | `POST /v1/tools/actions`, then `PATCH` it | An action is on |
@@ -84,18 +84,25 @@ Read the site's code, or its live pages when you have no code. Report with `PUT 
 - `own_actions`: can that system do something for a customer that support would otherwise do by hand (send an order again, extend a trial)? Name the endpoints.
 - `help_url`, `topics`, `stack`.
 
-`unknown` becomes a question for the person. The profile decides which steps apply, and it is the only way a step leaves the list as not applicable.
+`unknown` becomes a question for the person. The profile and the person's answers decide which steps apply.
 
-## Ask the person, once
+## Agree on goals and page choices
 
-In one message, each with its default, so that "ok" is a full answer:
+Read https://deskhoot.com/agents.md for the full setup and cost review. Share what you found, ask in short rounds, wait for replies and clarify gaps. Use answers already given.
 
-1. Who answers support besides you? Give names and emails and I will invite them. (Default: only you.)
-2. Does anyone own a topic, such as billing or technical help? (Default: one inbox for everything.)
-3. When do you reply? (Default: no set hours.)
-4. What must AutoPilot never promise or do? (Default: never promise refunds or change an account; hand those to a person.)
+- Who needs help, what do they ask most and which outcome matters? Where should chat appear, and where must it never load? Check signed-in pages, checkout and login explicitly.
+- Who answers each topic, when and in which time zone? Confirm invitations, handoffs, what AutoPilot must never promise, and usage preferences for live and test answers.
+- Read `GET /v1/widgets`. Propose separate widgets for distinct needs such as pricing, docs and signed-in support. Share one where needs match. Confirm each greeting, preset answer, inbox, AI choice and exclusion before publishing. Explain identity and lookups. Get explicit approval for actions that change data.
 
-In the same message, say what you found on the site: what you will do unless they say no (it only reads), and what you will add only if they say yes (an action that changes something in their system). Save the answers with `PUT /v1/setup/answers`, then work through the list without asking again.
+Save the whole plan with `PUT /v1/setup/answers`. Include `goals`, `excluded_pages`, `usage`, `team`, `topics`, `hours`, `never`, `from_person` and `placements`. Each placement needs `install_id`, `purpose`, `pages` and `autopilot`. Include `inbox` for an agreed primary inbox. Reuse matching widgets and create missing ones with `POST /v1/widgets`. Use each widget's UUID for changes. Exact origins go in `websites`. Apply paths in site code with the returned `install_code`, preserving `data-inbox`. Check included and excluded pages and route changes for duplicates or lingering chat.
+
+## Reduce AutoPilot usage
+
+1. Before enabling AI, read each widget and prepare up to four page-specific questions. Use verified preset answers by default. Ask for missing facts. Preserve existing actions and approved replies when publishing the full list with `PATCH /v1/widgets/{widget_id}`. For example, if verified, send `{"look":{"suggested_questions":[{"question":"How do I track my order?","answer":"Open the tracking link in your shipping email."}]}}`. Read it back and verify the result. Menu routing hides questions.
+2. Preset taps use no AutoPilot answer. Follow-ups may use one. Consider an approved form, booking or team handoff with the preset. Leave a question blank only by agreement when the response varies. Save its exact wording under that placement's `live_questions`. Never invent customer-specific facts.
+3. Skip AI setup and tests for a presets-and-team setup. Otherwise reuse relevant sources, fill gaps, set handoff rules and review `GET /v1/autopilot/guardrails` with the person. Message limits and spam detection do not set a billing cap.
+4. Reserve `POST /v1/autopilot/ask` for distinct open questions and a handoff case. Check `test_answers.left` after each model test and respect the agreed budget. Fix weak answers before retesting. Enable only approved widgets after successful checks.
+5. Report pages checked, presets, exceptions, test usage, AI settings and remaining risks. Ask for feedback. Recommend reviewing frequent questions and converting repeatable answers into presets.
 
 ## Identity, when customers sign in
 

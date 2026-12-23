@@ -285,12 +285,23 @@ It answers `200` with:
 {
   "agent_done": false,
   "answers": {
+    "excluded_pages": "/app/checkout",
     "from_person": [
       "team",
       "topics"
     ],
+    "goals": "Help signed-in customers troubleshoot.",
     "hours": "",
     "never": "Never promise a refund or change an account. Hand those to a person.",
+    "placements": [
+      {
+        "autopilot": true,
+        "install_id": "support",
+        "live_questions": [],
+        "pages": "/app/*",
+        "purpose": "Technical help"
+      }
+    ],
     "team": [
       {
         "email": "ada@acme.com",
@@ -306,7 +317,8 @@ It answers `200` with:
           "ada@acme.com"
         ]
       }
-    ]
+    ],
+    "usage": "Presets for FAQs, AutoPilot for troubleshooting."
   },
   "autopilot": {
     "sources": 0,
@@ -371,7 +383,7 @@ It answers `200` with:
     {
       "id": "ask",
       "status": "done",
-      "title": "Ask the person four questions"
+      "title": "Agree on goals, pages and support needs"
     },
     {
       "id": "websites",
@@ -382,6 +394,11 @@ It answers `200` with:
       "id": "look",
       "status": "done",
       "title": "Match the chat to the brand"
+    },
+    {
+      "id": "questions",
+      "status": "done",
+      "title": "Write preset answers for common questions"
     },
     {
       "id": "install",
@@ -428,12 +445,7 @@ It answers `200` with:
     {
       "id": "autopilot",
       "status": "todo",
-      "title": "Switch AutoPilot on"
-    },
-    {
-      "id": "questions",
-      "status": "todo",
-      "title": "Give customers questions to tap"
+      "title": "Set AutoPilot for each widget"
     },
     {
       "id": "stripe",
@@ -483,7 +495,7 @@ MCP tool: `set_site_profile`, which takes the same fields.
 
 Tell DeskHoot what you found on the site, before anything else: whether customers sign in, how it takes payments, whether the business has an API of its own, where its help pages are. Look in the code if you have it, on the live pages if you do not.
 
-Each finding carries where you saw it. `unknown` is an honest answer: it becomes a question for the person. The profile decides which steps of the checklist apply, so send it again when you learn more. It is the only way to leave a step out as not applicable.
+Each finding carries where you saw it. `unknown` is an honest answer: it becomes a question for the person. The profile decides which steps of the checklist apply, so send it again when you learn more. The person's answers also shape the checklist.
 
 Scope: `project:write`.
 
@@ -580,12 +592,23 @@ It answers `200` with:
 {
   "agent_done": false,
   "answers": {
+    "excluded_pages": "/app/checkout",
     "from_person": [
       "team",
       "topics"
     ],
+    "goals": "Help signed-in customers troubleshoot.",
     "hours": "",
     "never": "Never promise a refund or change an account. Hand those to a person.",
+    "placements": [
+      {
+        "autopilot": true,
+        "install_id": "support",
+        "live_questions": [],
+        "pages": "/app/*",
+        "purpose": "Technical help"
+      }
+    ],
     "team": [
       {
         "email": "ada@acme.com",
@@ -601,7 +624,8 @@ It answers `200` with:
           "ada@acme.com"
         ]
       }
-    ]
+    ],
+    "usage": "Presets for FAQs, AutoPilot for troubleshooting."
   },
   "autopilot": {
     "sources": 0,
@@ -666,7 +690,7 @@ It answers `200` with:
     {
       "id": "ask",
       "status": "done",
-      "title": "Ask the person four questions"
+      "title": "Agree on goals, pages and support needs"
     },
     {
       "id": "websites",
@@ -677,6 +701,11 @@ It answers `200` with:
       "id": "look",
       "status": "done",
       "title": "Match the chat to the brand"
+    },
+    {
+      "id": "questions",
+      "status": "done",
+      "title": "Write preset answers for common questions"
     },
     {
       "id": "install",
@@ -723,12 +752,7 @@ It answers `200` with:
     {
       "id": "autopilot",
       "status": "todo",
-      "title": "Switch AutoPilot on"
-    },
-    {
-      "id": "questions",
-      "status": "todo",
-      "title": "Give customers questions to tap"
+      "title": "Set AutoPilot for each widget"
     },
     {
       "id": "stripe",
@@ -776,14 +800,24 @@ It answers `200` with:
 
 MCP tool: `set_setup_answers`, which takes the same fields.
 
-Save the person's answers to the four questions: who answers support, who owns which topic, when they reply, and what AutoPilot must never promise. Ask them once, in one message, each with its default. Where they said "you decide" or only "ok", send the default and leave that name out of `from_person`.
+Talk through goals, common requests, included and excluded pages, team, hours and handoffs. Read `GET /v1/widgets` and propose a widget per distinct use case. Agree on preset answers and where AutoPilot is worth using. Follow up on gaps before making changes.
 
-The answers decide what the inbox, team, hours and instructions steps build, and they are kept, so a later session does not ask again. Send them again when the person changes one.
+Save the agreed plan here. List the fields the person answered in `from_person`. Resend the complete answers when they change. Saving does not install or publish anything.
 
 Scope: `project:write`.
 
 Send a JSON body:
 
+- `goals` (string, up to 1,000 characters): What the person wants to achieve and the common requests from each audience.
+- `placements` (list of objects | null, up to 100 items): One entry per agreed widget. Group pages with the same needs. An explicit empty list means no chat on the site.
+  - `install_id` (string): Reuse the widget's install_id from GET /v1/widgets, or choose one for a new widget.
+  - `purpose` (string, 1 to 300 characters): Which visitors this widget helps and what they need.
+  - `pages` (string, 1 to 500 characters): Approved sites and paths. The site must implement these rules.
+  - `inbox` (string | null, 1 to 60 characters): The agreed primary inbox name for this widget, also used as the fallback in smart and menu routing.
+  - `autopilot` (boolean): Whether the person wants AutoPilot for open questions here. Presets work either way.
+  - `live_questions` (list of strings, up to 4 items): Exact wording of questions the person wants left without a preset because the answer varies. Default to none.
+- `excluded_pages` (string, up to 1,000 characters): Where the person wants no widget, even within included paths.
+- `usage` (string, up to 500 characters): Preferences for AutoPilot usage, testing, limits and human handoff. This records a preference, not a billing cap.
 - `team` (list of objects, up to 50 items): Who answers support besides the person themselves. Empty: only them.
   - `name` (string, up to 80 characters)
   - `email` (string)
@@ -798,13 +832,29 @@ Send a JSON body:
 
 ```json
 {
+  "excluded_pages": "/checkout and /login",
   "from_person": [
     "team",
     "topics",
     "never"
   ],
+  "goals": "Help buyers decide and support signed-in customers.",
   "hours": "Monday to Friday, 9:00 to 17:00, Europe/Berlin",
   "never": "Never promise a refund or change an account. Hand those to a person.",
+  "placements": [
+    {
+      "autopilot": false,
+      "install_id": "sales",
+      "pages": "/pricing",
+      "purpose": "Pre-sale questions"
+    },
+    {
+      "autopilot": true,
+      "install_id": "support",
+      "pages": "/app/*",
+      "purpose": "Technical help"
+    }
+  ],
   "team": [
     {
       "email": "ada@acme.com",
@@ -820,7 +870,8 @@ Send a JSON body:
         "ada@acme.com"
       ]
     }
-  ]
+  ],
+  "usage": "Use presets first. Only the app needs AutoPilot."
 }
 ```
 
@@ -872,12 +923,23 @@ It answers `200` with:
 {
   "agent_done": false,
   "answers": {
+    "excluded_pages": "/app/checkout",
     "from_person": [
       "team",
       "topics"
     ],
+    "goals": "Help signed-in customers troubleshoot.",
     "hours": "",
     "never": "Never promise a refund or change an account. Hand those to a person.",
+    "placements": [
+      {
+        "autopilot": true,
+        "install_id": "support",
+        "live_questions": [],
+        "pages": "/app/*",
+        "purpose": "Technical help"
+      }
+    ],
     "team": [
       {
         "email": "ada@acme.com",
@@ -893,7 +955,8 @@ It answers `200` with:
           "ada@acme.com"
         ]
       }
-    ]
+    ],
+    "usage": "Presets for FAQs, AutoPilot for troubleshooting."
   },
   "autopilot": {
     "sources": 0,
@@ -958,7 +1021,7 @@ It answers `200` with:
     {
       "id": "ask",
       "status": "done",
-      "title": "Ask the person four questions"
+      "title": "Agree on goals, pages and support needs"
     },
     {
       "id": "websites",
@@ -969,6 +1032,11 @@ It answers `200` with:
       "id": "look",
       "status": "done",
       "title": "Match the chat to the brand"
+    },
+    {
+      "id": "questions",
+      "status": "done",
+      "title": "Write preset answers for common questions"
     },
     {
       "id": "install",
@@ -1015,12 +1083,7 @@ It answers `200` with:
     {
       "id": "autopilot",
       "status": "todo",
-      "title": "Switch AutoPilot on"
-    },
-    {
-      "id": "questions",
-      "status": "todo",
-      "title": "Give customers questions to tap"
+      "title": "Set AutoPilot for each widget"
     },
     {
       "id": "stripe",
@@ -1134,12 +1197,23 @@ It answers `200` with:
 {
   "agent_done": false,
   "answers": {
+    "excluded_pages": "/app/checkout",
     "from_person": [
       "team",
       "topics"
     ],
+    "goals": "Help signed-in customers troubleshoot.",
     "hours": "",
     "never": "Never promise a refund or change an account. Hand those to a person.",
+    "placements": [
+      {
+        "autopilot": true,
+        "install_id": "support",
+        "live_questions": [],
+        "pages": "/app/*",
+        "purpose": "Technical help"
+      }
+    ],
     "team": [
       {
         "email": "ada@acme.com",
@@ -1155,7 +1229,8 @@ It answers `200` with:
           "ada@acme.com"
         ]
       }
-    ]
+    ],
+    "usage": "Presets for FAQs, AutoPilot for troubleshooting."
   },
   "autopilot": {
     "sources": 0,
@@ -1220,7 +1295,7 @@ It answers `200` with:
     {
       "id": "ask",
       "status": "done",
-      "title": "Ask the person four questions"
+      "title": "Agree on goals, pages and support needs"
     },
     {
       "id": "websites",
@@ -1231,6 +1306,11 @@ It answers `200` with:
       "id": "look",
       "status": "done",
       "title": "Match the chat to the brand"
+    },
+    {
+      "id": "questions",
+      "status": "done",
+      "title": "Write preset answers for common questions"
     },
     {
       "id": "install",
@@ -1277,12 +1357,7 @@ It answers `200` with:
     {
       "id": "autopilot",
       "status": "todo",
-      "title": "Switch AutoPilot on"
-    },
-    {
-      "id": "questions",
-      "status": "todo",
-      "title": "Give customers questions to tap"
+      "title": "Set AutoPilot for each widget"
     },
     {
       "id": "stripe",
@@ -1503,7 +1578,7 @@ It answers `200` with:
   - `websites` (list of strings): The websites the chat may load on, as exact origins.
   - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
   - `installed_at` (time | null)
-  - `install_code` (string): The HTML to put before `</body>` on every page of the website.
+  - `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
   - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
   - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
     - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -1535,7 +1610,7 @@ It answers `200` with:
     - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
     - `start_button_label` (string): The Start button's words, for start_mode button.
     - `start_message` (string): The opening message above the Start button.
-    - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+    - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
       - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
       - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
       - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -1585,7 +1660,7 @@ It answers `201` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -1617,7 +1692,7 @@ It answers `201` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -1663,8 +1738,8 @@ It answers `201` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -1676,7 +1751,7 @@ It answers `201` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -1715,7 +1790,7 @@ It answers `200` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -1747,7 +1822,7 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -1793,8 +1868,8 @@ It answers `200` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -1806,7 +1881,7 @@ It answers `200` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -1857,7 +1932,7 @@ Send a JSON body:
   - `start_mode` (string | null, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string | null, up to 40 characters): The Start button's words, for start_mode button.
   - `start_message` (string | null, up to 500 characters): The opening message above the Start button.
-  - `suggested_questions` (list of objects | null, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects | null, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -1884,7 +1959,7 @@ It answers `200` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -1916,7 +1991,7 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -1962,8 +2037,8 @@ It answers `200` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -1975,7 +2050,7 @@ It answers `200` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -2043,7 +2118,7 @@ It answers `200` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -2075,7 +2150,7 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -2121,8 +2196,8 @@ It answers `200` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -2134,7 +2209,7 @@ It answers `200` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -2173,7 +2248,7 @@ It answers `200` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -2205,7 +2280,7 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -2251,8 +2326,8 @@ It answers `200` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -2264,7 +2339,7 @@ It answers `200` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -2323,7 +2398,7 @@ It answers `200` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -2355,7 +2430,7 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -2401,8 +2476,8 @@ It answers `200` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -2414,7 +2489,7 @@ It answers `200` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -2464,7 +2539,7 @@ It answers `200` with:
 - `websites` (list of strings): The websites the chat may load on, as exact origins.
 - `installed` (boolean): True once the chat has loaded on one of its websites. No call sets it.
 - `installed_at` (time | null)
-- `install_code` (string): The HTML to put before `</body>` on every page of the website.
+- `install_code` (string): The HTML to put before `</body>` on the pages agreed for this widget. Keep excluded pages free of chat.
 - `autopilot` (boolean): Whether AutoPilot answers this widget's chats first. Change it with `PUT /v1/autopilot/channels/widget/{widget_id}`.
 - `routing` (object): Which inbox this widget's chats go to. Change it with `PUT /v1/widgets/{widget_id}/routing`.
   - `mode` (string, one of `inbox`, `smart`, `menu`): `inbox`: every chat goes to `inbox_id`. `smart`: Smart Routing reads the first message and picks one of `routing_inboxes`, falling back to `inbox_id`. `menu`: the customer picks one of `options`.
@@ -2496,7 +2571,7 @@ It answers `200` with:
   - `start_mode` (string, one of `composer`, `button`, `menu`): How a new chat begins: composer goes straight to the message box, button shows a Start button with an opening message first. menu is a list of options, which is built in the dashboard and cannot be set here.
   - `start_button_label` (string): The Start button's words, for start_mode button.
   - `start_message` (string): The opening message above the Start button.
-  - `suggested_questions` (list of objects, up to 4 items): Questions a customer can tap to start a chat instead of typing. Up to 4. Give one an `answer` only in the business's own words (ask the person); without one AutoPilot answers it, so use ones it can: `POST /v1/autopilot/ask` checks. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
+  - `suggested_questions` (list of objects, up to 4 items): Default to a preset `answer` for each stable question, using verified business wording. A tap then uses no AutoPilot answer. Ask about missing facts. Leave an answer empty only by agreement for a variable reply from AutoPilot or the team. An answer's `action` can put a form or a meeting to book under it, or give the chat to the team. Send the whole list; an empty list removes them. They don't show while `routing.mode` is `menu`.
     - `question` (string, 1 to 60 characters): What the customer taps, the way they would ask it. It is sent as their own message.
     - `answer` (string, up to 1,000 characters): The business's own answer, sent at once as an automatic reply, word for word and without AI. Plain text. Empty: AutoPilot answers, or the team when AutoPilot is off.
     - `action` (object | null): What happens with the answer: a form or a meeting under it, or the chat going to the team. Needs an `answer`. null for none.
@@ -2542,8 +2617,8 @@ It answers `200` with:
         "question": "How long does shipping take?"
       },
       {
-        "answer": "",
-        "question": "Can I return an order?"
+        "answer": "Open the tracking link in your shipping email.",
+        "question": "How do I track an order?"
       }
     ],
     "theme": "system",
@@ -2555,7 +2630,7 @@ It answers `200` with:
   "next": {
     "action": "call",
     "call": "POST /v1/widgets/d84f7d48-bca5-421c-bd82-c4e0a627f57c/install-check",
-    "note": "Put install_code before </body> on every page of the website, then check a live page."
+    "note": "Place this widget's install_code only on agreed pages. Check a live example and verify exclusions and route changes."
   },
   "notification": {
     "mode": "full"
@@ -5536,24 +5611,24 @@ Setting a project up is a checklist DeskHoot keeps, and `GET /v1/setup` is the c
 2. Do the step in `current`: it says why the step matters, what makes it done, and `next`.
 3. `GET /v1/setup` again.
 
-You are finished when it answers `agent_done: true`. Putting the chat on the site is one step of many.
+Follow the [agent guide](https://deskhoot.com/agents.md). Ask about goals, pages to include and exclude, and usage preferences. Confirm a plan for each distinct use case. Write verified preset answers before enabling AutoPilot on agreed widgets. You are finished when the checklist answers `agent_done: true`.
 
 | # | Step | Call | Done when |
 | --- | --- | --- | --- |
 | 1 | `learn` | `PUT /v1/setup/profile` | You reported what the site is |
-| 2 | `ask` | `PUT /v1/setup/answers` | You saved the person's answers to the four questions |
-| 3 | `websites` | `PUT /v1/widgets/{widget_id}/websites` | The widget has a website |
+| 2 | `ask` | `PUT /v1/setup/answers` | You saved the agreed plan |
+| 3 | `websites` | `PUT /v1/widgets/{widget_id}/websites` | Each planned widget has a website |
 | 4 | `look` | `PATCH /v1/widgets/{widget_id}` | Its look is published |
-| 5 | `install` | `install_code` in the site's pages, then `POST /v1/widgets/{widget_id}/install-check` | The chat loaded in a real browser |
-| 6 | `identity` | `POST /v1/identity/keys`, then `POST /v1/identity/check` | A signed-in customer opened the chat |
-| 7 | `inboxes` | `POST /v1/inboxes`, `PUT /v1/widgets/{widget_id}/routing` | Each topic has an inbox and something sends to it |
-| 8 | `team` | `POST /v1/team/invitations` | Everyone named is a member or invited |
-| 9 | `hours` | `PUT /v1/hours` | Hours are saved |
-| 10 | `sources` | `POST /v1/autopilot/sources/website` | A data source is ready |
-| 11 | `instructions` | `PATCH /v1/autopilot/instructions` | Instructions or guardrails are saved |
-| 12 | `test` | `POST /v1/autopilot/ask` | Three test questions were asked |
-| 13 | `autopilot` | `PUT /v1/autopilot/channels/widget/{widget_id}` | AutoPilot is on for a widget |
-| 14 | `questions` | `PATCH /v1/widgets/{widget_id}` | The widget has suggested questions |
+| 5 | `questions` | `PATCH /v1/widgets/{widget_id}` | Each visible question has a preset or an agreed exception |
+| 6 | `install` | `install_code` in the site's pages, then `POST /v1/widgets/{widget_id}/install-check` | Each planned widget loaded in a browser |
+| 7 | `identity` | `POST /v1/identity/keys`, then `POST /v1/identity/check` | A signed-in customer opened the chat |
+| 8 | `inboxes` | `POST /v1/inboxes`, `PUT /v1/widgets/{widget_id}/routing` | Each topic has an inbox and something sends to it |
+| 9 | `team` | `POST /v1/team/invitations` | Everyone named is a member or invited |
+| 10 | `hours` | `PUT /v1/hours` | Hours are saved |
+| 11 | `sources` | `POST /v1/autopilot/sources/website` | A data source is ready |
+| 12 | `instructions` | `PATCH /v1/autopilot/instructions` | Instructions or guardrails are saved |
+| 13 | `test` | `POST /v1/autopilot/ask` | Three model answers were tested if using AutoPilot |
+| 14 | `autopilot` | `PUT /v1/autopilot/channels/widget/{widget_id}` | Each widget matches the agreed setting |
 | 15 | `stripe` | The link in the step's `next`, for the person | Stripe is connected |
 | 16 | `own_api` | `POST /v1/tools/integrations`, then `PATCH` it | An integration is on |
 | 17 | `actions` | `POST /v1/tools/actions`, then `PATCH` it | An action is on |
