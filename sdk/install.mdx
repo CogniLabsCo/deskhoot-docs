@@ -54,6 +54,8 @@ useEffect(() => {
 }, []);
 ```
 
+Set [the design, position, text and logo](/sdk/theme) in `window.DeskHootSettings.appearance` before the install script. You can include [signed identity](/sdk/identify) in the same settings object.
+
 ## Call DeskHoot before it loads
 
 The script is `async`, so `DeskHoot` may not exist yet when your code runs. Make it a queue first: each entry is a method name followed by its arguments. DeskHoot runs the queued calls, up to 100, in order as soon as it loads.

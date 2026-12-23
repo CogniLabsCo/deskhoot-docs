@@ -38,6 +38,10 @@ See [Open and close](/sdk/control).
 
 ## Theme
 
+<ResponseField name="setAppearance(appearance)" type="boolean">
+  Replaces the [page design](/sdk/theme) for this client. Pass an object with the desired fields or `null` to restore the published design. Returns `false` if the settings are invalid. Logo loading is asynchronous.
+</ResponseField>
+
 <ResponseField name="setTheme(theme)" type='Promise<{ theme }>'>
   Sets the chat to `"light"`, `"dark"` or `"system"`.
 
@@ -48,7 +52,7 @@ See [Open and close](/sdk/control).
   </Expandable>
 </ResponseField>
 
-See [Light or dark](/sdk/theme).
+See [Style the widget from your website](/sdk/theme).
 
 ## Customers
 
@@ -97,7 +101,7 @@ See [Light or dark](/sdk/theme).
 </ResponseField>
 
 <ResponseField name="reset()" type="Promise<{ reset: true }>">
-  Signs the customer out and starts a fresh guest. Call it when the customer signs out of your product.
+  Starts a fresh guest. Await it on logout, confirmed expiry or account switch. See [when to reset](/sdk/identify#follow-the-website-session).
 </ResponseField>
 
 <ResponseField name="getContext()" type="Promise<object>">
@@ -212,6 +216,9 @@ DeskHootClients.get("billing").hide();
     <ParamField body="options.widgetOrigin" type="string" default="where the script loaded from" post={["https", "origin only"]}>
       The address the chat is served from: `https://widget.deskhoot.com`. Leave it out. A path, query, fragment, username or password in it is refused, and `http://` is accepted only for `localhost` and `127.0.0.1`.
     </ParamField>
+    <ParamField body="options.appearance" type="object">
+      The [initial design](/sdk/theme) for a new client. For an existing client use `setAppearance()`.
+    </ParamField>
     <ParamField body="options.nudge" type="boolean" default="true">
       Pass `false` to never show the widget's [nudge](/widgets/customize#nudge) in this chat, as `data-nudge="off"` does on a script tag. `true` leaves it to the widget's settings. It is read when the chat is made: a chat that already has this name keeps its own.
     </ParamField>
@@ -251,7 +258,7 @@ DeskHootClients.get("billing").hide();
 
 - Its session. A guest in one chat is a different guest in another, even for two widgets of one project. A guest is kept by name: a chat made later with the same name continues the same guest. Call `setUser()` and `reset()` on each chat.
 - Its events. `on()` hears only the chat it was called on.
-- `window.DeskHootSettings` signs in the `default` chat only.
+- `window.DeskHootSettings` configures only the `default` chat, including its appearance and identity.
 
 <Warning>
   Two chat buttons on the same side of the page sit on top of each other. Call `hide()` on the one you are not showing.
@@ -283,5 +290,5 @@ Every chat carries what it was made with.
   <Card title="Open and close" icon="hand-click" href="/sdk/control">Control the chat from your own code.</Card>
   <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team.</Card>
   <Card title="Events" icon="activity" href="/sdk/events">Run your code when something happens.</Card>
-  <Card title="Light or dark" icon="moon" href="/sdk/theme">Match your website's theme.</Card>
+  <Card title="Style from code" icon="palette" href="/sdk/theme">Set the theme, corner, logo and text on your website.</Card>
 </CardGroup>

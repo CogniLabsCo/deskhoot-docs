@@ -8,7 +8,7 @@ Your server signs a short description of the customer. DeskHoot checks the signa
 
 <Visibility for="agents">
 
-**AI agents setting DeskHoot up:** make the key yourself with `POST https://app.deskhoot.com/v1/identity/keys` (MCP tool `create_identity_key`) and store its secret on the site's server as `DESKHOOT_SIGNING_KEY`. Write the code below, then prove it before anything is deployed: `POST https://app.deskhoot.com/v1/identity/check` (MCP tool `check_identity`) with one `user` and `hash` your code made says whether DeskHoot would accept them and what to fix. When the site takes payments with Stripe, send the customer's Stripe customer ID as `billing_id`, and call `DeskHoot.reset()` on sign-out.
+**AI agents setting DeskHoot up:** check `GET /v1/identity/keys` and your server configuration first. If you need a new key, use `POST https://app.deskhoot.com/v1/identity/keys` (MCP tool `create_identity_key`) and store its secret on the site's server as `DESKHOOT_SIGNING_KEY`. Write the code below, then prove it before anything is deployed: `POST https://app.deskhoot.com/v1/identity/check` (MCP tool `check_identity`) with one `user` and `hash` your code made says whether DeskHoot would accept them and what to fix. When the site takes payments with Stripe, send the customer's Stripe customer ID as `billing_id`, and call `DeskHoot.reset()` on sign-out.
 
 </Visibility>
 
@@ -74,14 +74,88 @@ Your server signs a short description of the customer. DeskHoot checks the signa
   </Step>
 </Steps>
 
+## Follow the website session
+
+Use your own authenticated server session to choose a permanent customer ID. Never sign an ID, email, billing ID or plan supplied by browser code. If IDs are unique only within an organization, use a stable ID unique across the entire DeskHoot project. Only mark an email verified when your server has verified it.
+
+For server-rendered pages use the framework's script-safe JSON serializer for both strings. Keep signed pages and identity responses private with `Cache-Control: private, no-store`. For an app, return the same pair from an authenticated, same-origin endpoint. Keep the key on the server. Exclude the pair from logs, analytics, URLs, durable browser storage and shared caches.
+
+| Event | What your website should do |
+| --- | --- |
+| Auth still loading, a brief network error or a token refresh for the same account | Wait for a definitive result. Keep chat hidden if the viewer is uncertain. Preserve the current identity. |
+| First guest visit | Leave the client anonymous. Resetting on every visit loses guest continuity. |
+| Confirmed login, page reload with an active login or a new widget client | Pass a fresh server-signed pair to each client. Use the pre-load settings for the default client or `await client.setUser({ user, hash })` after load. Inspect any `ignored` fields. |
+| Route change, rerender, blur, close or hide | Keep the same client where possible. None of these signs the customer out. Use `setAppearance(null)` to clear only page styling. |
+| Trusted profile changes for the same account | Sign updated fields for the same ID when needed. Avoid resending on every render. A changed payload can interrupt a draft. |
+| Logout, confirmed site session expiry, revocation, account deletion or switch | Hide the chat immediately, stop sign-in listeners, cancel pending requests and ignore late results. Forget the site's copy of the pair. Await `client.reset()` on every affected client before redirecting or identifying another account. Propagate logout through your app's auth events to every open tab. |
+| Reset fails | Complete site logout anyway. Keep that chat hidden and retry reset or load a clean instance before showing support to anyone else. |
+
+A successful reset ends the current widget session, clears its local customer state and starts a fresh guest. The old customer's stored history remains tied to their ID. Closing the panel or clearing your app's cookies alone cannot clear the loader's in-memory pair. `destroy()` removes the client and attempts to end its session. Reserve it for removing the widget.
+
+## What expires
+
+| Item | Lifetime and renewal |
+| --- | --- |
+| Signed `user` and `hash` | No built-in expiry. Adding an `exp` field does not set a lifetime. A copied pair can be replayed while its key is active, even after reset. Use [one-time proofs](#one-time-proofs) when replay is unacceptable. |
+| Challenge and one-time proof | Single use in the requesting session. The challenge lasts five minutes and the proof lasts at most five minutes from issue. Both must still be valid. Expiry after exchange does not sign the customer out. |
+| Widget instance cookie | 24 hours. On an expired session the chat can reconnect and request identity again. |
+| Guest return cookie and server session | Up to 30 days. Sign-in rotates the session and clears the guest return cookie. A new embed must establish signed identity again. Revoking a signing key also revokes the sessions tied to it. |
+| Your website login | Your own auth rules determine when it ends. Notify the widget at that point, even if its cookies are still valid. |
+
+On `identityRequired` the loader automatically retries a signed pair held in memory. With proofs, request another challenge and sign it only while your app still confirms that account. Do not schedule a periodic reset or re-sign on a timer.
+
 ## Sign in and out without a page reload
 
-In a single-page app, call these when the customer signs in or out of your product.
+Run this example once per client after the script loads. Connect `signIn` to confirmed login and `signOut` to confirmed logout or expiry. On an account switch, await `signOut()` before starting the next sign-in. Serialize these transitions in your auth handler.
 
 ```js
-const result = await DeskHoot.setUser({ user, hash }); // after sign-in
-await DeskHoot.reset();                                // after sign-out
+const client = window.DeskHoot;
+let request;
+
+async function signIn() {
+  request?.abort();
+  const current = request = new AbortController();
+  const timeout = setTimeout(() => current.abort(), 10000);
+  try {
+    const response = await fetch("/api/support/identity", {
+      credentials: "same-origin", mode: "same-origin", redirect: "error",
+      cache: "no-store", signal: current.signal
+    });
+    if (request !== current) return;
+    if (response.status === 401) return signOut();
+    if (!response.ok) throw new Error("Could not check support identity");
+    const { user, hash } = await response.json();
+    if (request !== current || current.signal.aborted) return;
+    const result = await client.setUser({ user, hash });
+    if (request === current) client.show();
+    return result;
+  } catch (error) {
+    if (request !== current) return;
+    if (error.code === "hosted_chat_required") client.show();
+    else throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function signOut() {
+  client.hide();
+  request?.abort();
+  request = undefined;
+  if (window.DeskHootSettings) {
+    delete window.DeskHootSettings.user;
+    delete window.DeskHootSettings.hash;
+  }
+  await client.reset();
+}
 ```
+
+Handle failures in your auth handler. Show the clean guest chat with `client.show()` if guests should have support. If `setUser` returns `hosted_chat_required`, let the visitor open the separate chat window. The loader will retry the signed pair.
+
+## Verify the integration
+
+Check a test pair with `POST /v1/identity/check`. It verifies the signature and reports ignored fields. Then open the deployed chat as account A, reload, leave a draft and sign out with an identity request pending. Switch to B in the same browser and check a second tab too. B must see none of A's messages, drafts or files. Sign back in as A and verify A's history. Also test expiry, guest continuity, the separate chat window and each named client.
+
 
 ## What you pass
 
@@ -277,31 +351,46 @@ A signed `user` and `hash` never expire: anyone who copies them can sign in as t
     Ask the chat for a challenge, send it to your route, and pass the proof back. Run the same three calls again each time `identityRequired` fires.
 
     ```js
+    // Create these bindings for one confirmed login. Stop them before logout or a switch.
+    let active = true;
+    let pending;
     let running = false;
     let again = false;
 
     async function signIn() {
+      if (!active) return;
       if (running) {
         again = true;
         return;
       }
       running = true;
+      let timer;
       try {
         const challenge = await DeskHoot.getIdentityChallenge();
+        if (!active) return;
+        pending = new AbortController();
+        timer = setTimeout(() => pending.abort(), 10000);
         const response = await fetch("/api/deskhoot-proof", {
+          mode: "same-origin", redirect: "error", cache: "no-store", signal: pending.signal,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(challenge),
         });
-        if (!response.ok) return;
+        if (!active) return;
+        if (response.status === 401) {
+          await stopIdentity().catch(() => console.warn("Keep chat hidden until reset succeeds"));
+          return;
+        }
+        if (!response.ok) throw new Error("Proof request failed");
         const { proof } = await response.json();
-        await DeskHoot.setUser({ proof });
+        if (active) await DeskHoot.setUser({ proof });
       } catch (error) {
         // hosted_chat_required: nothing to do until the visitor opens the chat window.
-        if (error.code !== "hosted_chat_required") {
+        if (active && error.code !== "hosted_chat_required") {
           console.warn("DeskHoot sign-in failed:", error.code);
         }
       } finally {
+        clearTimeout(timer);
         running = false;
         if (again) {
           again = false;
@@ -311,18 +400,26 @@ A signed `user` and `hash` never expire: anyone who copies them can sign in as t
     }
 
     // Only for a customer who is signed in to your product, and after DeskHoot's script has loaded:
-    DeskHoot.on("identityRequired", signIn);
+    const off = DeskHoot.on("identityRequired", signIn);
     signIn();
+
+    async function stopIdentity() {
+      active = false;
+      off();
+      pending?.abort();
+      DeskHoot.hide();
+      await DeskHoot.reset();
+    }
     ```
 
     `identityRequired` also fires for guests who open the separate chat window, so add the listener only for signed-in customers. `getIdentityChallenge()` cannot be [queued before the script loads](/sdk/install#call-deskhoot-before-it-loads).
 
-    `setUser({ proof })` resolves with `{ identified: true }`. It never has `ignored`. Sign out with `DeskHoot.reset()`, as with a signed user.
+    `setUser({ proof })` resolves with `{ identified: true }`. It never has `ignored`. Await `stopIdentity()` at logout, confirmed expiry or account switch.
   </Step>
 </Steps>
 
 <Info>
-  The chat does not keep a proof. A signed `user` and `hash` are sent again by themselves when `identityRequired` fires; with proofs, your page has to do it, as above. `window.DeskHootSettings` takes `user` and `hash` only.
+  The chat does not keep a proof. A signed `user` and `hash` are sent again by themselves when `identityRequired` fires; with proofs, your page has to do it, as above. For identity, `window.DeskHootSettings` accepts a signed pair. Pass proofs through `setUser`.
 </Info>
 
 ### What goes in a proof

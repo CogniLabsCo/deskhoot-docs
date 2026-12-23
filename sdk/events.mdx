@@ -63,7 +63,7 @@ The chat loads by itself once your page has finished loading, or straight away f
 </ResponseField>
 
 <ResponseField name="identityRequired" type="{}">
-  The chat can take a signed customer now, for example after the customer continued in a separate chat window. If your page has one, call `DeskHoot.setUser()`. With [one-time proofs](/sdk/identify#one-time-proofs), ask for a new challenge and sign a new proof.
+  The chat can take a signed customer now, for example after the customer continued in a separate chat window. The loader retries a signed pair it holds in memory. [Reset at logout](/sdk/identify#follow-the-website-session) to stop this. With [one-time proofs](/sdk/identify#one-time-proofs), ask for a new challenge and sign a new proof.
 </ResponseField>
 
 <ResponseField name="identity-error" type="{ code: string }">
@@ -91,6 +91,6 @@ The chat loads by itself once your page has finished loading, or straight away f
 <CardGroup cols={2}>
   <Card title="Open and close" icon="hand-click" href="/sdk/control">Control the chat from your own code.</Card>
   <Card title="Verify users" icon="fingerprint" href="/sdk/identify">Show signed-in customers to your team.</Card>
-  <Card title="Light or dark" icon="moon" href="/sdk/theme">Match your website's theme.</Card>
+  <Card title="Style from code" icon="palette" href="/sdk/theme">Set the theme, corner, logo and text on your website.</Card>
   <Card title="Methods" icon="function" href="/sdk/methods">What `DeskHoot` can do.</Card>
 </CardGroup>

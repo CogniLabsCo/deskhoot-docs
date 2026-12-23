@@ -1,10 +1,76 @@
 ---
-title: "Light or dark"
-description: "Match your website's theme"
-icon: "moon"
+title: "Style the widget from your website"
+description: "Set colours, position, logo and text before the first paint or change them as visitors navigate."
+icon: "palette"
 ---
 
-The chat uses the theme you chose under [**Customize**](https://app.deskhoot.com/app/channels?tab=widgets&page=customize). Change it from your own code when your website has its own light and dark switch.
+Publish your usual design under [Customize](/widgets/customize). Your website can override it for a page, campaign or theme without changing the dashboard. These settings apply to the embedded chat and its launcher. A separate hosted chat window uses the published design.
+
+## Set the design before loading
+
+Put this before the default widget's install script. Keep any [signed customer](/sdk/identify) fields alongside `appearance`.
+
+```html
+<script>
+  window.DeskHootSettings = {
+    ...window.DeskHootSettings,
+    appearance: {
+      accent_color: "#674199",
+      theme: "light",
+      position: "left",
+      launcher_icon: "message",
+      launcher_icon_side: "left",
+      button_message: "Ask sales",
+      title: "Sales",
+      logo_url: "/images/brand.png",
+      welcome_align: "left",
+      welcome_message: "Which plan are you considering?",
+      offline_message: "Leave your question and we'll reply here.",
+      placeholder: "Ask about a plan…"
+    }
+  };
+</script>
+```
+
+## Change the design on navigation
+
+After the script loads, call `setAppearance` on the client. Each call replaces all page overrides. Leave out a field to use its published value again. Passing `null` restores the whole published design. The chat keeps its customer, conversation and draft.
+
+```js
+function styleSupport(path) {
+  const design = path === "/pricing"
+    ? { position: "left", button_message: "Ask sales", accent_color: "#674199" }
+    : null;
+  if (!DeskHoot.setAppearance(design)) console.warn("Check the chat design");
+}
+```
+
+The method returns `true` immediately when it accepts the settings. An unknown field or invalid value returns `false` and leaves the previous settings in place. Invalid initial settings are ignored. Changing appearance alone starts no chat session.
+
+For a [named client](/sdk/methods#names), pass `appearance` to `createClient` at creation or use the returned client's `setAppearance`. Choose [separate widgets](/dashboard/widgets) when pages need different preset answers, teams or AutoPilot settings. Keep routing, branding permissions and support behaviour in DeskHoot. Website overrides accept plain text and the options below, with no custom HTML or CSS.
+
+## Appearance fields
+
+| Field | Accepted value |
+| --- | --- |
+| `accent_color` | Six hex digits with a leading `#`, such as `#674199` |
+| `theme` | `light`, `dark` or `system` |
+| `position` | `left` or `right` at the bottom of the page |
+| `launcher_icon` | `chat`, `message`, `help`, `headset`, `sparkle`, `mail` or `none` |
+| `launcher_icon_side` | `left` or `right` of the button label |
+| `button_message` | Button label, up to 80 characters. Use an empty string for an icon alone. |
+| `title` | Chat header, up to 80 characters |
+| `welcome_align` | `left`, `center` or `right` |
+| `welcome_message`, `offline_message` | Welcome heading and supporting text, up to 500 characters each |
+| `placeholder` | Composer hint, up to 100 characters |
+| `start_button_label`, `start_message` | Up to 40 and 500 characters respectively, where the configured opening flow displays them |
+| `logo_url` | Public image URL, or an empty string for a neutral chat mark |
+
+Use a site-relative path or an HTTPS URL for the logo. The loader fetches the image without credentials or a referrer. Use PNG, JPEG, WebP or GIF up to 256 KiB. Allow the image origin in your site's `connect-src`. An external image host must allow your site through CORS. Loading happens separately. A failed request, unsupported format or oversized response triggers the [error event](/sdk/events) with `logo_unavailable` and restores the published logo.
+
+## Light or dark
+
+For a standalone theme switch, `setTheme` takes priority over the appearance theme for the lifetime of that client. Use the `theme` field alone if you want route changes to restore the dashboard theme.
 
 ```js
 await DeskHoot.setTheme("dark");

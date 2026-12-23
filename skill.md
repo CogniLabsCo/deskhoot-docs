@@ -96,6 +96,10 @@ Read https://deskhoot.com/agents.md for the full setup and cost review. Share wh
 
 Save the whole plan with `PUT /v1/setup/answers`. Include `goals`, `excluded_pages`, `usage`, `team`, `topics`, `hours`, `never`, `from_person` and `placements`. Each placement needs `install_id`, `purpose`, `pages` and `autopilot`. Include `inbox` for an agreed primary inbox. Reuse matching widgets and create missing ones with `POST /v1/widgets`. Use each widget's UUID for changes. Exact origins go in `websites`. Apply paths in site code with the returned `install_code`, preserving `data-inbox`. Check included and excluded pages and route changes for duplicates or lingering chat.
 
+## Style each page
+
+Ask about corner, colour, button text, logo and greeting. Publish common defaults. For a page variation set `window.DeskHootSettings.appearance` before loading the default script, preserving the signed pair. Example object: `{accent_color:"#674199", position:"left", button_message:"Ask sales", title:"Sales", logo_url:"/brand.png"}`. For named chats pass `appearance` to `createClient`. After load, `client.setAppearance(design)` replaces overrides and returns false on invalid fields. Use `client.setAppearance(null)` on route exit. Check the result with a draft and test mobile. Keep different presets, routing and AI choices in separate widgets. Read https://docs.deskhoot.com/sdk/theme.md.
+
 ## Reduce AutoPilot usage
 
 1. Before enabling AI, read each widget and prepare up to four page-specific questions. Use verified preset answers by default. Ask for missing facts. Preserve existing actions and approved replies when publishing the full list with `PATCH /v1/widgets/{widget_id}`. For example, if verified, send `{"look":{"suggested_questions":[{"question":"How do I track my order?","answer":"Open the tracking link in your shipping email."}]}}`. Read it back and verify the result. Menu routing hides questions.
@@ -106,14 +110,18 @@ Save the whole plan with `PUT /v1/setup/answers`. Include `goals`, `excluded_pag
 
 ## Identity, when customers sign in
 
-This step is yours. Without it every signed-in customer shows as a guest.
+Read https://docs.deskhoot.com/sdk/identify.md and trace login, logout, expiry, account switches and cross-tab events. Ask about replay protection. Check `GET /v1/identity/keys` and the server configuration before creating a key. Reuse the matching secret if available.
 
-1. `POST /v1/identity/keys` gives a signing secret, once. Put it in the server's secret store as `DESKHOOT_SIGNING_KEY`. Never in a web page, a commit or a message.
+1. If needed, `POST /v1/identity/keys` gives a signing secret, once. Put it in the server's secret store as `DESKHOOT_SIGNING_KEY`. Never in a web page, a commit or a message.
 2. On the server, build one JSON string about the signed-in customer (`id`, `name`, `email`, `plan`, and `billing_id` with their Stripe customer ID when there is one) and sign that exact string with HMAC-SHA256, as hex.
-3. Pass `user` and `hash` to the chat on the page, and call `DeskHoot.reset()` on sign-out. The code is in https://docs.deskhoot.com/sdk/identify.md.
+3. Derive the stable ID from the authenticated server session. Never trust a browser-supplied ID. Return the exact pair with `Cache-Control: private, no-store`. Keep it out of logs, URLs, shared caches and persistent browser storage. On login and each new embed use `await client.setUser({user, hash})` for each client or put the pair beside `appearance` in the default pre-load settings.
 4. `POST /v1/identity/check` with one `user` and `hash` your code made. It says whether DeskHoot would accept them and what to fix.
 
-It then waits for the person to put the secret in production. If you cannot reach the server's secrets, ask the person to make the key in the dashboard, and record `waiting_for_person`.
+A signed pair has no built-in expiry and remains reusable while the key is active. Reset cannot invalidate a copy. A proof and its challenge work once, for at most five minutes in one session. On `identityRequired` the loader resends a signed pair itself. For proofs obtain a fresh challenge only for a confirmed login. The instance cookie lasts 24 hours. Guest return cookies and server sessions last up to 30 days. Follow the site's own login lifetime.
+
+On logout, confirmed expiry, revocation or account switch, hide each client, unsubscribe, abort identity requests, discard late results, clear credentials including any settings pair and await `client.reset()` in every affected tab before another sign-in. A reset starts a new guest and keeps history. If it fails, finish site logout and keep chat hidden until clean. Preserve identity on navigation, rerender, same-user token refresh, loading, close and hide. Never reset on every guest visit. Test A → logout → B, expiry, reload and a delayed sign-in. Check for leaked messages, drafts or attachments.
+
+The check only tests signing. Verify a signed-in visit after deployment. If you cannot reach the server's secrets, ask the person to make the key in the dashboard, and record `waiting_for_person`.
 
 ## Tools
 
