@@ -179,7 +179,7 @@ Handle failures in your auth handler. Show the clean guest chat with `client.sho
 
 ## Verify the integration
 
-Check signed pairs for verified, pending and changed addresses with `POST /v1/identity/check`. Review `customer.fields`, `ignored` and `advice`. Acceptance confirms the signature and readable customer ID. It cannot prove ownership or delivery. Confirm **Email** separately from **Identity** in the inbox sidebar. Then open the deployed chat as account A, reload, leave a draft and sign out with an identity request pending. Switch to B in the same browser and check a second tab too. B must see none of A's messages, drafts or files. Sign back in as A and verify A's history. Also test expiry, guest continuity, the separate chat window and each named client.
+Check signed pairs for verified, pending and changed addresses with `POST /v1/identity/check`. Review `customer.fields`, `ignored` and `advice`. Acceptance confirms the signature and readable customer ID. It cannot prove ownership or delivery. In the inbox sidebar, check for **Email verified** or **Email unverified** under the address. A **Website account** can show either status. Then open the deployed chat as account A, reload, leave a draft and sign out with an identity request pending. Switch to B in the same browser and check a second tab too. B must see none of A's messages, drafts or files. Sign back in as A and verify A's history. Also test expiry, guest continuity, the separate chat window and each named client.
 
 
 ## What you pass
