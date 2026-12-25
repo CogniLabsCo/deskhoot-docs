@@ -4,20 +4,37 @@ description: "Show signed-in customers to your team"
 icon: "fingerprint"
 ---
 
-Your server signs a short description of the customer. DeskHoot checks the signature, so your team can trust the name, email and plan they see, and the customer gets their own conversation history on every device.
+Your server signs a short description of the customer. DeskHoot checks the signature, so the customer gets their own conversation history on every device. Emailing missed chat replies also requires a verified address.
 
 <Visibility for="agents">
 
-**AI agents setting DeskHoot up:** check `GET /v1/identity/keys` and your server configuration first. If you need a new key, use `POST https://app.deskhoot.com/v1/identity/keys` (MCP tool `create_identity_key`) and store its secret on the site's server as `DESKHOOT_SIGNING_KEY`. Write the code below, then prove it before anything is deployed: `POST https://app.deskhoot.com/v1/identity/check` (MCP tool `check_identity`) with one `user` and `hash` your code made says whether DeskHoot would accept them and what to fix. When the site takes payments with Stripe, send the customer's Stripe customer ID as `billing_id`, and call `DeskHoot.reset()` on sign-out.
+**AI agents setting DeskHoot up:** check `GET /v1/identity/keys` and your server configuration first. If you need a new key, use `POST https://app.deskhoot.com/v1/identity/keys` (MCP tool `create_identity_key`) and store its secret on the site's server as `DESKHOOT_SIGNING_KEY`. Write the code below, then prove it before anything is deployed: `POST https://app.deskhoot.com/v1/identity/check` (MCP tool `check_identity`) with one `user` and `hash` your code made says whether DeskHoot would accept them and what to fix. Check [email ownership](#confirm-email-ownership) even when sign-in already works. Review `advice` and `ignored` for each test account. When the site takes payments with Stripe, send the customer's Stripe customer ID as `billing_id`, and call `DeskHoot.reset()` on sign-out.
 
 </Visibility>
+
+## Confirm email ownership
+
+Both [widget email modes](/widgets/notification) require a verified address. A signature tells DeskHoot which account is signed in. Your server must establish who owns the mailbox.
+
+| What your server knows | What to sign in `user` |
+| --- | --- |
+| The customer completed a link or code sent to this exact address, or your server validated a trusted provider's verified-email claim for it | Send `email` and `email_verified: true`. |
+| This address is pending verification or verification was revoked | Send `email` and `email_verified: false`. This clears any prior verification. |
+| You have an address but no reliable verification information | Send `email` and omit `email_verified`. The same address keeps its status. A new or changed address starts unverified. |
+| You have no address to share | Omit both fields. Sending `email: null` clears the saved address. |
+
+Check every sign-in path, including imports. A login, purchase or browser-supplied flag cannot establish ownership. Only use a verification timestamp if it belongs to the current address and resets on change. When the customer changes or confirms their address, sign the updated details again. Never send the flag alone or hardcode it to true.
+
+For [one-time proofs](#one-time-proofs), send the boolean inside `profile`. When you include `profile.email`, the proof sets verification to false unless `profile.email_verified` is exactly `true`.
+
+## Sign a customer
 
 <Steps>
   <Step title="Create a signing key">
     Create one in [**Settings › User identity**](https://app.deskhoot.com/app/settings?tab=identity). Keep it on your server; anyone who has it can sign in as any customer.
   </Step>
   <Step title="Sign the customer on your server">
-    Build one JSON string about the customer, with any of [the fields you can send](#fields-in-user). Then sign that exact string with HMAC-SHA256 and your key. The result is a 64-character hex string.
+    The examples use your authenticated server record, `customer`. Map its verification field to a trusted boolean for the current address. Leave it absent if unknown. Build one JSON string about the customer, with any of [the fields you can send](#fields-in-user). Then sign that exact string with HMAC-SHA256 and your key. The result is a 64-character hex string.
 
     <CodeGroup>
 
@@ -25,10 +42,12 @@ Your server signs a short description of the customer. DeskHoot checks the signa
     import { createHmac } from "node:crypto";
 
     const user = JSON.stringify({
-      id: "42",
-      name: "Maya Chen",
-      email: "maya@example.com",
-      plan: "Pro",
+      id: String(customer.id),
+      name: customer.name,
+      email: customer.email || undefined,
+      ...(customer.email && typeof customer.emailVerified === "boolean"
+        ? { email_verified: customer.emailVerified } : {}),
+      plan: customer.plan,
     });
     const key = process.env.DESKHOOT_SIGNING_KEY;
     const hash = createHmac("sha256", key).update(user).digest("hex");
@@ -37,23 +56,29 @@ Your server signs a short description of the customer. DeskHoot checks the signa
     ```python Python
     import hashlib, hmac, json, os
 
-    user = json.dumps({
-        "id": "42",
-        "name": "Maya Chen",
-        "email": "maya@example.com",
-        "plan": "Pro",
-    })
+    profile = {"id": str(customer["id"]), "name": customer["name"], "plan": customer["plan"]}
+    if customer.get("email"):
+        profile["email"] = customer["email"]
+        if isinstance(customer.get("email_verified"), bool):
+            profile["email_verified"] = customer["email_verified"]
+    user = json.dumps(profile)
     key = os.environ["DESKHOOT_SIGNING_KEY"].encode()
     hash = hmac.new(key, user.encode(), hashlib.sha256).hexdigest()
     ```
 
     ```php PHP
-    $user = json_encode([
-        "id" => "42",
-        "name" => "Maya Chen",
-        "email" => "maya@example.com",
-        "plan" => "Pro",
-    ]);
+    $profile = [
+        "id" => (string) $customer["id"],
+        "name" => $customer["name"],
+        "plan" => $customer["plan"],
+    ];
+    if (!empty($customer["email"])) {
+        $profile["email"] = $customer["email"];
+        if (is_bool($customer["email_verified"] ?? null)) {
+            $profile["email_verified"] = $customer["email_verified"];
+        }
+    }
+    $user = json_encode($profile, JSON_THROW_ON_ERROR);
     $key = getenv("DESKHOOT_SIGNING_KEY");
     $hash = hash_hmac("sha256", $user, $key);
     ```
@@ -154,7 +179,7 @@ Handle failures in your auth handler. Show the clean guest chat with `client.sho
 
 ## Verify the integration
 
-Check a test pair with `POST /v1/identity/check`. It verifies the signature and reports ignored fields. Then open the deployed chat as account A, reload, leave a draft and sign out with an identity request pending. Switch to B in the same browser and check a second tab too. B must see none of A's messages, drafts or files. Sign back in as A and verify A's history. Also test expiry, guest continuity, the separate chat window and each named client.
+Check signed pairs for verified, pending and changed addresses with `POST /v1/identity/check`. Review `customer.fields`, `ignored` and `advice`. Acceptance confirms the signature and readable customer ID. It cannot prove ownership or delivery. Confirm **Email** separately from **Identity** in the inbox sidebar. Then open the deployed chat as account A, reload, leave a draft and sign out with an identity request pending. Switch to B in the same browser and check a second tab too. B must see none of A's messages, drafts or files. Sign back in as A and verify A's history. Also test expiry, guest continuity, the separate chat window and each named client.
 
 
 ## What you pass
@@ -184,7 +209,7 @@ Leave a field out to keep its current value. Send `null` to clear it.
 </ParamField>
 
 <ParamField body="email_verified" type="boolean">
-  Whether your product has confirmed that the customer owns `email`.
+  Whether your product has confirmed that the customer owns `email`. See [Confirm email ownership](#confirm-email-ownership) for when to send true, false or omit this field.
 </ParamField>
 
 <ParamField body="phone" type="string" post={["len ≤ 40"]}>
@@ -257,7 +282,7 @@ Leave a field out to keep its current value. Send `null` to clear it.
 
 ## One-time proofs
 
-A signed `user` and `hash` never expire: anyone who copies them can sign in as that customer until you revoke the signing key. A one-time proof works once, for five minutes at most, and only in the chat session that asked for it. Choose proofs when a copied sign-in must be worthless. Signed users keep working beside proofs: if your server ever signed `user` strings, create a new key for proofs and revoke the old one, or a copied string still signs in. Proofs need one more route on your server, and a proof carries only the customer's ID, name and email.
+A signed `user` and `hash` never expire: anyone who copies them can sign in as that customer until you revoke the signing key. A one-time proof works once, for five minutes at most, and only in the chat session that asked for it. Choose proofs when a copied sign-in must be worthless. Signed users keep working beside proofs: if your server ever signed `user` strings, create a new key for proofs and revoke the old one, or a copied string still signs in. Proofs need one more route on your server, and a proof carries only the customer's ID, name, email and email verification status.
 
 <Steps>
   <Step title="Keep the Key ID with your signing key">
@@ -292,8 +317,10 @@ A signed `user` and `hash` never expire: anyone who copies them can sign in as t
         challenge: challenge.challenge,
         profile: {
           name: customer.name,
-          email: customer.email,
-          email_verified: customer.emailVerified === true,
+          ...(customer.email ? {
+            email: customer.email,
+            email_verified: customer.emailVerified === true,
+          } : {}),
         },
       };
       const body = `${encode(header)}.${encode(claims)}`;
@@ -321,6 +348,10 @@ A signed `user` and `hash` never expire: anyone who copies them can sign in as t
             "typ": "deskhoot-widget-identity",
             "kid": os.environ["DESKHOOT_KEY_ID"],
         }
+        profile = {"name": customer["name"]}
+        if customer.get("email"):
+            profile["email"] = customer["email"]
+            profile["email_verified"] = customer.get("email_verified") is True
         claims = {
             "iss": challenge["issuer"],
             "aud": challenge["audience"],
@@ -329,11 +360,7 @@ A signed `user` and `hash` never expire: anyone who copies them can sign in as t
             "exp": now + 300,
             "jti": str(uuid.uuid4()),
             "challenge": challenge["challenge"],
-            "profile": {
-                "name": customer["name"],
-                "email": customer["email"],
-                "email_verified": bool(customer.get("email_verified")),
-            },
+            "profile": profile,
         }
         body = encode(json.dumps(header).encode()) + "." + encode(json.dumps(claims).encode())
         key = os.environ["DESKHOOT_SIGNING_KEY"].encode()

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
@@ -55,4 +57,48 @@ test("ending a proof login removes the listener and discards a late proof", asyn
   release({ ok: true, json: async () => ({ proof: "expired" }) });
   await tick();
   assert.deepEqual(calls, ["unsubscribe", "hide", "reset"]);
+});
+
+function serverExamples(language) {
+  return Array.from(guide.matchAll(/^    ```([^\n]+)\n([\s\S]*?)```/gm))
+    .filter(([, label]) => label === language)
+    .map(([, , code]) => code.replace(/^    /gm, ""));
+}
+
+const env = { DESKHOOT_SIGNING_KEY: "example", DESKHOOT_KEY_ID: "example-key" };
+const challenge = { issuer: "issuer", audience: "audience", challenge: "test" };
+const email = "test@example.com";
+
+function checkProfiles(sign) {
+  for (const [address, flag, expected] of [
+    [email, true, true], [email, false, false], [email, undefined, undefined],
+    [email, "false", undefined], [email, "true", undefined], [undefined, true, undefined],
+  ]) {
+    const [signed, proof] = sign({ id: 42, name: "Test", plan: "Demo", email: address }, flag);
+    assert.equal(signed.email, address);
+    assert.equal(signed.email_verified, expected);
+    const profile = JSON.parse(Buffer.from(proof.split(".")[1], "base64url")).profile;
+    assert.equal(profile.email, address);
+    assert.equal(profile.email_verified, address ? expected === true : undefined);
+  }
+}
+
+test("Node signing examples only confirm a present address with a boolean true", () => {
+  const [signed, proof] = serverExamples("js Node.js").map(code => code.replace(/^import .*$/gm, ""));
+  checkProfiles((record, emailVerified) => vm.runInNewContext(
+    signed + "\n" + proof + "\n;[JSON.parse(user), deskhootProof(customer, challenge)]",
+    { customer: { ...record, emailVerified }, challenge, createHmac, randomUUID, Buffer, process: { env } },
+  ));
+});
+
+test("Python signing examples never coerce strings into verified addresses", () => {
+  const [signed, proof] = serverExamples("python Python");
+  const script = [
+    "import sys, json", "customer, challenge = json.load(sys.stdin)", signed, proof,
+    "print(json.dumps([json.loads(user), deskhoot_proof(customer, challenge)]))",
+  ].join("\n");
+  checkProfiles((record, flag) => JSON.parse(execFileSync("python3", ["-c", script], {
+    env: { ...env, PATH: process.env.PATH }, timeout: 5000,
+    input: JSON.stringify([{ ...record, email_verified: flag }, challenge]),
+  })));
 });

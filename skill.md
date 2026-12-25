@@ -113,15 +113,22 @@ Ask about corner, colour, button text, logo and greeting. Publish common default
 Read https://docs.deskhoot.com/sdk/identify.md and trace login, logout, expiry, account switches and cross-tab events. Ask about replay protection. Check `GET /v1/identity/keys` and the server configuration before creating a key. Reuse the matching secret if available.
 
 1. If needed, `POST /v1/identity/keys` gives a signing secret, once. Put it in the server's secret store as `DESKHOOT_SIGNING_KEY`. Never in a web page, a commit or a message.
-2. On the server, build one JSON string about the signed-in customer (`id`, `name`, `email`, `plan`, and `billing_id` with their Stripe customer ID when there is one) and sign that exact string with HMAC-SHA256, as hex.
+2. On the server, build one JSON string about the signed-in customer (`id`, `name`, `email`, `email_verified` when known, `plan`, and `billing_id` with their Stripe customer ID when there is one) and sign that exact string with HMAC-SHA256, as hex.
 3. Derive the stable ID from the authenticated server session. Never trust a browser-supplied ID. Return the exact pair with `Cache-Control: private, no-store`. Keep it out of logs, URLs, shared caches and persistent browser storage. On login and each new embed use `await client.setUser({user, hash})` for each client or put the pair beside `appearance` in the default pre-load settings.
-4. `POST /v1/identity/check` with one `user` and `hash` your code made. It says whether DeskHoot would accept them and what to fix.
+4. `POST /v1/identity/check` with one `user` and `hash` your code made. Review `advice` and `ignored` even if the signature passes.
+
+**Check email ownership separately, including existing installs.** Both widget email modes require a verified address. Trace each login and address-change flow. Put a JSON boolean beside `email` before signing.
+
+- Send `email_verified: true` only for the exact current address confirmed by a completed link or code, or by a trusted provider claim validated on the server. A login, payment, imported email or browser flag is insufficient. Never hardcode true.
+- Send `email_verified: false` for a known pending or revoked address. This clears prior verification. After a change, verify the new address independently and sign again.
+- If unknown, omit the flag. Signed users keep prior verification for the same address and start unverified on a new address. With no email, omit both fields. For one-time proofs use `profile.email_verified` with `profile.email`. Supplying the email without true makes it unverified.
+- Test verified, pending and changed addresses. Confirm the inbox email status and the widget's Notification setting with the owner. Report missing evidence and untested cases. Never use a customer mailbox for tests.
 
 A signed pair has no built-in expiry and remains reusable while the key is active. Reset cannot invalidate a copy. A proof and its challenge work once, for at most five minutes in one session. On `identityRequired` the loader resends a signed pair itself. For proofs obtain a fresh challenge only for a confirmed login. The instance cookie lasts 24 hours. Guest return cookies and server sessions last up to 30 days. Follow the site's own login lifetime.
 
 On logout, confirmed expiry, revocation or account switch, hide each client, unsubscribe, abort identity requests, discard late results, clear credentials including any settings pair and await `client.reset()` in every affected tab before another sign-in. A reset starts a new guest and keeps history. If it fails, finish site logout and keep chat hidden until clean. Preserve identity on navigation, rerender, same-user token refresh, loading, close and hide. Never reset on every guest visit. Test A → logout → B, expiry, reload and a delayed sign-in. Check for leaked messages, drafts or attachments.
 
-The check only tests signing. Verify a signed-in visit after deployment. If you cannot reach the server's secrets, ask the person to make the key in the dashboard, and record `waiting_for_person`.
+The check validates signing and fields. It cannot prove mailbox ownership. Verify a signed-in visit after deployment. If you cannot reach the server's secrets, ask the person to make the key in the dashboard, and record `waiting_for_person`.
 
 ## Tools
 

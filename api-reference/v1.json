@@ -853,7 +853,7 @@
      "Identity"
     ],
     "summary": "Check a signed user",
-    "description": "Prove the site's signing code before it is deployed. Run the code you wrote for one\ncustomer (a test account will do) and send the string it signed with the hash it made.\nDeskHoot checks the signature against the project's keys and reads the user exactly as the\nchat would, without saving the customer or starting a session.\n\nWhen it is not accepted, `problem` says what to change. When it is, `advice` lists what is\nworth adding, such as the Stripe customer ID. The checklist's identity step moves on to\nwaiting for the person once a check has been accepted.\n\nScope: `identity:write`.",
+    "description": "Prove the site's signing code before it is deployed. Run the code you wrote for one\ncustomer (a test account will do) and send the string it signed with the hash it made.\nDeskHoot checks the signature against the project's keys and reads the user exactly as the\nchat would, without saving the customer or starting a session.\n\nA valid signature does not prove mailbox ownership. Check `ignored` and `advice` for\n`email_verified` even when accepted. Test verified, pending and changed addresses.\n\nWhen it is not accepted, `problem` says what to change. When it is, `advice` lists what is\nworth adding, such as the Stripe customer ID. The checklist's identity step moves on to\nwaiting for the person once a check has been accepted.\n\nScope: `identity:write`.",
     "operationId": "check_identity",
     "requestBody": {
      "content": {
@@ -6167,9 +6167,10 @@
      "advice": [],
      "customer": {
       "fields": [
-       "name",
-       "email",
        "billing_id",
+       "email",
+       "email_verified",
+       "name",
        "plan"
       ],
       "id": "usr_1042",
@@ -6179,7 +6180,7 @@
      "ignored": [],
      "next": {
       "action": "person",
-      "note": "Your code signs correctly. Ask the person to put DESKHOOT_SIGNING_KEY in the production environment and deploy. Identity turns done when a signed-in customer opens the chat."
+      "note": "Your signature passed. Review ignored fields and advice before deployment. Ask the person to put DESKHOOT_SIGNING_KEY in production and deploy. A signed-in visit completes identity. Check email verification separately."
      }
     }
    },
@@ -8283,7 +8284,7 @@
      "next": {
       "action": "call",
       "call": "POST /v1/identity/check",
-      "note": "Store the secret on the site's server, write the code that signs the signed-in customer, then send one signed user here to prove it."
+      "note": "Store the secret on the site's server and sign a test account. Chat reply emails require a verified address. Sign email_verified: true only when your server confirmed the exact current email by link, code or a validated provider claim. A login alone is insufficient. Send false for known unverified addresses. Omit the flag if unknown. Recheck after an address change. Check the exact signed pair and review ignored fields and advice."
      },
      "secret": "dhi_3q8Zr1vXo0c5uT2mKe7yHn4wLs9aBd6f"
     }
@@ -10049,7 +10050,7 @@
       "maxLength": 16384,
       "minLength": 2,
       "title": "User",
-      "description": "The JSON string your server code produced for one customer, exactly as it was signed, byte for byte."
+      "description": "The exact JSON string signed by your server. Chat reply emails require a verified address. Sign email_verified: true only when your server confirmed the exact current email by link, code or a validated provider claim. A login alone is insufficient. Send false for known unverified addresses. Omit the flag if unknown. Recheck after an address change."
      },
      "hash": {
       "type": "string",
@@ -10068,7 +10069,7 @@
     "title": "SignedUserCheck",
     "example": {
      "hash": "5f2c1e0a9b7d4c3e8f6a1b2c3d4e5f60718293a4b5c6d7e8f9012a3b4c5d6e7f",
-     "user": "{\"id\":\"usr_1042\",\"name\":\"Ada Okafor\",\"email\":\"ada@acme.com\",\"billing_id\":\"cus_Qx81kd0aPz\",\"plan\":\"Pro\"}"
+     "user": "{\"id\":\"usr_1042\",\"name\":\"Ada Okafor\",\"email\":\"ada@acme.com\",\"email_verified\":true,\"billing_id\":\"cus_Qx81kd0aPz\",\"plan\":\"Pro\"}"
     }
    },
    "SigningKey": {
