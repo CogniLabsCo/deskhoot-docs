@@ -4,6 +4,29 @@ description: "Add DeskHoot to a Shopify store"
 icon: "shopping-bag"
 ---
 
+If you installed **DeskHoot** in Shopify Admin, follow the app instructions below. If you created a project on the DeskHoot website, use the [manual installation](#install-a-standalone-deskhoot-project) instead. Use one method per theme so shoppers see a single chat button.
+
+## Set up the Shopify app
+
+1. As the store owner, open **Apps → DeskHoot**. Check the store domain on **Overview**. Shopify signs you in automatically.
+2. Open **Customization** and select **Open theme editor** or **Enable in theme**. Under **App embeds**, turn on **DeskHoot chat** and select **Save**. Repeat this step if you publish another theme.
+3. Return to **Customization**, select **Test live store**, then **Open storefront to run the check**. Allow preferences if Shopify asks. Wait for the chat button, then return to the app and look for **Last test passed**.
+4. Send a sample question in the storefront chat. In **Inbox**, select the conversation under **Needs reply** and choose **Send reply** after entering your response. Check that the reply appears in the same shopper tab. This uses a real conversation.
+
+If your store has a password, first open **Online Store → View your online store** as the owner or enter the storefront password on Shopify. Then reopen the test link. Start a new test if two minutes have passed. An unknown theme status means Shopify couldn’t confirm the embed setting. The test result tells you whether chat actually loaded on that visit.
+
+### Turn on AutoPilot
+
+Open **AutoPilot**, add a source such as an FAQ, and test a question. Review the answer and its source before choosing a handoff inbox and turning on replies. For live product questions, use **Shopify products** on a publicly accessible storefront. A password-protected catalog can prevent lookups. You can keep using Inbox with AutoPilot off.
+
+### Before uninstalling
+
+The owner can export store records under **Settings → Privacy and data**. Keep the export private. It can include internal notes. Uninstalling disconnects the inbox and schedules data removal. A standalone project has its own conversation history.
+
+## Install a standalone DeskHoot project
+
+Use these steps only for a project created on the DeskHoot website. The Shopify app does not require a snippet.
+
 <Steps>
   <Step title="Copy your code">
     <span data-dh-signed-out>Copy it from [**Channels › Widgets › Install**](https://app.deskhoot.com/app/channels?tab=widgets&page=install).</span>
