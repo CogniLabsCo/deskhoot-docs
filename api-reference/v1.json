@@ -10974,6 +10974,28 @@
       "maxItems": 20,
       "minItems": 1,
       "title": "Events"
+     },
+     "filters": {
+      "additionalProperties": {
+       "type": "string",
+       "enum": [
+        "needs_reply",
+        "customer",
+        "agent",
+        "autopilot"
+       ]
+      },
+      "propertyNames": {
+       "enum": [
+        "conversation.created",
+        "message.created",
+        "conversation.resolved",
+        "action.ran"
+       ]
+      },
+      "type": "object",
+      "title": "Filters",
+      "description": "One filter per enabled event. Use needs_reply for conversation.created or message.created to receive only customer messages that need a teammate. Keep conversation.handed_off enabled for handoffs. For message.created you can instead choose customer, agent or autopilot. For conversation.resolved and action.ran use agent for teammates only."
      }
     },
     "additionalProperties": false,
@@ -11049,6 +11071,35 @@
        }
       ],
       "title": "Paused"
+     },
+     "filters": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "enum": [
+          "needs_reply",
+          "customer",
+          "agent",
+          "autopilot"
+         ]
+        },
+        "propertyNames": {
+         "enum": [
+          "conversation.created",
+          "message.created",
+          "conversation.resolved",
+          "action.ran"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Filters",
+      "description": "One filter per enabled event. Use needs_reply for conversation.created or message.created to receive only customer messages that need a teammate. Keep conversation.handed_off enabled for handoffs. For message.created you can instead choose customer, agent or autopilot. For conversation.resolved and action.ran use agent for teammates only. Omit to keep filters on retained events. Send {} to clear them."
      }
     },
     "additionalProperties": false,

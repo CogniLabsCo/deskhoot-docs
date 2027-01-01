@@ -17,6 +17,19 @@ Open [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webho
 
 Discord alerts appear as **DeskHoot** with the owl logo. The optional display name helps you identify the webhook in DeskHoot.
 
+## Get alerts only when a teammate needs to reply
+
+Open a saved webhook or create one. Under **When**, choose **Needs a reply**, then save. This replaces the selection for that webhook with two events.
+
+- **New message → Needs a teammate** alerts you when a customer message is still waiting for a person. This includes the first message. Chats handled by AutoPilot or a preset answer stay quiet.
+- **Handed off by AutoPilot** alerts you when AutoPilot passes a chat to your team. If the customer writes again and needs a teammate, you’ll get a new message alert.
+
+You can add other events, like **Meeting booked**, before saving. Leave **New conversation** off to avoid two alerts for the first message.
+
+To keep your current selection, skip the shortcut and use **Event filters** below the event buttons. You can limit **New conversation** to chats that need a teammate, filter **New message** by sender, or limit **Resolved** and **Action ran** to teammates. Each filter applies only to its own event. Choose **All** to remove a filter.
+
+Each webhook has its own settings. For example, you can keep every event going to your server and send only requests for help to Discord.
+
 ## Follow a conversation
 
 Look for a reference like **Chat #4B73AB82C9** in the alert title. Search Slack or Discord for `4B73AB82C9` to find related alerts, even if the conversation moved to a different inbox. If you enable both **New conversation** and **New message**, the first customer message triggers both alerts with the same reference.

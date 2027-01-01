@@ -4809,6 +4809,7 @@ Send a JSON body:
 - `name` (string, up to 80 characters)
 - `url` (string, required, 1 to 2,048 characters)
 - `events` (list of strings, required, up to 20 items)
+- `filters` (object): One filter per enabled event. Use needs_reply for conversation.created or message.created to receive only customer messages that need a teammate. Keep conversation.handed_off enabled for handoffs. For message.created you can instead choose customer, agent or autopilot. For conversation.resolved and action.ran use agent for teammates only.
 
 ### Get a webhook
 
@@ -4836,6 +4837,7 @@ Send a JSON body:
 - `url` (string | null, 1 to 2,048 characters)
 - `events` (list of strings | null, up to 20 items)
 - `paused` (boolean | null)
+- `filters` (object | null): One filter per enabled event. Use needs_reply for conversation.created or message.created to receive only customer messages that need a teammate. Keep conversation.handed_off enabled for handoffs. For message.created you can instead choose customer, agent or autopilot. For conversation.resolved and action.ran use agent for teammates only. Omit to keep filters on retained events. Send \{} to clear them.
 
 ### Remove a webhook
 
