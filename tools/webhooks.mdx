@@ -1,16 +1,29 @@
 ---
 title: "Webhooks"
-description: "Tell your systems when something happens"
+description: "Send alerts to Slack or Discord, or signed events to your server"
 icon: "webhook"
 ---
 
-A webhook tells your own system when something happens in DeskHoot, such as a new lead. DeskHoot sends a message to an address on your server each time.
+Open [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) and select **New webhook**. You can send any of the events below to a Slack or Discord channel without writing code.
+
+## Send alerts to a channel
+
+1. Choose **Slack** or **Discord** and copy the webhook URL from the channel you want to use.
+   - **Slack** — In your [Slack app](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/), enable **Incoming Webhooks**, select **Add New Webhook to Workspace**, choose a channel and allow access.
+   - **Discord** — Under **Server Settings → Integrations → Webhooks**, [create a webhook](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks), choose a text channel and select **Copy Webhook URL**.
+2. Paste the URL into DeskHoot. Add a display name like `#support` to identify it in the list. The URL determines which channel gets the alerts.
+3. All events start selected. For just one, choose **Clear all**, then pick the event.
+4. Select **Create webhook**, then **Send test event**. Look for **DeskHoot test notification** in the channel and check **Recent deliveries** in DeskHoot.
+
+Alerts show the event, project, inbox and a link to the conversation. Depending on the event, they can include who sent a message (customer, teammate or AutoPilot), a handoff reason, the name of a form or action, or a meeting title and time in UTC. DeskHoot omits message bodies, customer profile fields and form answers.
 
 <Note>
-  This needs a developer to add an address to your system that receives the messages.
+  Keep the URL private. DeskHoot encrypts it and hides it after saving. Leave the field blank when editing to keep the same URL. To change channels, paste a new URL and save before testing.
 </Note>
 
-To add one, open [**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) and select **New webhook**. The address has to start with `https://`, and DeskHoot does not follow redirects.
+## Send events to your server
+
+Choose **Custom** and enter the HTTPS address your developer set up to receive signed JSON. DeskHoot does not follow redirects. Pick your events and select **Create webhook**.
 
 <Info>
   Only admins can make or change webhooks. A project can have up to 10.
@@ -31,15 +44,17 @@ To add one, open [**Settings › Webhooks**](https://app.deskhoot.com/app/settin
 | **Meeting moved** | A booked meeting moves to another time. |
 | **Meeting cancelled** | A booked meeting is cancelled. |
 
+The first customer message triggers both **New conversation** and **New message**. Select only **New conversation** for one alert when a chat starts.
+
 Conversations [marked as spam](/conversations/manage#spam-and-block) send no **New conversation**, **New message**, **Handed off by AutoPilot** or **Resolved** events.
 
-## What is sent
+## What your server receives
 
 Your developer finds every field in [Webhook events](/api-reference/webhook-events). Each message carries the event, when it happened, the conversation with its inbox, status and a link, the customer with their name, email and your own ID for them, and the details of the event, such as a form's answers.
 
-## The signing secret
+## The signing secret for custom webhooks
 
-DeskHoot signs every message, so your server can check that it really came from DeskHoot. The secret is shown once, when the webhook is made. Copy it for your developer, who can follow [Check the signature](/api-reference/signatures).
+DeskHoot signs each custom webhook request, so your server can check that it really came from DeskHoot. The secret is shown once, when the webhook is made. Copy it for your developer, who can follow [Check the signature](/api-reference/signatures).
 
 <Warning>
   **Replace** makes the old secret stop working straight away. Until your server uses the new one, it cannot check what DeskHoot sends.
@@ -49,15 +64,15 @@ DeskHoot signs every message, so your server can check that it really came from 
 
 | | How it works |
 | --- | --- |
-| **Delivered** | When your server answers with success within 10 seconds. |
-| **Retries** | A failed message is tried up to 6 times in all, over about five minutes, then given up. |
+| **Delivered** | When the destination answers with success within 10 seconds. |
+| **Retries** | DeskHoot [retries failed deliveries](/api-reference/webhook-events#retries) with increasing delays. |
 | **Recent deliveries** | The latest 20, each with the event and what happened. |
 
 ## Test, switch off or delete
 
 - **Send test event** sends a test message. It shows under **Recent deliveries** in a moment.
 - The switch at the top stops sending, including retries already waiting. Events that happen while it is off are not sent later. To send a test event, switch it on first.
-- Changing a webhook's address or events keeps its secret.
+- Changing a custom webhook's address or events keeps its signing secret.
 
 ## Related
 

@@ -4799,12 +4799,14 @@ Scope: `tools:read`.
 
 MCP tool: `add_webhook`, which takes the same fields.
 
-Send events to an address on the business's own server. The answer carries the signing `secret` this once: the server checks each delivery's signature with it.
+Use `custom` for signed JSON on your server. Copy the signing `secret` from this response. For `slack` or `discord`, supply the channel's incoming webhook URL and an optional display name. These destinations get summaries and conversation links. Their URL is never returned.
 
 Scope: `tools:write`.
 
 Send a JSON body:
 
+- `destination` (string, one of `custom`, `slack`, `discord`, default `custom`)
+- `name` (string, up to 80 characters)
 - `url` (string, required, 1 to 2,048 characters)
 - `events` (list of strings, required, up to 20 items)
 
@@ -4824,12 +4826,13 @@ Scope: `tools:read`.
 
 MCP tool: `change_webhook`, which takes the same fields.
 
-Change a webhook's address or events, or pause it. Send only what changes.
+Change the URL, channel display name or events, or pause delivery. Omit the URL to keep it. The destination type stays the same.
 
 Scope: `tools:write`.
 
 Send a JSON body:
 
+- `name` (string | null, up to 80 characters)
 - `url` (string | null, 1 to 2,048 characters)
 - `events` (list of strings | null, up to 20 items)
 - `paused` (boolean | null)
@@ -4852,7 +4855,7 @@ It answers `204` with no body.
 
 MCP tool: `test_webhook`, which takes the same fields.
 
-Send a test event to the webhook's address and say what came back.
+Queue a test event. Check recent deliveries for the result.
 
 Scope: `tools:write`.
 
@@ -4862,7 +4865,7 @@ Scope: `tools:write`.
 
 MCP tool: `replace_webhook_secret`, which takes the same fields.
 
-Make a new signing secret. The old one stops working at once.
+Make a new signing secret for a custom webhook. The old one stops working at once.
 
 Scope: `tools:write`.
 

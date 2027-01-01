@@ -4,6 +4,8 @@ description: "What a webhook sends, and what DeskHoot does with your answer"
 icon: "webhook"
 ---
 
+This reference covers **Custom** webhooks. For channel summaries, see [Slack and Discord alerts](/tools/webhooks#send-alerts-to-a-channel).
+
 Each event is one `POST` to your [webhook's](/tools/webhooks) address, with a JSON body. [Check the signature](/api-reference/signatures) before you read it.
 
 ```json
@@ -306,18 +308,7 @@ The name in blue is what the event is called in [**Settings › Webhooks**](http
 
 ## Retries
 
-A failed event is sent up to 6 times in all. The last try comes a little over five minutes after the first.
-
-| Try | Sent |
-| --- | --- |
-| 1 | Straight away |
-| 2 | About 10 seconds after try 1 failed |
-| 3 | About 20 seconds after try 2 failed |
-| 4 | About 40 seconds after try 3 failed |
-| 5 | About 80 seconds after try 4 failed |
-| 6 | About 160 seconds after try 5 failed |
-
-Each wait can be up to 5 seconds longer.
+DeskHoot gives a delivery up to 12 attempts. The first retry waits 10 to 15 seconds. The wait then roughly doubles up to an hour. When an address has failed for more than ten minutes, DeskHoot limits requests to that address to one every five minutes. A deferred attempt still counts towards the limit.
 
 - A retry has the same body, so the same `id` and `created_at`. Its `t` and signature are new.
 - A retry goes to the webhook's address and is signed with its secret as they are at that moment.
@@ -328,7 +319,7 @@ Each wait can be up to 5 seconds longer.
 | | What happens |
 | --- | --- |
 | Your server answers `200` to `299` | The event is received. |
-| The sixth try fails | The event is given up. It is not sent again. |
+| The last attempt fails | The event is given up. It is not sent again. |
 | An admin switches the webhook off | Retries still waiting are dropped. They are not sent when it is switched on again. |
 | An admin deletes the webhook | Retries still waiting are dropped. |
 

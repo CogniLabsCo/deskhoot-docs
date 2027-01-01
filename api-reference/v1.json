@@ -2679,7 +2679,7 @@
      "Tools"
     ],
     "summary": "Add a webhook",
-    "description": "Send events to an address on the business's own server. The answer carries the signing\n`secret` this once: the server checks each delivery's signature with it.\n\nScope: `tools:write`.",
+    "description": "Use `custom` for signed JSON on your server. Copy the signing `secret` from this response.\nFor `slack` or `discord`, supply the channel's incoming webhook URL and an optional display\nname. These destinations get summaries and conversation links. Their URL is never returned.\n\nScope: `tools:write`.",
     "operationId": "add_webhook",
     "requestBody": {
      "content": {
@@ -2693,7 +2693,7 @@
     },
     "responses": {
      "201": {
-      "description": "The new webhook, with its signing secret.",
+      "description": "The new webhook, with a signing secret for custom endpoints.",
       "content": {
        "application/json": {
         "schema": {}
@@ -2749,7 +2749,7 @@
      "Tools"
     ],
     "summary": "Change a webhook",
-    "description": "Change a webhook's address or events, or pause it. Send only what changes.\n\nScope: `tools:write`.",
+    "description": "Change the URL, channel display name or events, or pause delivery. Omit the URL to keep it.\nThe destination type stays the same.\n\nScope: `tools:write`.",
     "operationId": "change_webhook",
     "parameters": [
      {
@@ -2826,7 +2826,7 @@
      "Tools"
     ],
     "summary": "Send a test delivery",
-    "description": "Send a test event to the webhook's address and say what came back.\n\nScope: `tools:write`.",
+    "description": "Queue a test event. Check recent deliveries for the result.\n\nScope: `tools:write`.",
     "operationId": "test_webhook",
     "parameters": [
      {
@@ -2842,7 +2842,7 @@
     ],
     "responses": {
      "200": {
-      "description": "Whether the test got through.",
+      "description": "Whether the test was queued.",
       "content": {
        "application/json": {
         "schema": {}
@@ -2863,7 +2863,7 @@
      "Tools"
     ],
     "summary": "Replace a webhook's signing secret",
-    "description": "Make a new signing secret. The old one stops working at once.\n\nScope: `tools:write`.",
+    "description": "Make a new signing secret for a custom webhook. The old one stops working at once.\n\nScope: `tools:write`.",
     "operationId": "replace_webhook_secret",
     "parameters": [
      {
@@ -10932,6 +10932,22 @@
    },
    "WebhookInput": {
     "properties": {
+     "destination": {
+      "type": "string",
+      "enum": [
+       "custom",
+       "slack",
+       "discord"
+      ],
+      "title": "Destination",
+      "default": "custom"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Name",
+      "default": ""
+     },
      "url": {
       "type": "string",
       "maxLength": 2048,
@@ -10970,6 +10986,18 @@
    },
    "WebhookUpdate": {
     "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
      "url": {
       "anyOf": [
        {

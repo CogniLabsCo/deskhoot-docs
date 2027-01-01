@@ -60,11 +60,11 @@ The logo saves as soon as you upload, sync or remove it. Everything else waits f
 
 ## Webhooks
 
-[**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) tells your own system when something happens in DeskHoot, such as a new conversation or a new lead.
+[**Settings › Webhooks**](https://app.deskhoot.com/app/settings?tab=webhooks) sends alerts to Slack or Discord, or signed events to your own server.
 
 - Up to 10 webhooks. The address must start with `https://`.
-- The signing secret is shown once, when the webhook is made. **Replace** stops the old one at once.
-- A message counts as delivered when your server answers with success within 10 seconds. Failed ones are tried again for about five minutes.
+- Custom webhooks show their signing secret once, at creation. **Replace** stops the old one at once.
+- A message counts as delivered when the destination answers with success within 10 seconds. DeskHoot retries failed deliveries.
 - While a webhook is switched off, events are not kept to send later.
 - Conversations marked as spam send no conversation or message events.
 
